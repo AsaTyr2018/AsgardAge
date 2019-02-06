@@ -7,18 +7,18 @@ namespace AAEmu.Game.Core.Packets.G2C
     public class SCLoginCharInfoHouse : GamePacket
     {
         private readonly uint _id;
-        private readonly LoginHouseData _loginHouseData;
+        private readonly HouseData _houseData;
 
-        public SCLoginCharInfoHouse(uint id, LoginHouseData loginHouseData) : base(0x052, 1)
+        public SCLoginCharInfoHouse(uint id, HouseData houseData) : base(0x052, 1)
         {
             _id = id;
-            _loginHouseData = loginHouseData;
+            _houseData = houseData;
         }
 
         public override PacketStream Write(PacketStream stream)
         {
             stream.Write(_id);
-            stream.Write(_loginHouseData);
+            stream.Write(_houseData);
             return stream;
         }
     }
