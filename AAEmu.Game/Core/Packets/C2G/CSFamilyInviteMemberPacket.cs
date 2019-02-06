@@ -1,22 +1,20 @@
 using AAEmu.Commons.Network;
-using AAEmu.Game.Core.Managers.UnitManagers;
 using AAEmu.Game.Core.Network.Game;
-using AAEmu.Game.Models.Game.Units;
 
 namespace AAEmu.Game.Core.Packets.C2G
 {
     public class CSFamilyInviteMemberPacket : GamePacket
     {
-        public CSFamilyInviteMemberPacket() : base(0x19, 1)
+        public CSFamilyInviteMemberPacket() : base(0x019, 1)
         {
         }
 
         public override void Read(PacketStream stream)
         {
-            var invitedCharacterName = stream.ReadString();
-            var roleName = stream.ReadString();
+            var name = stream.ReadString();
+            var title = stream.ReadString();
 
-            _log.Debug("CSFamilyInviteMember : InvitedCharacterName = {0}, RoleName = {1}", invitedCharacterName, roleName);
+            _log.Debug("FamilyInviteMember, Name: {0}, Title: {1}", name, title);
         }
     }
 }
