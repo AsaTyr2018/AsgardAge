@@ -14,43 +14,72 @@ namespace AAEmu.Game.Models.Game.Units.Route
         float MovingDistance = 0.17f;
         public override void Execute(Npc npc)
         {
+            Interrupt = false;
             bool move = true;
             float x = npc.Position.X - npc.CurrentTarget.Position.X;
             float y = npc.Position.Y - npc.CurrentTarget.Position.Y;
             float z = npc.Position.Z - npc.CurrentTarget.Position.Z;
+            float MaxXYZ = Math.Max(Math.Max(Math.Abs(x), Math.Abs(y)), Math.Abs(z));
+            float tempMovingDistance;
 
-            if (Math.Abs(x) > distance) { 
-                if (x < 0)
+            if (Math.Abs(x) > distance)
+            {
+                if (MaxXYZ != Math.Abs(x))
                 {
-                    npc.Position.X += MovingDistance;
+                    tempMovingDistance = Math.Abs(x) / (MaxXYZ / MovingDistance);
                 }
                 else
                 {
-                    npc.Position.X -= MovingDistance;
+                    tempMovingDistance = MovingDistance;
+                }
+
+                if (x < 0)
+                {
+                    npc.Position.X += tempMovingDistance;
+                }
+                else
+                {
+                    npc.Position.X -= tempMovingDistance;
                 }
                 move = true;
             }
             if (Math.Abs(y) > distance)
             {
-                if (y < 0)
+                if (MaxXYZ != Math.Abs(y))
                 {
-                    npc.Position.Y += MovingDistance;
+                    tempMovingDistance = Math.Abs(y) / (MaxXYZ / MovingDistance);
                 }
                 else
                 {
-                    npc.Position.Y -= MovingDistance;
+                    tempMovingDistance = MovingDistance;
+                }
+                if (y < 0)
+                {
+                    npc.Position.Y += tempMovingDistance;
+                }
+                else
+                {
+                    npc.Position.Y -= tempMovingDistance;
                 }
                 move = true;
             }
             if (Math.Abs(z) > distance)
             {
-                if (z < 0)
+                if (MaxXYZ != Math.Abs(z))
                 {
-                    npc.Position.Z += MovingDistance;
+                    tempMovingDistance = Math.Abs(z) / (MaxXYZ / MovingDistance);
                 }
                 else
                 {
-                    npc.Position.Z -= MovingDistance;
+                    tempMovingDistance = MovingDistance;
+                }
+                if (z < 0)
+                {
+                    npc.Position.Z += tempMovingDistance;
+                }
+                else
+                {
+                    npc.Position.Z -= tempMovingDistance;
                 }
                 move = true;
             }
@@ -58,7 +87,6 @@ namespace AAEmu.Game.Models.Game.Units.Route
             if (Math.Max(Math.Max(Math.Abs(x), Math.Abs(y)), Math.Abs(z)) > 20)
             {
                 move = false;
-                Stop(npc);
             }
 
             //模拟unit
@@ -88,10 +116,26 @@ namespace AAEmu.Game.Models.Game.Units.Route
                 Repet(npc);
             }
             else{
-                //停止移动
+                npc.CurrentTarget = null;
+                npc.StartRegen();
+                npc.BroadcastPacket(new SCTargetChangedPacket(npc.ObjId, 0), true);
+                //距离超过指定长度 放弃追踪 停止移动
                 moveType.DeltaMovement[1] = 0;
                 npc.BroadcastPacket(new SCOneUnitMovementPacket(npc.ObjId, moveType), true);
-                LoopAuto(npc);
+                Stop(npc);
+            }
+
+
+            if (LastPatrol == null)
+            {
+                //创建直线巡航回归上次巡航暂停点
+                Line line = new Line();
+                //不可中断，不受外力及攻击影响 类似于处于脱战状态
+                line.Interrupt = false;
+                line.Loop = false;
+                line.Abandon = false;
+                line.Pause(npc);
+                LastPatrol = line;
             }
         }
     }
