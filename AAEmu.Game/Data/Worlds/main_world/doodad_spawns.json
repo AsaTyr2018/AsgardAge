@@ -553161,5 +553161,96 @@
       "RotationZ": 20
     },
     "Scale": 1.0
+  },
+  {
+    "Id": 45659,
+    "UnitId": 4288,
+    "Position": {
+      "X": 19315.3,
+      "Y": 8511.0,
+      "Z": 196.25,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 0
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45660,
+    "UnitId": 7425,
+    "Position": {
+      "X": 11365.2,
+      "Y": 13126.6,
+      "Z": 143.8,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": -127
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45661,
+    "UnitId": 7426,
+    "Position": {
+      "X": 19330.7,
+      "Y": 8519.4,
+      "Z": 199.0,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 20
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45662,
+    "UnitId": 7427,
+    "Position": {
+      "X": 15674.6,
+      "Y": 12580.4,
+      "Z": 167.0,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 120
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45663,
+    "UnitId": 7428,
+    "Position": {
+      "X": 20025.1,
+      "Y": 12780.4,
+      "Z": 136.5,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 60
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45664,
+    "UnitId": 7429,
+    "Position": {
+      "X": 7796.2,
+      "Y": 10324.8,
+      "Z": 249.3,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 80
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45665,
+    "UnitId": 7430,
+    "Position": {
+      "X": 26858.1,
+      "Y": 9038.4,
+      "Z": 773.4,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": -127
+    },
+    "Scale": 1.0
   }
 ]
