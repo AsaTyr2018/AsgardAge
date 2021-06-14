@@ -553252,5 +553252,57 @@
       "RotationZ": -127
     },
     "Scale": 1.0
+  },
+  {
+    "Id": 45666,
+    "UnitId": 7447,
+    "Position": {
+      "X": 19491.0,
+      "Y": 27044.5,
+      "Z": 131.6,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 0
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45667,
+    "UnitId": 7448,
+    "Position": {
+      "X": 19413.2,
+      "Y": 26988.9,
+      "Z": 131.4,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 0
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45668,
+    "UnitId": 7449,
+    "Position": {
+      "X": 19415.6,
+      "Y": 27091.0,
+      "Z": 131.8,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 0
+    },
+    "Scale": 1.0
+  },
+  {
+    "Id": 45669,
+    "UnitId": 6805,
+    "Position": {
+      "X": 23040.4,
+      "Y": 25848.5,
+      "Z": 140.2,
+      "RotationX": 0,
+      "RotationY": 0,
+      "RotationZ": 0
+    },
+    "Scale": 1.0
   }
 ]
