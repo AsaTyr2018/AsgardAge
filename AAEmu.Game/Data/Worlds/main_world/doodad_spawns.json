@@ -426939,5 +426939,53 @@
       "Z": 565.8,
       "Yaw": -90.0
     }
+  },
+  {
+    "Id": 72865,
+    "UnitId": 6901, // Abandoned Drill Camp Memory Tome
+    "Position": {
+      "X": 29821.8,
+      "Y": 7024.961,
+      "Z": 414.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.0
+    }
+  },
+  {
+    "Id": 73064,
+    "UnitId": 871, // Ardenia Memory Tome
+    "Position": {
+      "X": 10638.62,
+      "Y": 13206.597,
+      "Z": 234.6052,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -45.0
+    }
+  },
+  {
+    "Id": 73088,
+    "UnitId": 1313, // Ezna Memory Tome
+    "Position": {
+      "X": 13397.3125,
+      "Y": 10621.735,
+      "Z": 174.688,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -214.0
+    }
+  },
+  {
+    "Id": 73072,
+    "UnitId": 1313, // Ezna Memory Tome
+    "Position": {
+      "X": 13484.579,
+      "Y": 10734.736,
+      "Z": 182.5792,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 123.0
+    }
   }
 ]
