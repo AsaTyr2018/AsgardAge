@@ -79240,7 +79240,7 @@
   },
   {
     "Id": 8273,
-    "UnitId": 6605,
+    "UnitId": 8033, // Worldgate  in Marianople
     "Position": {
       "X": 11134.492,
       "Y": 12046.352,
@@ -272319,7 +272319,7 @@
   },
   {
     "Id": 29592,
-    "UnitId": 6605,
+    "UnitId": 8034, // Worldgate  in Ynystere
     "Position": {
       "X": 20922.201,
       "Y": 13125.124,
@@ -427007,6 +427007,42 @@
       "X": 19231.896,
       "Y": 8561.282,
       "Z": 229.082,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+     }
+  },
+  {
+    "Id": 73038,
+    "UnitId": 7902, // Diamond Shores Memory Tome Haranya Rally
+    "Position": {
+      "X": 19612.1,
+      "Y": 26966.8,
+      "Z": 131.8,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73039,
+    "UnitId": 7902, // Diamond Shores Memory Tome Nuia Rally
+    "Position": {
+      "X": 19316.6,
+      "Y": 27167.6,
+      "Z": 131.5,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 10.0
+    }
+  },
+  {
+    "Id": 73040,
+    "UnitId": 7902, // Diamond Shores Memory Tome 
+    "Position": {
+      "X": 19329.6,
+      "Y": 26884.2,
+      "Z": 130.5,
       "Roll": 0.0,
       "Pitch": 0.0,
       "Yaw": 0.0
