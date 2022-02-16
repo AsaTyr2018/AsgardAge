@@ -426987,5 +426987,29 @@
       "Pitch": 0.0,
       "Yaw": 123.0
     }
+  },
+  {
+    "Id": 73036,
+    "UnitId": 1148, // City of Towers Memory Tome
+    "Position": {
+      "X": 19361.371,
+      "Y": 8610.455,
+      "Z": 229.108,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73037,
+    "UnitId": 1148, // City of Towers Memory Tome
+    "Position": {
+      "X": 19231.896,
+      "Y": 8561.282,
+      "Z": 229.082,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
   }
 ]
