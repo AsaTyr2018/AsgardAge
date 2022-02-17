@@ -427047,5 +427047,17 @@
       "Pitch": 0.0,
       "Yaw": 0.0
     }
+  },
+  {
+    "Id": 73041,
+    "UnitId": 3843, // Skyfang Memory Tome 
+    "Position": {
+      "X": 25917.9,
+      "Y": 6818.9,
+      "Z": 361.2,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
   }
 ]
