@@ -427058,6 +427058,18 @@
       "Roll": 0.0,
       "Pitch": 0.0,
       "Yaw": 0.0
+     }
+  },
+  {
+    "Id": 73042,
+    "UnitId": 7900, // Blue Cypress Memory Tome
+    "Position": {
+      "X": 21037.6,
+      "Y": 8314.3,
+      "Z": 372.3,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -9.0
     }
   }
 ]
