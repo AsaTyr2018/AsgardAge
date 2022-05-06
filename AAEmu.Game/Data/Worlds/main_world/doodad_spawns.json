@@ -427062,6 +427062,42 @@
   },
   {
     "Id": 73042,
+    "UnitId": 4271, // Salphira Pottery 
+    "Position": {
+      "X": 19422.4,
+      "Y": 8528.2,
+      "Z": 208.8,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+     }
+  },
+  {
+    "Id": 73043,
+    "UnitId": 4271, // Salphira Pottery 
+    "Position": {
+      "X": 19221.1,
+      "Y": 8552.2,
+      "Z": 229.2,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+     }
+  },
+  {
+    "Id": 73044,
+    "UnitId": 4271, // Salphira Pottery 
+    "Position": {
+      "X": 19242.1,
+      "Y": 8466.8,
+      "Z": 206.5,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+     }
+  },
+  {
+    "Id": 73045,
     "UnitId": 7900, // Blue Cypress Memory Tome
     "Position": {
       "X": 21037.6,
