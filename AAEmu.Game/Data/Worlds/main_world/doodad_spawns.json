@@ -427125,6 +427125,15 @@
   },
   {
     "Id": 73048,
+    "UnitId": 3583,	//	Poacher's Trap
+    "Position": {
+      "X": 25673.3,
+      "Y": 6893.6,
+      "Z": 345.3
+    }
+  },
+  {
+    "Id": 73049,
     "UnitId": 3807, // Old Windstone
      "Position": {
       "X": 26358.5,
@@ -427133,7 +427142,7 @@
     }
   },
   {
-    "Id": 73049,
+    "Id": 73050,
     "UnitId": 7900, // Blue Cypress Memory Tome
     "Position": {
       "X": 21037.6,
@@ -427145,7 +427154,18 @@
     }
   },
   {
-    "Id": 73050,
+    "Id": 73051, // Mahadevi Specialty Workbench
+    "UnitId": 4230,
+    "Position": {
+      "X": 19149.6,
+      "Y": 9099.8,
+      "Z": 229.005,
+	  "Roll": 0.0,
+      "Yaw": -170.5
+    }
+  },
+  {
+    "Id": 73052,
     "UnitId": 4263, // Souleye
     "Position": {
       "X": 19025.5,
