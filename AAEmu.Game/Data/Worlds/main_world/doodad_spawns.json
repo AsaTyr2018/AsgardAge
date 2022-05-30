@@ -427154,8 +427154,8 @@
     }
   },
   {
-    "Id": 73051, // Mahadevi Specialty Workbench
-    "UnitId": 4230,
+    "Id": 73051, 
+    "UnitId": 4230,	// Mahadevi Specialty Workbench
     "Position": {
       "X": 19149.6,
       "Y": 9099.8,
@@ -427165,7 +427165,18 @@
     }
   },
   {
-    "Id": 73052,
+    "Id": 73052, 
+    "UnitId": 706,	// Casket
+    "Position": {
+      "X": 10494.1,
+      "Y": 12896.3,
+      "Z": 155.5,
+	  "Roll": 0.0,
+      "Yaw": -100.0
+    }
+  },
+  {
+    "Id": 73053,
     "UnitId": 4263, // Souleye
     "Position": {
       "X": 19025.5,
