@@ -427188,6 +427188,125 @@
   },
   {
     "Id": 73054, 
+    "UnitId": 3913,	// Crimson Poppy
+    "Position": {
+      "X": 18873.6,
+      "Y": 8989.5,
+      "Z": 199.8,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73055, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18873.4,
+      "Y": 8992.1,
+      "Z": 199.7,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73056, 
+    "UnitId": 3913,	// Crimson Poppy
+    "Position": {
+      "X": 18873.4,
+      "Y": 8992.1,
+      "Z": 199.7,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73057, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18873.4,
+      "Y": 8992.1,
+      "Z": 199.7,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73058, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18826.1,
+      "Y": 9011.9,
+      "Z": 192.6,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73059, 
+    "UnitId": 3913,	// Crimson Poppy
+    "Position": {
+      "X": 18823.1,
+      "Y": 9015.3,
+      "Z": 193.0,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73060, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18655.8,
+      "Y": 8926.9,
+      "Z": 195.4,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73061, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18624.3,
+      "Y": 8800.5,
+      "Z": 195.5,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73062, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18682.5,
+      "Y": 8790.1,
+      "Z": 188.5,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73063, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18558.8,
+      "Y": 8885.1,
+      "Z": 206.4,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73065, 
+    "UnitId": 3913,	// Crimson Poppy
+    "Position": {
+      "X": 18654.2,
+      "Y": 8932.3,
+      "Z": 195.4,
+	}
+  },
+  {
+    "Id": 73066, 
     "UnitId": 1111,	// Secret Chest
     "Position": {
       "X": 19069.9,
@@ -427198,7 +427317,7 @@
     }
   },
   {
-    "Id": 73055,
+    "Id": 73067,
     "UnitId": 4263, // Souleye
     "Position": {
       "X": 19025.5,
