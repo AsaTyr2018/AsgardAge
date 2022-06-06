@@ -427307,6 +427307,50 @@
   },
   {
     "Id": 73066, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18806.1,
+      "Y": 8982.01,
+      "Z": 190.6,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73067, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18775.2,
+      "Y": 8952.3,
+      "Z": 189.1,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73068, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18795.5,
+      "Y": 9039.1,
+      "Z": 192.6,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73069, 
+    "UnitId": 1114,	// Overripe Rubber Tree
+    "Position": {
+      "X": 18829.1,
+      "Y": 9038.7,
+      "Z": 192.5,
+	  "Roll": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73070, 
     "UnitId": 1111,	// Secret Chest
     "Position": {
       "X": 19069.9,
@@ -427317,7 +427361,7 @@
     }
   },
   {
-    "Id": 73067,
+    "Id": 73071,
     "UnitId": 4263, // Souleye
     "Position": {
       "X": 19025.5,
