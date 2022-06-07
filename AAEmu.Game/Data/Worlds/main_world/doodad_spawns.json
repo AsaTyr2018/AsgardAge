@@ -427361,8 +427361,53 @@
     }
   },
   {
-    "Id": 73071,
-    "UnitId": 4263, // Souleye
+    "Id": 73071, 
+    "UnitId": 1120,	// Sabina's Outerwear
+    "Position": {
+      "X": 19168.9,
+      "Y": 8965.9,
+      "Z": 268.6,
+	}
+  },
+  {
+    "Id": 73073, 
+    "UnitId": 1192,	// Sabina's Casualwear
+    "Position": {
+      "X": 19167.1,
+      "Y": 8965.3,
+      "Z": 268.6,
+	}
+  },
+  {
+    "Id": 73075, 
+    "UnitId": 1193,	// Sabina's Uniform
+    "Position": {
+      "X": 19165.8,
+      "Y": 8966.5,
+      "Z": 268.6,
+	}
+  },
+  {
+    "Id": 73076, 
+    "UnitId": 1194,	// Sabina's Sportswear
+    "Position": {
+      "X": 19183.7,
+      "Y": 8969.8,
+      "Z": 267.6,
+	}
+  },
+  {
+    "Id": 73077, 
+    "UnitId": 1232,	// Sabina's Sleepwear
+    "Position": {
+      "X": 19168.7,
+      "Y": 8967.8,
+      "Z": 268.6,
+	}
+  },
+  {
+    "Id": 73078,
+    "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
       "Y": 8752.1,
