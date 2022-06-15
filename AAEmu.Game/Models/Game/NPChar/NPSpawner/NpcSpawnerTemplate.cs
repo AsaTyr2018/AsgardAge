@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace AAEmu.Game.Models.Game.NpcSpawner
+namespace AAEmu.Game.Models.Game.NPChar.NPSpawner
 {
     public enum NpcSpawnerCategory : uint
     {
