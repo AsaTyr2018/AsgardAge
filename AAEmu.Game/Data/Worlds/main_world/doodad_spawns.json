@@ -427539,6 +427539,54 @@
   },
   {
     "Id": 73090,
+    "UnitId": 7454, // Encyclopedia Room Door 
+    "Position": {
+      "X": 2564.9,
+      "Y": 30183.6,
+      "Z": 366.2,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73091,
+    "UnitId": 7470, // Corner Reading Room Lobby Door 
+    "Position": {
+      "X": 2587.5,
+      "Y": 30281.7,
+      "Z": 390.5,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73092,
+    "UnitId": 7455, // Screening Hall Entrance 
+    "Position": {
+      "X": 2530.2,
+      "Y": 30291.9,
+      "Z": 390.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73093,
+    "UnitId": 7457, // Libris Garden Door 
+    "Position": {
+      "X": 2498.4,
+      "Y": 30200.2,
+      "Z": 400.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 73095,
     "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
