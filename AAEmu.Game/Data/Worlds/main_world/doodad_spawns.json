@@ -427951,6 +427951,186 @@
   },
   {
     "Id": 73127,
+    "UnitId": 4321, // Large Window  Solzreed Peninsula
+    "Position": {
+      "X": 14887.9,
+      "Y": 14481.15,
+      "Z": 123.55,
+      "Yaw": -28.0
+    }
+  },
+  {
+    "Id": 73128,
+    "UnitId": 4566, // Door
+    "Position": {
+      "X": 14876.5,
+      "Y": 14477.7,
+      "Z": 122.9,
+      "Yaw": -28.0
+    }
+  },
+  {
+    "Id": 73129,
+    "UnitId": 4322, // Small Window
+    "Position": {
+      "X": 14871.5,
+      "Y": 14477.2,
+      "Z": 123.01,
+      "Yaw": 64.0
+    }
+  },
+  {
+    "Id": 73130,
+    "UnitId": 4322, // Small Window
+    "Position": {
+      "X": 14870.3,
+      "Y": 14474.7,
+      "Z": 123.01,
+      "Yaw": 64.0
+    }
+  },
+  {
+    "Id": 73131,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 14857.95,
+      "Y": 14497.35,
+      "Z": 122.85,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -120.1
+    }
+  },
+  {
+    "Id": 73132,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 14861.1,
+      "Y": 14502.0,
+      "Z": 122.85,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -120.1
+    }
+  },
+  {
+    "Id": 73133,
+    "UnitId": 4566, // Door
+    "Position": {
+      "X": 14859.6,
+      "Y": 14499.7,
+      "Z": 122.8,
+      "Yaw":  -120.8
+    }
+  },
+  {
+    "Id": 73134,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 14871.8,
+      "Y": 14504.8,
+      "Z": 124.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw":  -120.8
+    }
+  },
+  {
+    "Id": 73135,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 14873.4,
+      "Y": 14507.1,
+      "Z": 124.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -120.8
+    }
+  },
+  {
+    "Id": 73136,
+    "UnitId": 4566, // Door
+    "Position": {
+      "X": 14877.3,
+      "Y": 14512.9,
+      "Z": 124.6,
+      "Yaw": -124.8
+    }
+  },
+  {
+    "Id": 73137,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 14874.3,
+      "Y": 14518.3,
+      "Z": 124.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -36.0
+    }
+  },
+  {
+    "Id": 73138,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 14869.6,
+      "Y": 14521.3,
+      "Z": 124.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -36.0
+    }
+  },
+  {
+    "Id": 73139,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 14867.3,
+      "Y": 14522.9,
+      "Z": 130.02,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -36.0
+    }
+  },
+  {
+    "Id": 73140,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 14869.7,
+      "Y": 14521.4,
+      "Z": 130.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -36.0
+    }
+  },
+  {
+    "Id": 73141,
+    "UnitId": 4566, // Door
+    "Position": {
+      "X": 14869.6,
+      "Y": 14516.4,
+      "Z": 130.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -124.0
+    }
+  },
+  {
+    "Id": 73142,
+    "UnitId": 4567, // Large Window
+    "Position": {
+      "X": 14871.9,
+      "Y": 14504.8,
+      "Z": 130.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -124.0
+    }
+  },
+  {
+    "Id": 73143,
     "UnitId": 7461, // Frozen Study Entrance 
     "Position": {
       "X": 2530.7,
@@ -427962,7 +428142,7 @@
     }
   },
   {
-    "Id": 73128,
+    "Id": 73144,
     "UnitId": 7469, // Corner Reading Room Door 
     "Position": {
       "X": 2588.5,
@@ -427974,7 +428154,7 @@
     }
   },
   {
-    "Id": 73129,
+    "Id": 73145,
     "UnitId": 7469, // Corner Reading Room Door 
     "Position": {
       "X": 2587.6,
@@ -427986,7 +428166,7 @@
     }
   },
   {
-    "Id": 73130,
+    "Id": 73146,
     "UnitId": 7467, // Deranged Bookroom Entrance 
     "Position": {
       "X": 2531.0,
@@ -427998,7 +428178,7 @@
     }
   },
   {
-    "Id": 73131,
+    "Id": 73147,
     "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
