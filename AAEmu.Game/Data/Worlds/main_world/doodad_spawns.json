@@ -427855,6 +427855,102 @@
   },
   {
     "Id": 73119,
+    "UnitId": 4322, // Small Window
+    "Position": {
+      "X": 9974.7,
+      "Y": 15576.3,
+      "Z": 251.95,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 42.0
+    }
+  },
+  {
+    "Id": 73120,
+    "UnitId": 4322, // Small Window
+    "Position": {
+      "X": 9972.7,
+      "Y": 15574.4,
+      "Z": 251.95,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 42.0
+    }
+  },
+  {
+    "Id": 73121,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 10003.8,
+      "Y": 15596.45,
+      "Z": 251.95,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -136.0
+    }
+  },
+  {
+    "Id": 73122,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 10007.8,
+      "Y": 15600.35,
+      "Z": 251.95,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -136.0
+    }
+  },
+  {
+    "Id": 73123,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 10007.8,
+      "Y": 15600.28,
+      "Z": 257.25,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -136.0
+    }
+  },
+  {
+    "Id": 73124,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 10009.8,
+      "Y": 15602.2,
+      "Z": 257.25,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -136.0
+    }
+  },
+  {
+    "Id": 73125,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 9983.6,
+      "Y": 15617.8,
+      "Z": 253.15,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -136.0
+    }
+  },
+  {
+    "Id": 73126,
+    "UnitId": 4565, // Small Window
+    "Position": {
+      "X": 9979.5,
+      "Y": 15614.05,
+      "Z": 253.15,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -136.0
+    }
+  },
+  {
+    "Id": 73127,
     "UnitId": 7461, // Frozen Study Entrance 
     "Position": {
       "X": 2530.7,
@@ -427866,7 +427962,7 @@
     }
   },
   {
-    "Id": 73120,
+    "Id": 73128,
     "UnitId": 7469, // Corner Reading Room Door 
     "Position": {
       "X": 2588.5,
@@ -427878,7 +427974,7 @@
     }
   },
   {
-    "Id": 73121,
+    "Id": 73129,
     "UnitId": 7469, // Corner Reading Room Door 
     "Position": {
       "X": 2587.6,
@@ -427890,7 +427986,7 @@
     }
   },
   {
-    "Id": 73122,
+    "Id": 73130,
     "UnitId": 7467, // Deranged Bookroom Entrance 
     "Position": {
       "X": 2531.0,
@@ -427902,7 +427998,7 @@
     }
   },
   {
-    "Id": 73123,
+    "Id": 73131,
     "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
