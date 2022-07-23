@@ -385563,6 +385563,171 @@
     }
   },
   {
+    "UnitId": 2961, // Red Poppy 
+    "Position": {
+      "X": 11095.8,
+      "Y": 12893.9,
+      "Z": 155.5,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2961, // Red Poppy 
+    "Position": {
+      "X": 11100.2,
+      "Y": 12895.8,
+      "Z": 156.1,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2961, // Red Poppy 
+    "Position": {
+      "X": 11098.7,
+      "Y": 12891.8,
+      "Z": 156.1,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 825, // Water Gate 
+    "Position": {
+      "X": 10601.2,
+      "Y": 13186.8,
+      "Z": 232.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 86.0
+    }
+  },
+  {
+    "UnitId": 827, // Fire Gate 
+    "Position": {
+      "X": 10569.9,
+      "Y": 13227.2,
+      "Z": 233.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 828, // Blood Gate 
+    "Position": {
+      "X": 10613.1,
+      "Y": 13267.2,
+      "Z": 233.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -96.0
+    }
+  },
+  {
+    "UnitId": 829, // Life Gate 
+    "Position": {
+      "X": 10646.8,
+      "Y": 13241.8,
+      "Z": 233.8,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
+  },
+  {
+    "UnitId": 839, // Smoldering Campfire 
+    "Position": {
+      "X": 10564.2,
+      "Y": 13219.5,
+      "Z": 233.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 839, // Smoldering Campfire 
+    "Position": {
+      "X": 10562.9,
+      "Y": 13215.3,
+      "Z": 233.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 866, // Stone Statue 
+    "Position": {
+      "X": 10648.2,
+      "Y": 13263.3,
+      "Z": 233.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -90.0
+    }
+  },
+  {
+    "UnitId": 867, // Stone Statue 
+    "Position": {
+      "X": 10645.8,
+      "Y": 13263.6,
+      "Z": 233.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -90.0
+    }
+  },
+  {
+    "UnitId": 868, // Stone Statue 
+    "Position": {
+      "X": 10643.1,
+      "Y": 13264.1,
+      "Z": 233.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -90.0
+    }
+  },
+  {
+    "UnitId": 866, // Stone Statue 
+    "Position": {
+      "X": 10648.2,
+      "Y": 13260.9,
+      "Z": 233.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -90.0
+    }
+  },
+  {
+    "UnitId": 868, // Stone Statue 
+    "Position": {
+      "X": 10645.6,
+      "Y": 13260.9,
+      "Z": 233.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -90.0
+    }
+  },
+  {
+    "UnitId": 867, // Stone Statue 
+    "Position": {
+      "X": 10643.2,
+      "Y": 13260.9,
+      "Z": 233.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -90.0
+    }
+  },
+  {
     "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
