@@ -385541,6 +385541,28 @@
     }
   },
   {
+    "UnitId": 1041, // Nijela's Mysterious Teapot 
+    "Position": {
+      "X": 11092.7,
+      "Y": 12554.8,
+      "Z": 115.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 1040, // Full Chest 
+    "Position": {
+      "X": 10950.5,
+      "Y": 12393.4,
+      "Z": 115.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 30.0
+    }
+  },
+  {
     "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
