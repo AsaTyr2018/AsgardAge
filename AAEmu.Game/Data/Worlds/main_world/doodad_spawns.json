@@ -385728,6 +385728,28 @@
     }
   },
   {
+    "UnitId": 3081, // Obolus's Birdcage 
+    "Position": {
+      "X": 10285.9,
+      "Y": 12657.1,
+      "Z": 163.4,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 4551, // Emergency Rations 
+    "Position": {
+      "X": 11042.3,
+      "Y": 12880.8,
+      "Z": 158.1,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
     "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
