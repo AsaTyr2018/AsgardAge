@@ -385750,6 +385750,50 @@
     }
   },
   {
+    "UnitId": 2224, // Campfire 
+    "Position": {
+      "X": 10460.7,
+      "Y": 12727.7,
+      "Z": 186.1,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2225, // Firewood 
+    "Position": {
+      "X": 10457.7,
+      "Y": 12730.2,
+      "Z": 185.7,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -36.0
+    }
+  },
+  {
+    "UnitId": 2225, // Firewood 
+    "Position": {
+      "X": 10458.3,
+      "Y": 12728.8,
+      "Z": 185.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.0
+    }
+  },
+  {
+    "UnitId": 4559, // Elf Camp's Brazier 
+    "Position": {
+      "X": 10470.3,
+      "Y": 12755.3,
+      "Z": 183.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
     "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
