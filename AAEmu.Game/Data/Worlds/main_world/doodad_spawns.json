@@ -385794,6 +385794,127 @@
     }
   },
   {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8723.2,
+      "Y": 8565.6,
+      "Z": 148.5,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8722.1,
+      "Y": 8560.1,
+      "Z": 147.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8704.9,
+      "Y": 8555.5,
+      "Z": 149.02,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8693.8,
+      "Y": 8562.6,
+      "Z": 153.8,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8677.3,
+      "Y": 8559.5,
+      "Z": 160.8,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8685.8,
+      "Y": 8582.2,
+      "Z": 160.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8680.7,
+      "Y": 8587.2,
+      "Z": 163.2,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8632.5,
+      "Y": 8605.2,
+      "Z": 170.2,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2486, // Viper's Bane
+    "Position": {
+      "X": 8645.4,
+      "Y": 8580.8,
+      "Z": 169.8,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 3777, // Tooth Pouch
+    "Position": {
+      "X": 8965.6,
+      "Y": 8249.08,
+      "Z": 155.65,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2554, // Chorvas's Campfire
+    "Position": {
+      "X": 9071.5,
+      "Y": 8412.9,
+      "Z": 164.4,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
     "UnitId": 4263, // Souleye 
     "Position": {
       "X": 19025.5,
