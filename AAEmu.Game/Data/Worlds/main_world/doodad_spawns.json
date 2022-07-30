@@ -385906,9 +385906,262 @@
   {
     "UnitId": 2554, // Chorvas's Campfire
     "Position": {
-      "X": 9071.5,
-      "Y": 8412.9,
+      "X": 9070.45,
+      "Y": 8412.1,
       "Z": 164.4,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 3779, // Second Hasla Fox Cage 
+    "Position": {
+      "X": 8969.7,
+      "Y": 8411,
+      "Z": 155.3,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 3780, // Third Hasla Fox Cage
+    "Position": {
+      "X": 8994.4,
+      "Y": 8414.8,
+      "Z": 159.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 3903, // First Hasla Fox Cage
+    "Position": {
+      "X": 9020.9,
+      "Y": 8415.6,
+      "Z": 164.8,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 5990, // Raffi's Firewood 
+    "Position": {
+      "X": 9056.1,
+      "Y": 8323,
+      "Z": 164.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -36.0
+    }
+  },
+  {
+    "UnitId": 2505, // Leaf Pile
+    "Position": {
+      "X": 9053.8,
+      "Y": 8304.4,
+      "Z": 167.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 3634, // Leaf Pile
+    "Position": {
+      "X": 9053.8,
+      "Y": 8304.4,
+      "Z": 167.9,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 5991, // Simple Campfire
+    "Position": {
+      "X": 9058.2,
+      "Y": 8323.2,
+      "Z": 165.1,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8971.7,
+      "Y": 8360.5,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8973.8,
+      "Y": 8354.9,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8975.3,
+      "Y": 8349.1,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8976.7,
+      "Y": 8343.8,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8978.3,
+      "Y": 8338.6,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8980.5,
+      "Y": 8333.2,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 120.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8983.3,
+      "Y": 8327.9,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8985.5,
+      "Y": 8322.5,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8987.3,
+      "Y": 8316.3,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8989.4,
+      "Y": 8310.9,
+      "Z": 155.5,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8990.9,
+      "Y": 8305.4,
+      "Z": 155.5,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8993.0,
+      "Y": 8300.5,
+      "Z": 155.6,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3635, // Rusty Fence
+    "Position": {
+      "X": 8994.7,
+      "Y": 8294.9,
+      "Z": 156.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.9
+    }
+  },
+  {
+    "UnitId": 3848, // Old Memoria Lake Tree
+    "Position": {
+      "X": 9078.5,
+      "Y": 9125.3,
+      "Z": 190.2,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 2558, // Memory Tree
+    "Position": {
+      "X": 8719.1,
+      "Y": 8999.5,
+      "Z": 198.3,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 3778, // Broken Wooden Stake
+    "Position": {
+      "X": 9015.1,
+      "Y": 8292.6,
+      "Z": 182.8,
       "Roll": 0.0,
       "Pitch": 0.0,
       "Yaw": 0.0
