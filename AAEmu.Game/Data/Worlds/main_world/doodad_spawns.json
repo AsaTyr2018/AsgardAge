@@ -386177,5 +386177,27 @@
       "Pitch": 0.0,
       "Yaw": 70.0
     }
+  },
+  {
+    "UnitId": 3797, // Grenwolf Memory Tome
+    "Position": {
+      "X": 8857.6,
+      "Y": 8231.9,
+      "Z": 154.3,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 213.0
+    }
+  },
+  {
+    "UnitId": 1584, // Shuun's Cannon
+    "Position": {
+      "X": 20604.5,
+      "Y": 10449.1,
+      "Z": 106.3,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.0
+    }
   }
 ]
