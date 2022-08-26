@@ -386192,9 +386192,42 @@
   {
     "UnitId": 1584, // Shuun's Cannon
     "Position": {
-      "X": 20604.5,
-      "Y": 10449.1,
-      "Z": 106.3,
+      "X": 20599.7,
+      "Y": 10440.2,
+      "Z": 106.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.0
+    }
+  },
+  {
+    "UnitId": 1584, // Shuun's Cannon
+    "Position": {
+      "X": 20593.6,
+      "Y": 10444.4,
+      "Z": 106.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.0
+    }
+  },
+  {
+    "UnitId": 1584, // Shuun's Cannon
+    "Position": {
+      "X": 20593.6,
+      "Y": 10450.4,
+      "Z": 106.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.0
+    }
+  },
+  {
+    "UnitId": 1584, // Shuun's Cannon
+    "Position": {
+      "X": 20599.5,
+      "Y": 10455.5,
+      "Z": 106.0,
       "Roll": 0.0,
       "Pitch": 0.0,
       "Yaw": 90.0
