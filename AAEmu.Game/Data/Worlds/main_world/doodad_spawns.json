@@ -386325,6 +386325,39 @@
     }
   },
   {
+    "UnitId": 6847, // Center of Dahuta's Power
+    "Position": {
+      "X": 21150.25,
+      "Y": 16679.9,
+      "Z": 55.0,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 7095, // Sea of Drowned Love Weekend Dungeon Entrance
+    "Position": {
+      "X": 20945.4,
+      "Y": 13205.4,
+      "Z": 118.2,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 90.0
+    }
+  },
+  {
+    "UnitId": 7095, // Sea of Drowned Love Weekend Dungeon Entrance
+    "Position": {
+      "X": 16684.5,
+      "Y": 9081.4,
+      "Z": 106.4,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 45.0
+    }
+  },
+  {
     "UnitId": 2904, // Rune Portal
     "Position": {
       "X": 24202.0,
