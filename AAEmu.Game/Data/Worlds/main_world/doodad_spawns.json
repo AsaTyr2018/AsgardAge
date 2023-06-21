@@ -386358,6 +386358,39 @@
     }
   },
   {
+    "UnitId": 7095, // Sea of Drowned Love Weekend Dungeon Entrance
+    "Position": {
+      "X": 11166.7,
+      "Y": 12040.4,
+      "Z": 147.847,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 65.0
+    }
+  },
+  {
+    "UnitId": 7095, // Sea of Drowned Love Weekend Dungeon Entrance
+    "Position": {
+      "X": 15406.51,
+      "Y": 11556.25,
+      "Z": 109.1735,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 7095, // Sea of Drowned Love Weekend Dungeon Entrance
+    "Position": {
+      "X": 15175.8,
+      "Y": 23065.5,
+      "Z": 109.35,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -80.0
+    }
+  },
+  {
     "UnitId": 2904, // Rune Portal
     "Position": {
       "X": 24202.0,
