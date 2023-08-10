@@ -386325,6 +386325,1194 @@
     }
   },
   {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21676.31,
+      "Y": 24099.96,
+      "Z": 137.6224,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -89.0015
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21677.79,
+      "Y": 24083.61,
+      "Z": 136.2779,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -56.99976
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21681.86,
+      "Y": 24121.46,
+      "Z": 137.2883,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 122.002426
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21687.05,
+      "Y": 24069.56,
+      "Z": 137.4074,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 6.99867773
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21688.33,
+      "Y": 24127.32,
+      "Z": 138.1927,
+      "Roll": -7.999382,
+      "Pitch": -0.000126070547,
+      "Yaw": 122.001
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21690.47,
+      "Y": 24108.73,
+      "Z": 143.6618,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 45.9996719
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21690.48,
+      "Y": 24056.92,
+      "Z": 137.2343,
+      "Roll": -5.84261465,
+      "Pitch": 5.13512135,
+      "Yaw": 155.548645
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21692.27,
+      "Y": 24116.79,
+      "Z": 143.1366,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 45.9996719
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21700.77,
+      "Y": 24045.74,
+      "Z": 152.5723,
+      "Roll": -7.846826,
+      "Pitch": 10.0481281,
+      "Yaw": 0.7061107
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21700.81,
+      "Y": 24099.52,
+      "Z": 143.8769,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 45.9996719
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21708.04,
+      "Y": 24022.63,
+      "Z": 137.5754,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -32.0006943
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21716.14,
+      "Y": 24101.06,
+      "Z": 145.0293,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 33.9994736
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21716.23,
+      "Y": 24002.19,
+      "Z": 137.0892,
+      "Roll": -5.20824,
+      "Pitch": 2.936757,
+      "Yaw": -31.3782787
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21716.84,
+      "Y": 24012.98,
+      "Z": 137.5754,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21727.04,
+      "Y": 24023.52,
+      "Z": 152.3502,
+      "Roll": -19.297966,
+      "Pitch": -15.4495058,
+      "Yaw": 128.069809
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21727.15,
+      "Y": 24105.62,
+      "Z": 143.7418,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -96.9998245
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21731.9,
+      "Y": 23995.27,
+      "Z": 140.6466,
+      "Roll": -1.15366852,
+      "Pitch": -14.9858675,
+      "Yaw": 26.6636734
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21733.99,
+      "Y": 24013.51,
+      "Z": 147.4643,
+      "Roll": 8.778816,
+      "Pitch": -13.0030975,
+      "Yaw": 26.9456787
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21737.32,
+      "Y": 24004.01,
+      "Z": 144.5431,
+      "Roll": -14.7315073,
+      "Pitch": 0.0107064,
+      "Yaw": 123.902557
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21741.7,
+      "Y": 24099.15,
+      "Z": 143.3967,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 171.990936
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21749.46,
+      "Y": 24077.51,
+      "Z": 149.9683,
+      "Roll": -8.82634,
+      "Pitch": -2.82263327,
+      "Yaw": 156.34819
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21750.44,
+      "Y": 24053.68,
+      "Z": 159.8171,
+      "Roll": 7.13685369,
+      "Pitch": 14.132309,
+      "Yaw": 60.0070152
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21750.82,
+      "Y": 24013.36,
+      "Z": 149.6441,
+      "Roll": 8.506576,
+      "Pitch": -2.79042149,
+      "Yaw": 34.15964
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21752.33,
+      "Y": 24082.45,
+      "Z": 145.0783,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 171.990936
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21757.37,
+      "Y": 24016.02,
+      "Z": 150.2674,
+      "Roll": -6.802307,
+      "Pitch": -5.830974,
+      "Yaw": 155.709946
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21760.3,
+      "Y": 24043.25,
+      "Z": 156.1737,
+      "Roll": 6.33750057,
+      "Pitch": 3.72346663,
+      "Yaw": 86.0045
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21768.81,
+      "Y": 24067.58,
+      "Z": 145.5535,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 171.990936
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21769.78,
+      "Y": 24044.28,
+      "Z": 153.7167,
+      "Roll": 4.802015,
+      "Pitch": 1.39038324,
+      "Yaw": 117.955879
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21785.41,
+      "Y": 24053.01,
+      "Z": 147.9345,
+      "Roll": -4.00404549,
+      "Pitch": 2.99189639,
+      "Yaw": -9.208459
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21785.53,
+      "Y": 24042.54,
+      "Z": 148.9238,
+      "Roll": 4.802015,
+      "Pitch": 1.39038324,
+      "Yaw": 117.955879
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22156.3,
+      "Y": 24428.79,
+      "Z": 139.3111,
+      "Roll": -6.735755,
+      "Pitch": 1.75577664,
+      "Yaw": 41.19573
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22177.85,
+      "Y": 24432.07,
+      "Z": 137.9566,
+      "Roll": -6.735755,
+      "Pitch": 1.75577664,
+      "Yaw": 41.19573
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22197.17,
+      "Y": 24433.83,
+      "Z": 137.6604,
+      "Roll": -6.05524254,
+      "Pitch": 3.435978,
+      "Yaw": 56.1167526
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22217.7,
+      "Y": 24442.0,
+      "Z": 137.6645,
+      "Roll": -4.04083347,
+      "Pitch": 5.67188454,
+      "Yaw": 81.09855
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22219.78,
+      "Y": 24378.24,
+      "Z": 137.6614,
+      "Roll": -0.0009099152,
+      "Pitch": -5.999728,
+      "Yaw": -117.997826
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22219.85,
+      "Y": 24367.05,
+      "Z": 137.6594,
+      "Roll": -6.735755,
+      "Pitch": 1.75577664,
+      "Yaw": 41.19573
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22223.9,
+      "Y": 24405.27,
+      "Z": 137.8625,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22224.67,
+      "Y": 24393.2,
+      "Z": 137.9386,
+      "Roll": -4.04083347,
+      "Pitch": 5.67188454,
+      "Yaw": 81.09855
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22226.26,
+      "Y": 24421.01,
+      "Z": 137.6484,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -122.002426
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 22231.93,
+      "Y": 24429.95,
+      "Z": 137.6685,
+      "Roll": -6.05524254,
+      "Pitch": 3.435978,
+      "Yaw": 56.1167526
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21415.16,
+      "Y": 23724.05,
+      "Z": 177.5999,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 20.00025
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21416.66,
+      "Y": 23748.27,
+      "Z": 178.0911,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21416.79,
+      "Y": 23739.05,
+      "Z": 177.3759,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 20.00025
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21419.77,
+      "Y": 23707.27,
+      "Z": 177.4589,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 20.00025
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21422.73,
+      "Y": 23762.93,
+      "Z": 180.4531,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21426.31,
+      "Y": 23698.52,
+      "Z": 177.2098,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 6.99867773
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21429.01,
+      "Y": 23770.68,
+      "Z": 182.5599,
+      "Roll": 0.0,
+      "Pitch": -11.9997044,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20180.18,
+      "Y": 24436.98,
+      "Z": 139.171,
+      "Roll": 8.044514,
+      "Pitch": 5.94017363,
+      "Yaw": 17.8374367
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20194.47,
+      "Y": 24454.92,
+      "Z": 138.5538,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -75.9983139
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20202.22,
+      "Y": 24456.74,
+      "Z": 138.8399,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -147.004364
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20221.78,
+      "Y": 24479.63,
+      "Z": 138.1736,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 79.9989853
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20244.6,
+      "Y": 24501.2,
+      "Z": 137.7505,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20244.66,
+      "Y": 24511.81,
+      "Z": 137.8545,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20258.4,
+      "Y": 24513.25,
+      "Z": 135.7327,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -92.00197
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20277.77,
+      "Y": 24499.55,
+      "Z": 135.5676,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -92.00197
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20286.67,
+      "Y": 24485.17,
+      "Z": 136.7141,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -147.004364
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20301.04,
+      "Y": 24454.27,
+      "Z": 138.5618,
+      "Roll": 11.0008726,
+      "Pitch": 16.0012226,
+      "Yaw": -147.003311
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20451.28,
+      "Y": 24428.07,
+      "Z": 158.5566,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20459.93,
+      "Y": 24444.14,
+      "Z": 157.05,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -40.99909
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20478.35,
+      "Y": 24464.4,
+      "Z": 158.0294,
+      "Roll": -0.8097936,
+      "Pitch": 4.26947546,
+      "Yaw": -49.6097336
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20000.45,
+      "Y": 24373.75,
+      "Z": 140.3535,
+      "Roll": 5.815519,
+      "Pitch": 2.832013,
+      "Yaw": 18.40377
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20008.55,
+      "Y": 24404.61,
+      "Z": 145.0533,
+      "Roll": -0.00101125264,
+      "Pitch": -5.999678,
+      "Yaw": 129.99762
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19884.5,
+      "Y": 24385.12,
+      "Z": 146.3048,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19890.07,
+      "Y": 24397.2,
+      "Z": 149.0139,
+      "Roll": 0.0,
+      "Pitch": -4.00156832,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19903.94,
+      "Y": 24405.18,
+      "Z": 151.5159,
+      "Roll": 14.273695,
+      "Pitch": 7.76636457,
+      "Yaw": -99.6257858
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19904.06,
+      "Y": 24383.87,
+      "Z": 150.0093,
+      "Roll": -7.670977,
+      "Pitch": -7.375235,
+      "Yaw": 83.3742447
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19908.14,
+      "Y": 24367.48,
+      "Z": 147.6594,
+      "Roll": 8.998687,
+      "Pitch": -11.8674965,
+      "Yaw": 15.0520411
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19913.11,
+      "Y": 24414.45,
+      "Z": 153.4166,
+      "Roll": 8.865813,
+      "Pitch": -1.55457139,
+      "Yaw": -80.11918
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19922.49,
+      "Y": 24439.83,
+      "Z": 153.1785,
+      "Roll": 3.39732242,
+      "Pitch": -8.340742,
+      "Yaw": -22.24794
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19926.37,
+      "Y": 24354.49,
+      "Z": 145.8266,
+      "Roll": 17.0012054,
+      "Pitch": -11.86972,
+      "Yaw": 15.0509233
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19931.96,
+      "Y": 24424.59,
+      "Z": 156.3547,
+      "Roll": -6.27903128,
+      "Pitch": 6.462128,
+      "Yaw": 135.641815
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19932.42,
+      "Y": 24374.18,
+      "Z": 152.3712,
+      "Roll": 1.2313354,
+      "Pitch": 5.106072,
+      "Yaw": -37.2102432
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19932.97,
+      "Y": 24473.17,
+      "Z": 151.996,
+      "Roll": 3.39732242,
+      "Pitch": -8.340742,
+      "Yaw": -22.24794
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19934.34,
+      "Y": 24386.67,
+      "Z": 153.3226,
+      "Roll": -0.9683248,
+      "Pitch": -2.97804666,
+      "Yaw": -146.926636
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19938.01,
+      "Y": 24451.6,
+      "Z": 155.6255,
+      "Roll": 8.892163,
+      "Pitch": 1.40155327,
+      "Yaw": -98.88888
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19943.65,
+      "Y": 24355.1,
+      "Z": 148.0425,
+      "Roll": -2.10054278,
+      "Pitch": 9.780385,
+      "Yaw": -92.18029
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19946.94,
+      "Y": 24426.22,
+      "Z": 157.8473,
+      "Roll": 6.607341,
+      "Pitch": 6.12593842,
+      "Yaw": -132.649078
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19952.08,
+      "Y": 24349.12,
+      "Z": 144.097,
+      "Roll": -13.1859255,
+      "Pitch": -1.88868332,
+      "Yaw": -152.635788
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19953.78,
+      "Y": 24453.37,
+      "Z": 145.3505,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 133.998367
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19958.23,
+      "Y": 24424.82,
+      "Z": 147.9215,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -92.00197
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19958.53,
+      "Y": 24363.84,
+      "Z": 152.5273,
+      "Roll": -6.854719,
+      "Pitch": 4.32595825,
+      "Yaw": -145.219543
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19966.26,
+      "Y": 24440.73,
+      "Z": 145.7556,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -92.00197
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19972.51,
+      "Y": 24377.91,
+      "Z": 151.4158,
+      "Roll": 8.248071,
+      "Pitch": -8.690635,
+      "Yaw": 119.904282
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19979.39,
+      "Y": 24417.2,
+      "Z": 156.2037,
+      "Roll": 4.81307745,
+      "Pitch": -2.14027071,
+      "Yaw": 17.8977222
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19983.65,
+      "Y": 24385.44,
+      "Z": 151.2488,
+      "Roll": 3.274218,
+      "Pitch": -4.110457,
+      "Yaw": 90.6204453
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19984.14,
+      "Y": 24361.69,
+      "Z": 140.9627,
+      "Roll": 2.116301,
+      "Pitch": -6.115091,
+      "Yaw": 115.145737
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19984.77,
+      "Y": 24434.59,
+      "Z": 144.7792,
+      "Roll": 5.40990639,
+      "Pitch": 3.06971049,
+      "Yaw": -136.095657
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19987.69,
+      "Y": 24403.61,
+      "Z": 152.9714,
+      "Roll": -8.091308,
+      "Pitch": -0.0209099781,
+      "Yaw": -179.99852
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19991.0,
+      "Y": 24370.83,
+      "Z": 153.7887,
+      "Roll": 5.815519,
+      "Pitch": 2.832013,
+      "Yaw": 18.40377
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19999.04,
+      "Y": 24420.07,
+      "Z": 145.0213,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -158.993973
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19582.64,
+      "Y": 24545.44,
+      "Z": 137.4324,
+      "Roll": -5.278912,
+      "Pitch": 17.9889183,
+      "Yaw": 179.16391
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19594.32,
+      "Y": 24548.23,
+      "Z": 139.9543,
+      "Roll": -6.98576927,
+      "Pitch": -17.4100227,
+      "Yaw": 38.1130943
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19609.14,
+      "Y": 24547.48,
+      "Z": 143.3147,
+      "Roll": 7.948758,
+      "Pitch": 6.1034627,
+      "Yaw": -115.953865
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19553.52,
+      "Y": 24534.44,
+      "Z": 128.0117,
+      "Roll": 12.8069134,
+      "Pitch": 6.392103,
+      "Yaw": -92.54959
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19634.47,
+      "Y": 24542.77,
+      "Z": 146.839,
+      "Roll": -1.000219,
+      "Pitch": -9.000129,
+      "Yaw": 30.00152
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19556.17,
+      "Y": 24582.69,
+      "Z": 136.1228,
+      "Roll": -1.00087154,
+      "Pitch": 10.9996748,
+      "Yaw": -77.00093
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19580.44,
+      "Y": 24608.96,
+      "Z": 138.8539,
+      "Roll": 3.492825,
+      "Pitch": 5.756433,
+      "Yaw": -84.91991
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19614.51,
+      "Y": 24608.55,
+      "Z": 139.017,
+      "Roll": -0.990296841,
+      "Pitch": -2.00180221,
+      "Yaw": 29.8793087
+    }
+  },
+  {
+    "Id": 0,
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19632.6,
+      "Y": 24609.5,
+      "Z": 145.2574,
+      "Roll": -19.6684532,
+      "Pitch": -1.52320278,
+      "Yaw": 36.1897125
+    }
+  },
+  {
     "UnitId": 6847, // Center of Dahuta's Power
     "Position": {
       "X": 21150.25,
