@@ -384943,6 +384943,446 @@
     }
   },
   {
+    "UnitId": 532,
+    "Position": {
+      "X": 18938.51,
+      "Y": 8545.34,
+      "Z": 224.0011,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
+  },
+  {
+    "UnitId": 532,
+    "Position": {
+      "X": 19142.52,
+      "Y": 9087.454,
+      "Z": 228.4357,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 153.997147
+    }
+  },
+  {
+    "UnitId": 532,
+    "Position": {
+      "X": 19205.1,
+      "Y": 8402.804,
+      "Z": 205.0567,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -61.9989738
+    }
+  },
+  {
+    "UnitId": 532,
+    "Position": {
+      "X": 19431.02,
+      "Y": 8351.074,
+      "Z": 222.2514,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 8.001015
+    }
+  },
+  {
+    "UnitId": 557,
+    "Position": {
+      "X": 18941.29,
+      "Y": 8540.71,
+      "Z": 224.0011,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
+  },
+  {
+    "UnitId": 557,
+    "Position": {
+      "X": 19143.47,
+      "Y": 9082.128,
+      "Z": 228.4357,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 154.9953
+    }
+  },
+  {
+    "UnitId": 557,
+    "Position": {
+      "X": 19214.25,
+      "Y": 8421.386,
+      "Z": 205.0317,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 156.000641
+    }
+  },
+  {
+    "UnitId": 557,
+    "Position": {
+      "X": 19427.27,
+      "Y": 8354.964,
+      "Z": 222.2514,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 9.000459
+    }
+  },
+  {
+    "UnitId": 558,
+    "Position": {
+      "X": 18941.84,
+      "Y": 8545.222,
+      "Z": 224.0011,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -4.001568
+    }
+  },
+  {
+    "UnitId": 558,
+    "Position": {
+      "X": 19145.6,
+      "Y": 9086.142,
+      "Z": 228.4357,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -24.9997
+    }
+  },
+  {
+    "UnitId": 558,
+    "Position": {
+      "X": 19206.79,
+      "Y": 8400.352,
+      "Z": 205.0567,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -53.0017052
+    }
+  },
+  {
+    "UnitId": 558,
+    "Position": {
+      "X": 19427.75,
+      "Y": 8350.444,
+      "Z": 222.2514,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -171.000381
+    }
+  },
+  {
+    "UnitId": 559,
+    "Position": {
+      "X": 18938.01,
+      "Y": 8540.02,
+      "Z": 224.0011,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
+  },
+  {
+    "UnitId": 559,
+    "Position": {
+      "X": 19140.16,
+      "Y": 9082.66,
+      "Z": 228.4357,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 156.000641
+    }
+  },
+  {
+    "UnitId": 559,
+    "Position": {
+      "X": 19199.27,
+      "Y": 8429.624,
+      "Z": 205.0617,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -118.328072
+    }
+  },
+  {
+    "UnitId": 559,
+    "Position": {
+      "X": 19200.04,
+      "Y": 8431.208,
+      "Z": 205.0617,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -118.328072
+    }
+  },
+  {
+    "UnitId": 559,
+    "Position": {
+      "X": 19200.93,
+      "Y": 8432.884,
+      "Z": 205.0617,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -118.328072
+    }
+  },
+  {
+    "UnitId": 559,
+    "Position": {
+      "X": 19430.31,
+      "Y": 8356.368,
+      "Z": 222.2514,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 10.0005884
+    }
+  },
+  {
+    "UnitId": 560,
+    "Position": {
+      "X": 18945.69,
+      "Y": 8538.614,
+      "Z": 224.0011,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
+  },
+  {
+    "UnitId": 560,
+    "Position": {
+      "X": 19146.83,
+      "Y": 9078.594,
+      "Z": 228.4357,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 153.997147
+    }
+  },
+  {
+    "UnitId": 560,
+    "Position": {
+      "X": 19196.33,
+      "Y": 8415.892,
+      "Z": 205.0827,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -81.9996
+    }
+  },
+  {
+    "UnitId": 560,
+    "Position": {
+      "X": 19211.48,
+      "Y": 8423.49,
+      "Z": 205.0797,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 152.529938
+    }
+  },
+  {
+    "UnitId": 560,
+    "Position": {
+      "X": 19422.51,
+      "Y": 8356.004,
+      "Z": 222.2514,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 8.001015
+    }
+  },
+  {
+    "UnitId": 561,
+    "Position": {
+      "X": 18948.13,
+      "Y": 8540.316,
+      "Z": 223.948,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -98.9987946
+    }
+  },
+  {
+    "UnitId": 561,
+    "Position": {
+      "X": 19149.71,
+      "Y": 9079.312,
+      "Z": 228.3817,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -119.999611
+    }
+  },
+  {
+    "UnitId": 561,
+    "Position": {
+      "X": 19191.07,
+      "Y": 8492.008,
+      "Z": 205.0647,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 109.999046
+    }
+  },
+  {
+    "UnitId": 561,
+    "Position": {
+      "X": 19420.51,
+      "Y": 8353.808,
+      "Z": 222.1984,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 93.99863
+    }
+  },
+  {
+    "UnitId": 564,
+    "Position": {
+      "X": 19202.39,
+      "Y": 8491.616,
+      "Z": 205.0647,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -118.396317
+    }
+  },
+  {
+    "UnitId": 564,
+    "Position": {
+      "X": 19210.39,
+      "Y": 8491.364,
+      "Z": 205.0627,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -74.00581
+    }
+  },
+  {
+    "UnitId": 564,
+    "Position": {
+      "X": 19217.23,
+      "Y": 8419.922,
+      "Z": 204.9996,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 63.00119
+    }
+  },
+  {
+    "UnitId": 564,
+    "Position": {
+      "X": 19306.03,
+      "Y": 8430.54,
+      "Z": 205.0737,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 15.995
+    }
+  },
+  {
+    "UnitId": 566,
+    "Position": {
+      "X": 19302.08,
+      "Y": 8441.712,
+      "Z": 205.1237,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -163.9971
+    }
+  },
+  {
+    "UnitId": 566,
+    "Position": {
+      "X": 19306.99,
+      "Y": 8440.486,
+      "Z": 205.1417,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 109.999046
+    }
+  },
+  {
+    "UnitId": 568,
+    "Position": {
+      "X": 19293.78,
+      "Y": 8466.836,
+      "Z": 205.0637,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 118.00135
+    }
+  },
+  {
+    "UnitId": 568,
+    "Position": {
+      "X": 19294.62,
+      "Y": 8464.064,
+      "Z": 205.0637,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 106.000641
+    }
+  },
+  {
+    "UnitId": 568,
+    "Position": {
+      "X": 19452.81,
+      "Y": 8507.548,
+      "Z": 208.7501,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -32.9987946
+    }
+  },
+  {
+    "UnitId": 804,
+    "Position": {
+      "X": 19184.58,
+      "Y": 8928.814,
+      "Z": 246.5718,
+      "Roll": 29.43762,
+      "Pitch": -4.745081,
+      "Yaw": -168.187149
+    }
+  },
+  {
+    "UnitId": 987,
+    "Position": {
+      "X": 18945.03,
+      "Y": 8544.366,
+      "Z": 225.7788,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 128.001724
+    }
+  },
+  {
+    "UnitId": 987,
+    "Position": {
+      "X": 19148.28,
+      "Y": 9084.196,
+      "Z": 230.2144,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 107.000137
+    }
+  },
+  {
+    "UnitId": 987,
+    "Position": {
+      "X": 19424.44,
+      "Y": 8350.552,
+      "Z": 224.0291,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -39.00056
+    }
+  },
+  {
     "UnitId": 525,
     "Position": {
       "X": 30020.105,
@@ -387505,7 +387945,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21676.31,
@@ -387517,7 +387956,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21677.79,
@@ -387529,7 +387967,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21681.86,
@@ -387541,7 +387978,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21687.05,
@@ -387553,7 +387989,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21688.33,
@@ -387565,7 +388000,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21690.47,
@@ -387577,7 +388011,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21690.48,
@@ -387589,7 +388022,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21692.27,
@@ -387601,7 +388033,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21700.77,
@@ -387613,7 +388044,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21700.81,
@@ -387625,7 +388055,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21708.04,
@@ -387637,7 +388066,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21716.14,
@@ -387649,7 +388077,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21716.23,
@@ -387661,7 +388088,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21716.84,
@@ -387673,7 +388099,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21727.04,
@@ -387685,7 +388110,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21727.15,
@@ -387697,7 +388121,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21731.9,
@@ -387709,7 +388132,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21733.99,
@@ -387721,7 +388143,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21737.32,
@@ -387733,7 +388154,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21741.7,
@@ -387745,7 +388165,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21749.46,
@@ -387757,7 +388176,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21750.44,
@@ -387769,7 +388187,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21750.82,
@@ -387781,7 +388198,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21752.33,
@@ -387793,7 +388209,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21757.37,
@@ -387805,7 +388220,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21760.3,
@@ -387817,7 +388231,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21768.81,
@@ -387829,7 +388242,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21769.78,
@@ -387841,7 +388253,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21785.41,
@@ -387853,7 +388264,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21785.53,
@@ -387865,7 +388275,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22156.3,
@@ -387877,7 +388286,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22177.85,
@@ -387889,7 +388297,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22197.17,
@@ -387901,7 +388308,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22217.7,
@@ -387913,7 +388319,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22219.78,
@@ -387925,7 +388330,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22219.85,
@@ -387937,7 +388341,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22223.9,
@@ -387949,7 +388352,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22224.67,
@@ -387961,7 +388363,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22226.26,
@@ -387973,7 +388374,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 22231.93,
@@ -387985,7 +388385,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21415.16,
@@ -387997,7 +388396,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21416.66,
@@ -388009,7 +388407,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21416.79,
@@ -388021,7 +388418,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21419.77,
@@ -388033,7 +388429,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21422.73,
@@ -388045,7 +388440,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21426.31,
@@ -388057,7 +388451,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 21429.01,
@@ -388069,7 +388462,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20180.18,
@@ -388081,7 +388473,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20194.47,
@@ -388093,7 +388484,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20202.22,
@@ -388105,7 +388495,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20221.78,
@@ -388117,7 +388506,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20244.6,
@@ -388129,7 +388517,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20244.66,
@@ -388141,7 +388528,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20258.4,
@@ -388153,7 +388539,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20277.77,
@@ -388165,7 +388550,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20286.67,
@@ -388177,7 +388561,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20301.04,
@@ -388189,7 +388572,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20451.28,
@@ -388201,7 +388583,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20459.93,
@@ -388213,7 +388594,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20478.35,
@@ -388225,7 +388605,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20000.45,
@@ -388237,7 +388616,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 20008.55,
@@ -388249,7 +388627,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19884.5,
@@ -388261,7 +388638,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19890.07,
@@ -388273,7 +388649,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19903.94,
@@ -388285,7 +388660,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19904.06,
@@ -388297,7 +388671,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19908.14,
@@ -388309,7 +388682,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19913.11,
@@ -388321,7 +388693,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19922.49,
@@ -388333,7 +388704,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19926.37,
@@ -388345,7 +388715,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19931.96,
@@ -388357,7 +388726,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19932.42,
@@ -388369,7 +388737,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19932.97,
@@ -388381,7 +388748,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19934.34,
@@ -388393,7 +388759,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19938.01,
@@ -388405,7 +388770,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19943.65,
@@ -388417,7 +388781,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19946.94,
@@ -388429,7 +388792,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19952.08,
@@ -388441,7 +388803,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19953.78,
@@ -388453,7 +388814,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19958.23,
@@ -388465,7 +388825,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19958.53,
@@ -388477,7 +388836,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19966.26,
@@ -388489,7 +388847,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19972.51,
@@ -388501,7 +388858,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19979.39,
@@ -388513,7 +388869,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19983.65,
@@ -388525,7 +388880,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19984.14,
@@ -388537,7 +388891,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19984.77,
@@ -388549,7 +388902,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19987.69,
@@ -388561,7 +388913,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19991.0,
@@ -388573,7 +388924,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19999.04,
@@ -388585,7 +388935,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19582.64,
@@ -388597,7 +388946,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19594.32,
@@ -388609,7 +388957,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19609.14,
@@ -388621,7 +388968,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19553.52,
@@ -388633,7 +388979,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19634.47,
@@ -388645,7 +388990,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19556.17,
@@ -388657,7 +389001,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19580.44,
@@ -388669,7 +389012,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19614.51,
@@ -388681,7 +389023,6 @@
     }
   },
   {
-    "Id": 0,
     "UnitId": 3301, // Auroria Mineral Water
     "Position": {
       "X": 19632.6,
@@ -388690,6 +389031,514 @@
       "Roll": -19.6684532,
       "Pitch": -1.52320278,
       "Yaw": 36.1897125
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 19999.04,
+      "Y": 24420.07,
+      "Z": 145.0213,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 58.993
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21410.9,
+      "Y": 25519.9,
+      "Z": 209.21,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 8.99
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21413.1,
+      "Y": 25529.6,
+      "Z": 207.01,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 68.99
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21407.5,
+      "Y": 25533.1,
+      "Z": 205.01,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 68.99
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21959.8,
+      "Y": 27101.7,
+      "Z": 114.51,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 58.99
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21914.2,
+      "Y": 27140.4,
+      "Z": 113.91,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 58.98
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 20988.2,
+      "Y": 26224.5,
+      "Z": 93.521,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 28.9
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21066.5,
+      "Y": 26184.2,
+      "Z": 103.525,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 28.9
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21680.1,
+      "Y": 27044.12,
+      "Z": 103.21,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 28.9
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21413.1,
+      "Y": 25621.4,
+      "Z": 177.21,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 58.8
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21650.401,
+      "Y": 27003.7,
+      "Z": 105.492,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 56.68
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21667.521,
+      "Y": 27022.14,
+      "Z": 102.01,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 58.68
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21133.51,
+      "Y": 26293.5,
+      "Z": 111.12,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 58.8
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21200.851,
+      "Y": 26244.915,
+      "Z": 100.48,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 58.8
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21214.15,
+      "Y": 26143.615,
+      "Z": 102.98,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 8.68
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21075.615,
+      "Y": 26167.915,
+      "Z": 102.58,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 8.68
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21080.7,
+      "Y": 26311.02,
+      "Z": 109.21,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 28.9
+    }
+  },
+  {
+    "UnitId": 3301, // Auroria Mineral Water
+    "Position": {
+      "X": 21914.2,
+      "Y": 27140.4,
+      "Z": 113.91,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 8.98
+    }
+  },
+  {
+    "UnitId": 1299, // Warehouse Door
+    "Position": {
+      "X": 18710.75,
+      "Y": 8889.338,
+      "Z": 189.8217,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 11.00148
+    }
+  },
+  {
+    "UnitId": 6312, // Paper Press
+    "Position": {
+      "X": 13491.17,
+      "Y": 10783.85,
+      "Z": 187.3307,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -96.0019455
+    }
+  },
+  {
+    "UnitId": 6312, // Paper Press
+    "Position": {
+      "X": 13497.17,
+      "Y": 10796.01,
+      "Z": 186.9806,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -8.001015
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 13493.11,
+      "Y": 10796.45,
+      "Z": 187.0636,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 11244.44,
+      "Y": 11996.17,
+      "Z": 145.7056,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -21.9991512
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 11176.72,
+      "Y": 11974.95,
+      "Z": 145.0213,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -12.9988394
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "UnitId": 8218,
+    "Position": {
+      "X": 11226.38,
+      "Y": 12032.43,
+      "Z": 146.3789,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 145.997162
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 10692.77,
+      "Y": 14954.94,
+      "Z": 283.6252,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 180.0
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 10724.26,
+      "Y": 14835.77,
+      "Z": 304.3893,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -50.00026
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 12509.5,
+      "Y": 15400.64,
+      "Z": 163.6955,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -140.000946
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 15293.51,
+      "Y": 13917.14,
+      "Z": 146.1228,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 44.99853
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 15319.76,
+      "Y": 13907.17,
+      "Z": 152.8914,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -144.994827
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 16597.54,
+      "Y": 8839.452,
+      "Z": 127.4985,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -40.0000954
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 16761.57,
+      "Y": 8989.894,
+      "Z": 120.3057,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 60.002018
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 20808.1,
+      "Y": 13096.7,
+      "Z": 116.5852,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 140.000946
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 20916.95,
+      "Y": 13173.89,
+      "Z": 116.3211,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -96.0019455
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 19053.58,
+      "Y": 8580.132,
+      "Z": 226.439,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -156.996628
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 19242.53,
+      "Y": 8504.234,
+      "Z": 204.9996,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -159.996048
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 21150.07,
+      "Y": 10554.53,
+      "Z": 116.3481,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -20.00025
+    }
+  },
+  {
+    "UnitId": 8218, // Artistry Workbench
+    "Position": {
+      "X": 21944.12,
+      "Y": 8047.698,
+      "Z": 387.1175,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 162.998032
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox
+    "UnitId": 320,
+    "Position": {
+      "X": 19150.2,
+      "Y": 9064.606,
+      "Z": 228.3136,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 44.0010033
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox
+    "Position": {
+      "X": 18755.88,
+      "Y": 8903.118,
+      "Z": 189.3065,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 122.998535
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox
+    "Position": {
+      "X": 18932.47,
+      "Y": 8523.388,
+      "Z": 223.913,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox
+    "Position": {
+      "X": 19064.32,
+      "Y": 8590.44,
+      "Z": 228.8789,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -156.996628
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox
+    "Position": {
+      "X": 19221.1,
+      "Y": 8551.094,
+      "Z": 229.16,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 107.999641
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox
+    "Position": {
+      "X": 19344.24,
+      "Y": 8590.466,
+      "Z": 229.0789,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 116.000053
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox
+    "Position": {
+      "X": 19378.93,
+      "Y": 8602.892,
+      "Z": 229.0639,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -68.99816
+    }
+  },
+  {
+    "UnitId": 320, // Mailbox
+    "Position": {
+      "X": 19407.37,
+      "Y": 8367.414,
+      "Z": 223.1227,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -118.00135
     }
   },
   {
