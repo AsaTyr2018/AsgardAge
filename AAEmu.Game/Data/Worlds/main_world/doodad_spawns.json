@@ -389943,5 +389943,13 @@
       "Pitch": 0.0,
       "Yaw": 90.0
     }
+  },
+  {
+    "UnitId": 1486, // Tigerspine main quest Golgi's Device
+    "Position": {
+      "X": 22309.4,
+      "Y": 8111.0,
+      "Z": 468.15
+    }
   }
 ]
