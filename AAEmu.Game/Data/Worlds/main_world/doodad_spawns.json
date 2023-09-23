@@ -386680,6 +386680,33 @@
     }
   },
   {
+    "UnitId": 7046, // Bloodstain
+    "Position": {
+      "X": 23841.69,
+      "Y": 11390.72,
+      "Z": 365.557,
+      "Yaw": 18.0
+    }
+  },
+  {
+    "UnitId": 7046, // Bloodstain
+    "Position": {
+      "X": 23902.22,
+      "Y": 11981.73,
+      "Z": 252.8622,
+      "Yaw": 0.0
+    }
+  },
+  {
+    "UnitId": 7046, // Bloodstain
+    "Position": {
+      "X": 24069.04,
+      "Y": 11489.9,
+      "Z": 348.5505,
+      "Yaw": -1.0
+    }
+  },
+  {
     "UnitId": 2904, // Rune Portal
     "Position": {
       "X": 24202.0,
