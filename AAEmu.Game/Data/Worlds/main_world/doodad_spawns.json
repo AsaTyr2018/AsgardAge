@@ -380570,6 +380570,134 @@
     }
   },
   {
+    "UnitId": 2765,	//	Clubhead Fungus
+    "Position": {
+      "X": 21501.62,
+      "Y": 8103.2,
+      "Z": 379.9,
+      "Yaw": 44.75
+    }
+  },
+  {
+    "UnitId": 2765,	//	Clubhead Fungus
+    "Position": {
+      "X": 21354.2,
+      "Y": 8062.5,
+      "Z": 368.2,
+      "Yaw": 46.75
+    }
+  },
+  {
+    "UnitId": 2765,	//	Clubhead Fungus
+    "Position": {
+      "X": 21251.3,
+      "Y": 8039.2,
+      "Z": 370.5,
+      "Yaw": 46.5
+    }
+  },
+  {
+    "UnitId": 2765,	//	Clubhead Fungus
+    "Position": {
+      "X": 21174.4,
+      "Y": 7973.01,
+      "Z": 375.3,
+      "Yaw": 6.5
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 21611.9,
+      "Y": 9058.8,
+      "Z": 519.9
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 21620.4,
+      "Y": 9066.1,
+      "Z": 520.5
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 21753.8,
+      "Y": 9075.6,
+      "Z": 520.5
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 21725.6,
+      "Y": 9070.9,
+      "Z": 520.4
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 21689.1,
+      "Y": 9057.8,
+      "Z": 521.7
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 21097.1,
+      "Y": 8553.8,
+      "Z": 375.2
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 21816.9,
+      "Y": 9111.1,
+      "Z": 520.1
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 21059.6,
+      "Y": 8506.1,
+      "Z": 375.4
+    }
+  },
+  {
+    "UnitId": 2282,	//	Unknown Grass Stem
+    "Position": {
+      "X": 20994.0,
+      "Y": 8530.9,
+      "Z": 376.2
+    }
+  },
+  {
+    "UnitId": 2280,	//	Wilted Grass
+    "Position": {
+      "X": 20675.1,
+      "Y": 7075.9,
+      "Z": 202.01,
+      "Yaw": 85.6
+    },
+    "Scale": 1.27
+  },
+  {
+    "UnitId": 2280,	//	Wilted Grass
+    "Position": {
+      "X": 20674.8,
+      "Y": 7034.4,
+      "Z": 202.2,
+      "Yaw": 85.6
+    },
+    "Scale": 1.27
+  },
+  {
     "UnitId": 372,
     "Position": {
       "X": 30468.77,
