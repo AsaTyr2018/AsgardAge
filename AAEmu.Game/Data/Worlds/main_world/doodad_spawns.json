@@ -386874,6 +386874,50 @@
     }
   },
   {
+    "UnitId": 315,	// 20m Ladder
+    "Position": {
+      "X": 13555.7,
+      "Y": 10657.2,
+      "Z": 138.6,
+      "Roll": 26.0,
+      "Pitch": 0.0,
+      "Yaw": 148.0
+    }
+  },
+  {
+    "UnitId": 805,	// 50m Ladder
+    "Position": {
+      "X": 13576.6,
+      "Y": 10680.4,
+      "Z": 134.3,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 50.0
+    }
+  },
+  {
+    "UnitId": 281,	// 10m Ladder
+    "Position": {
+      "X": 13585.5,
+      "Y": 10673.2,
+      "Z": 180.48,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 140.0
+    }
+  },
+  {
+    "UnitId": 315,	// 20m Ladder
+    "Position": {
+      "X": 13584.4,
+      "Y": 10672.1,
+      "Z": 192.2,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": -128.0
+    }
+  },
+  {
     "UnitId": 1636, // Crumbling Dahuta Statue
 	"RelatedIds": [1635],
     "Position": {
