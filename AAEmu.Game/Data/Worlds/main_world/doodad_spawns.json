@@ -1,5 +1,14 @@
 [
   {
+    "UnitId": 7056,
+    "Title": "Red Dragon Egg",
+    "Position": {
+      "X": 8875.0,
+      "Y": 17696.0,
+      "Z": 200.0
+    }
+  },
+  {
     "UnitId": 7303,
     "Position": {
       "X": 2152.0,
