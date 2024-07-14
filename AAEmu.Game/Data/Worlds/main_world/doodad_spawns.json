@@ -387721,5 +387721,135 @@
       "Y": 8111.0,
       "Z": 468.15
     }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25809.918,
+      "Y": 6509.937,
+      "Z": 373.6,
+      "Yaw": -51
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25808.766,
+      "Y": 6511.7847,
+      "Z": 373.1953,
+      "Yaw": 75
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25802.533,
+      "Y": 6415.084,
+      "Z": 381.5757,
+      "Yaw": -60
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25842.844,
+      "Y": 6338.2026,
+      "Z": 401.5,
+      "Yaw": 55
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25917.55,
+      "Y": 6434.5,
+      "Z": 389.9,
+      "Yaw": 160
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25954.682,
+      "Y": 6479.6846,
+      "Z": 383.0,
+      "Yaw": -38
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25943.467,
+      "Y": 6506.001,
+      "Z": 380.0,
+      "Yaw": 80
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25942.34,
+      "Y": 6513.0947,
+      "Z": 379.3,
+      "Yaw": -6
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25964.723,
+      "Y": 6480.1787,
+      "Z": 382.0588,
+      "Yaw": 48
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25978.047,
+      "Y": 6488.345,
+      "Z": 380.5002,
+      "Yaw": 134
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25984.793,
+      "Y": 6508.64,
+      "Z": 378.3,
+      "Yaw": 55
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25971.186,
+      "Y": 6519.119,
+      "Z": 379.0,
+      "Yaw": 116.5
+    }
+  },
+  {
+    "UnitId": 3875,
+	"Title": "Savannah Elephant Bone",
+    "Position": {
+      "X": 25893.656,
+      "Y": 6526.2397,
+      "Z": 375.3,
+      "Yaw": 75
+    }
   }
 ]
