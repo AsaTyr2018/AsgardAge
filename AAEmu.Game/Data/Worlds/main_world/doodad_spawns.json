@@ -185776,13 +185776,24 @@
   },
   {
     "UnitId": 4894,
+	"Title": "Solis Modern Mirage Portal",
     "Position": {
       "X": 16758.89,
       "Y": 9042.344,
-      "Z": 120.3117,
+      "Z": 1.203117, // Orignal 120.3117
       "Yaw": 159.7164
     }
   },
+  {
+    "UnitId": 4894,
+    "Title": "Solis 1.2 Mirage Portal",
+    "Position": {
+      "X": 16700.602,
+      "Y": 9036.556,
+      "Z": 107.312, // Original 107.312
+      "Yaw": 55
+    }
+  },  
   {
     "UnitId": 4533,
     "Position": {
@@ -387850,6 +387861,40 @@
       "Y": 6526.2397,
       "Z": 375.3,
       "Yaw": 75
+    }
+  },
+  {
+    "UnitId": 8034,
+    "Title": "Solis to DS worldgate",
+    "Position": {
+      "X": 16676.336,
+      "Y": 9077.462,
+      "Z": 104.309,
+      "Yaw": -128
+    }
+  },
+  {
+    "UnitId": 8033,
+    "Title": "Cinder to DS worldgate",
+    "Position": {
+      "X": 15385.605,
+      "Y": 11555.372,
+      "Z": 107.567,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 174.99805
+    }
+  },
+  {
+    "UnitId": 6605,
+    "Title": "Growlgate to DS worldgate",
+    "Position": {
+      "X": 15183.875,
+      "Y": 23020.43,
+      "Z": 106.2964,
+      "Roll": 0.0,
+      "Pitch": 0.0,
+      "Yaw": 60.0
     }
   }
 ]
