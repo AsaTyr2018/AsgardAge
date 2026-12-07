@@ -13,8 +13,8 @@ namespace AAEmu.Login.Core.PacketHandlers.C2L;
 /// <remarks>
 /// The client sends its launcher passport as a JSON blob in the <c>auth</c> field, e.g.
 /// <c>{"source":"launcher","strUserToken":"...","StrUserName":"test","serverId":"1",...}</c>.
-/// AAEmu has no web-auth backend, so the launcher token is trusted: we extract <c>StrUserName</c>
-/// and authenticate it through a token-trusted flow (no password, account auto-created).
+/// The upstream token-trusted flow does not validate the token. Asgard therefore denies
+/// this packet until a verified launcher authentication service is implemented.
 /// Clients launched normally send <see cref="CARequestAuthPacket"/> instead.
 /// </remarks>
 public class CARequestWebAuthPacketHandler(ILoginController loginController)

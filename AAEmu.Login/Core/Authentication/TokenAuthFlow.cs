@@ -1,23 +1,21 @@
 using System.Net;
 using AAEmu.Login.Core.Controllers;
 using AAEmu.Login.Core.Network.Connections;
+using AAEmu.Login.Core.PacketHandlers.C2L;
 
 namespace AAEmu.Login.Core.Authentication;
 
 /// <summary>
-/// Token-trusted authentication flow for web/launcher (passport) auth.
-/// Single-step: authenticates the account by username without a password — the launcher
-/// session token is trusted upstream. The account is created on first use.
+/// Denies launcher passport authentication until a verified token issuer is available.
+/// The upstream passport flow accepted a client-supplied account name without checking
+/// its token, which would otherwise let a client impersonate an existing account.
 /// </summary>
-public class TokenAuthFlow(ILoginController loginController, string username, IPAddress clientIp)
-    : IAuthenticationFlow
+public class TokenAuthFlow : IAuthenticationFlow
 {
-    public async Task<AuthFlowResult> StartAsync(ILoginClient client, CancellationToken cancellationToken)
+    public TokenAuthFlow(ILoginController loginController, string username, IPAddress clientIp)
     {
-        var result = await loginController.LoginTrusted(username, clientIp, cancellationToken);
-
-        return result.Success
-            ? new AuthFlowResult.Success(result.AccountId, username)
-            : new AuthFlowResult.Denied(result.DenialReason);
     }
+
+    public Task<AuthFlowResult> StartAsync(ILoginClient client, CancellationToken cancellationToken) =>
+        Task.FromResult<AuthFlowResult>(new AuthFlowResult.Denied(LoginDeniedReason.BadAccount));
 }
