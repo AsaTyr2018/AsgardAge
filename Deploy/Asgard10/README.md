@@ -22,6 +22,13 @@ world files. `asgard-win-install-tasks.ps1` creates the Windows scheduled tasks
 for login, world, and the Gweonid test zone; it refuses to overwrite an existing
 setup. Use `asgard-win-tasks-status.ps1` to inspect tasks and listeners.
 
+`asgard-install-zone-falcorth.ps1` adds the separate Falcorth/Firran starting
+zone (`e_falcony_plateau_2`, zone key 184) to an existing installation with
+Gweonid configured. It creates a separate automatic task and log directory and
+waits for `ZoneLoaded`. It refuses to overwrite an existing task or script.
+Only the zones actually started can serve players; configuring this task does
+not start the rest of the open world.
+
 The installed server uses the server database as both
 `game/db/game_decrypted.sqlite3` and `game/db/compact.sqlite3`: the separate
 multilingual client database lacks the native `cinema_effects` table. The
