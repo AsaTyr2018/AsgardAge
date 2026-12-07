@@ -10,7 +10,7 @@ standard input, containing the required passwords and server secret. Pass this
 only over a protected administrative channel; never put credentials in the
 scripts, command line, repository, or logs. The scripts create restricted ACLs
 for the resulting local configurations and refuse to overwrite existing files.
-Firewall rules permit game ports only from `192.0.2.0/24`; inter-server and
+Firewall rules permit login, world and stream ports (1237, 1239 and 1250) only from `192.0.2.0/24`; inter-server and
 database ports use loopback. Change the hard-coded LAN address and network
 intentionally before any deployment on a different network.
 
