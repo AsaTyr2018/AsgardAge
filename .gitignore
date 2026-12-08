@@ -24,3 +24,12 @@ publish/
 _test_obj/
 artifacts/
 *.bak-*
+.secret
+.gitlab.secret
+*.secret
+*.pfx
+*.p12
+*.key
+*.bundle
+*.7z
+/work/

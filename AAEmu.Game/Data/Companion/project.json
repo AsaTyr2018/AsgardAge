@@ -118,6 +118,16 @@
       "DependsOn": [],
       "Detail": "GroÃŸe englische NamensÃ¼berlagerung und frÃ¼here UI-Korrekturen sind aktiv. Weitere einzelne NPC-/Quest-/Bildtexte anhand konkreter Vorkommen prÃ¼fen; Eigennamen erhalten.",
       "Validation": "Keine vollstÃ¤ndige englische Lokalisierung behauptet. Noch sichtbare Fundstellen sammeln und gezielt korrigieren."
+    },
+    {
+      "Id": "BRAND-01",
+      "Milestone": "AsgardAge · Projektidentität",
+      "Title": "AsgardAge-Branding nach Spielerabnahme übernehmen",
+      "Status": "Offen",
+      "Priority": "P2",
+      "DependsOn": [],
+      "Detail": "Projektname und README heißen AsgardAge. Nach dem laufenden Nutzertest sichtbare Server-/Realmnamen und Companion-/Launcher-Anzeigen gezielt umstellen; Konten, Zugangsdaten, Protokolle und technische Schlüssel erhalten.",
+      "Validation": "Nur im Quell-Snapshot vorgemerkt. Kein Branding-Rollout und keine Änderung der laufenden Server-Roadmap während des Tests."
     }
   ]
 }
