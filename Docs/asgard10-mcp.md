@@ -1,0 +1,9 @@
+# Asgard 10.x GM MCP
+
+The optional MCP service runs in the integrated World/Game process and is disabled by default. It exposes bounded live character, inventory, item, XP, money, teleport, auction, database-status, save and announcement tools. Character changes use the active game managers and are not persisted until the normal save path runs. Test changes with disposable characters before relying on them.
+
+Configure `Mcp` in the protected World `Config.Local.json`: `Enabled`, a specific LAN `Host`, `Port`, a random `Token` of at least 32 UTF-8 bytes and the `CertificateThumbprint` of a valid LocalMachine/My server certificate with an accessible private key. Tokens and private keys must not be committed or printed. Wildcard binds are rejected; a non-loopback listener requires TLS. Limit the port in the host firewall to the administrative LAN and connect with HTTPS and a Bearer token. Browser-origin requests are rejected. The unencrypted option is restricted to loopback for local testing.
+
+Teleport uses the 10.x `SkillTeleportLanding` flow and rejects unknown or unloaded destination zones. A successful request still needs gameplay confirmation. ZoneHost readiness, inventory limits, XP scaling and client state can affect outcomes. The MCP must not expose arbitrary SQL or modify offline player records behind the server's back.
+
+Build the World project and run `GameMcpServiceTests` plus the regular unit suite. Before deployment confirm no players are connected, back up only the necessary runtime files and protected configuration, restart World and its associated zone hosts in a controlled order, then check certificate trust, unauthenticated denial, authenticated MCP discovery and zone registration. Restore the previous binaries and configuration and restart the same hosts if validation fails. Renew the internal certificate before expiration and update the thumbprint when replacing it.

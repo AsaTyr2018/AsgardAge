@@ -29,6 +29,11 @@ waits for `ZoneLoaded`. It refuses to overwrite an existing task or script.
 Only the zones actually started can serve players; configuring this task does
 not start the rest of the open world.
 
+`asgard-install-east-zones.ps1` adds Falcorth-West and both Arcum Iris zones
+sequentially with a free-memory floor. `asgard-install-mirage.ps1` adds the
+Mirage Isle zone on instance 1. Both scripts refuse to replace existing tasks;
+ZoneLoaded is not proof of working travel, commerce or a restart test.
+
 The installed server uses the server database as both
 `game/db/game_decrypted.sqlite3` and `game/db/compact.sqlite3`: the separate
 multilingual client database lacks the native `cinema_effects` table. The
