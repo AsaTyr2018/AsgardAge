@@ -63,6 +63,7 @@ public static class Program
                 var port = context.Configuration.GetValue<int>("AsgardLauncher:Port", 1238);
                 options.Limits.MaxRequestBodySize = 4096;
                 options.Listen(IPAddress.Parse(host), port);
+                if (!IPAddress.IsLoopback(IPAddress.Parse(host))) options.Listen(IPAddress.Loopback, port);
             }
 
             // Listen on any HTTP URLs assigned by the orchestrator (e.g. Aspire via ASPNETCORE_URLS)
@@ -160,6 +161,7 @@ public static class Program
         if (app.Configuration.GetValue<bool>("AsgardLauncher:Enabled"))
         {
             var launcherPort = app.Configuration.GetValue<int>("AsgardLauncher:Port", 1238);
+            CompanionBridge.Map(app, launcherPort);
             app.MapPost("/asgard/launcher/challenge", async (LauncherChallengeRequest request, HttpContext ctx,
                 AsgardLauncherChallenges challenges) =>
             {

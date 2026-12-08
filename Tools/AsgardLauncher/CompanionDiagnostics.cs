@@ -1,0 +1,50 @@
+using System.Text.Json;
+
+namespace AsgardLauncher;
+
+internal static class CompanionDiagnostics
+{
+    public static async Task LiveTest(string output)
+    {
+        using var input = JsonDocument.Parse(await Console.In.ReadToEndAsync());
+        var user = input.RootElement.GetProperty("username").GetString()!;
+        var password = input.RootElement.GetProperty("password").GetString()!;
+        using var api = new CompanionClient();
+        var session = await api.Login(user, password);
+        try
+        {
+            var overview = await api.Overview();var auctions = await api.Auctions(new());
+            var unchanged = await api.Auctions(new());
+            var items = await api.Items(new("Stone"));var launch = await api.Launch();
+            var deniedTrade = await api.Trade(new(Guid.NewGuid(), 0, 0, "buyout", 1, 1, 0, 1, 1));
+            if (deniedTrade.Success) throw new InvalidOperationException("Invalid character was allowed to trade");
+            if (launch.Token.Length != 87 || launch.Host == "127.0.0.1" || launch.Port != 1237 || launch.ServerId != 1)
+                throw new InvalidOperationException("Invalid launch response");
+            var report = new { authenticated = true, ownCharacters = overview.Characters.Length, characterLevels = overview.Characters.Select(c => new { c.Name, c.Level }),
+                auctions = auctions!.Total, firstPage = auctions.Entries.Length, etagNotModified = unchanged is null,
+                itemSearchMatches = items.Total, launchProof = "fresh one-use proof received; game not started", launch.Host,
+                overview.Loyalty, overview.Credits, invalidCharacterTradeDenied = !deniedTrade.Success };
+            File.WriteAllText(output, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        finally { await api.Logout(); }
+        if (!await api.SessionDenied(session.Token)) throw new InvalidOperationException("Logout did not revoke session");
+    }
+    public static void SelfTest(string? output)
+    {
+        var name = "SelfTest_" + Guid.NewGuid().ToString("N");
+        try
+        {
+            if (CredentialVault.Load(name) is not null) throw new InvalidOperationException("Unexpected test credential");
+            CredentialVault.Save(name, "Companion-äöü-試験");
+            if (CredentialVault.Load(name) != "Companion-äöü-試験") throw new InvalidOperationException("Credential roundtrip failed");
+            CredentialVault.Forget(name);
+            if (CredentialVault.Load(name) is not null) throw new InvalidOperationException("Credential removal failed");
+            var settings = JsonSerializer.Serialize(new CompanionSettings("Test", true, "archeage.exe"));
+            if (settings.Contains("Companion-ä")) throw new InvalidOperationException("Password in settings");
+            var token = LauncherForm.CreateToken("Test", "password", new Challenge(new string('a',43), "abc1234567890123", 1000));
+            if (token.Length != 87) throw new InvalidOperationException("Invalid proof length");
+            if (output is not null) File.WriteAllText(output, "PASS: Windows credential Unicode roundtrip, removal, settings serialization and game proof format.");
+        }
+        finally { CredentialVault.Forget(name); }
+    }
+}

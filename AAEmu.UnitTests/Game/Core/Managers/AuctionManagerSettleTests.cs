@@ -146,6 +146,32 @@ public sealed class AuctionManagerSettleTests
             SellerId, SellerName, _item, StartPrice, BuyoutPrice, AuctionDuration.AuctionDuration48Hours, minStack, maxStack));
     }
 
+    [Test]
+    public async Task CompanionBuyout_UsesRealEscrowMailAndMoneyPath()
+    {
+        ListItem();_bob.Level = 55;
+        var request = new Asgard.Companion.CompanionTradeRequest(Guid.NewGuid(), BobId, LotId, "buyout", BuyoutPrice, BuyoutPrice, 0, 1, ItemId);
+        var receipt = _house.CompanionTrade(_bob, request);
+        await Assert.That(receipt.Success).IsTrue();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney - BuyoutPrice);
+        await Assert.That(_item.OwnerId).IsEqualTo(BobId);
+        await Assert.That(_house.AuctionLots.ContainsKey(LotId)).IsFalse();
+        await Assert.That(_house.CompanionTrade(_bob, request).Success).IsFalse();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney - BuyoutPrice);
+    }
+    [Test]
+    public async Task CompanionBid_RejectsChangedQuoteAndReplacementItemWithoutChargingAgain()
+    {
+        ListItem();_bob.Level = 55;
+        var request = new Asgard.Companion.CompanionTradeRequest(Guid.NewGuid(), BobId, LotId, "bid", 150, BuyoutPrice, 0, 1, ItemId);
+        await Assert.That(_house.CompanionTrade(_bob, request with { ExpectedItemInstanceId = ItemId + 1 }).Success).IsFalse();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney);
+        await Assert.That(_house.CompanionTrade(_bob, request).Success).IsTrue();
+        await Assert.That(_house.CompanionTrade(_bob, request).Success).IsFalse();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney - 150);
+        await Assert.That(_house.AuctionLots[LotId].BidderId).IsEqualTo(BobId);
+    }
+
     private static void SetFeatures(FeatureSet features)
     {
         typeof(FeaturesManager)

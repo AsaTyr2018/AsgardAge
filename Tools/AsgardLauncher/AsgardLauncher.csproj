@@ -5,9 +5,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Product>Asgard Companion</Product>
+    <Version>0.1.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../AAEmu.Login/Core/Services/Sha256Crypt.cs" Link="Sha256Crypt.cs" />
+    <Compile Include="../../AAEmu.Commons/Models/CompanionModels.cs" Link="CompanionModels.cs" />
     <EmbeddedResource Include="Assets/asgard-coast.png" />
+    <EmbeddedResource Include="Assets/lansec-root.crt" />
   </ItemGroup>
 </Project>
