@@ -21,41 +21,43 @@ internal sealed record Challenge(string Nonce, string Salt, int Rounds);
 
 internal sealed class LauncherForm : Form
 {
-    private readonly TextBox _user = new() { Text = "AsgardAdmin", Dock = DockStyle.Fill };
-    private readonly TextBox _password = new() { UseSystemPasswordChar = true, Dock = DockStyle.Fill };
-    private readonly TextBox _game = new() { Dock = DockStyle.Fill };
-    private readonly Button _start = new() { Text = "Asgard starten", AutoSize = true, Dock = DockStyle.Fill };
-    private readonly Label _status = new() { Text = "Server: 192.168.1.63 · intern", AutoSize = true, Dock = DockStyle.Fill };
+    private readonly TextBox _user = new() { Text = "AsgardAdmin" };
+    private readonly TextBox _password = new() { UseSystemPasswordChar = true };
+    private readonly TextBox _game = new();
+    private readonly Button _start = new() { Text = "ASGARD BETRETEN" };
+    private readonly Label _status = new() { Text = "Server: 192.168.1.63 · intern" };
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(12) };
 
     public LauncherForm()
     {
         Text = "Asgard · ArcheAge 10.x";
-        Width = 580; Height = 250; MinimumSize = new Size(480, 250);
+        ClientSize = new Size(1040, 620); MinimumSize = new Size(900, 600);
         StartPosition = FormStartPosition.CenterScreen;
+        var imageStream = typeof(LauncherForm).Assembly.GetManifestResourceStream("AsgardLauncher.Assets.asgard-coast.png")
+            ?? throw new InvalidOperationException("Launcher illustration is missing.");
+        using (imageStream)
+        using (var source = Image.FromStream(imageStream))
+            BackgroundImage = new Bitmap(source);
+        BackgroundImageLayout = ImageLayout.Stretch;
         var client = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Bin64", "archeage.exe"));
         _game.Text = client;
-        var grid = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 3, RowCount = 5 };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
-        grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        grid.Controls.Add(new Label { Text = "Konto", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
-        grid.Controls.Add(_user, 1, 0); grid.SetColumnSpan(_user, 2);
-        grid.Controls.Add(new Label { Text = "Passwort", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-        grid.Controls.Add(_password, 1, 1); grid.SetColumnSpan(_password, 2);
-        grid.Controls.Add(new Label { Text = "Client", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
-        grid.Controls.Add(_game, 1, 2);
-        var browse = new Button { Text = "Auswählen", Dock = DockStyle.Fill };
+        var panel = new Panel { Dock = DockStyle.Right, Width = 370, BackColor = Color.FromArgb(17, 34, 39), Padding = new Padding(30) };
+        var gold = Color.FromArgb(224, 191, 131);
+        var muted = Color.FromArgb(174, 193, 191);
+        var heading = new Label { Text = "A S G A R D", Font = new Font("Georgia", 25, FontStyle.Bold), ForeColor = gold, AutoSize = true, Location = new Point(29, 48) };
+        var subtitle = new Label { Text = "EINE ARCHEAGE-WELT", Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = muted, AutoSize = true, Location = new Point(33, 99) };
+        var greeting = new Label { Text = "Dein Abenteuer wartet.", Font = new Font("Georgia", 15), ForeColor = Color.WhiteSmoke, AutoSize = true, Location = new Point(33, 146) };
+        Label Caption(string text, int y) => new() { Text = text, AutoSize = true, Location = new Point(33, y), ForeColor = muted, Font = new Font("Segoe UI", 9, FontStyle.Bold) };
+        void Field(TextBox field, int y, int width = 300) { field.SetBounds(33, y, width, 29); field.Font = new Font("Segoe UI", 11); field.BorderStyle = BorderStyle.FixedSingle; field.BackColor = Color.FromArgb(232, 232, 220); field.ForeColor = Color.FromArgb(22, 38, 40); }
+        Field(_user, 211); Field(_password, 283); Field(_game, 355, 210);
+        var browse = new Button { Text = "Wählen", Location = new Point(250, 354), Size = new Size(83, 29), FlatStyle = FlatStyle.Flat, ForeColor = gold, BackColor = Color.FromArgb(38, 59, 61) };
         browse.Click += (_, _) => { using var dialog = new OpenFileDialog { Filter = "ArcheAge|archeage.exe|Programme|*.exe", CheckFileExists = true }; if (dialog.ShowDialog(this) == DialogResult.OK) _game.Text = dialog.FileName; };
-        grid.Controls.Add(browse, 2, 2);
-        grid.Controls.Add(_start, 1, 3); grid.SetColumnSpan(_start, 2);
-        grid.Controls.Add(_status, 0, 4); grid.SetColumnSpan(_status, 3);
-        Controls.Add(grid); AcceptButton = _start;
+        _start.SetBounds(33, 413, 300, 50); _start.FlatStyle = FlatStyle.Flat; _start.FlatAppearance.BorderSize = 0;
+        _start.BackColor = gold; _start.ForeColor = Color.FromArgb(21, 39, 38); _start.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+        _status.SetBounds(33, 484, 300, 70); _status.ForeColor = muted; _status.Font = new Font("Segoe UI", 9);
+        panel.Controls.AddRange([heading, subtitle, greeting, Caption("KONTO", 186), _user, Caption("PASSWORT", 258), _password,
+            Caption("SPIELCLIENT", 330), _game, browse, _start, _status]);
+        Controls.Add(panel); AcceptButton = _start;
         _start.Click += async (_, _) => await LaunchAsync();
     }
 
