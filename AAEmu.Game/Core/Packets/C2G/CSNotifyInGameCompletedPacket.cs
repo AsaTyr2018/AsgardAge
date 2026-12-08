@@ -17,6 +17,7 @@ public class CSNotifyInGameCompletedPacket() : GamePacket(CSOffsets.CSNotifyInGa
             $"NotifyInGameCompleted SubZoneId {Connection.ActiveChar?.SubZoneId}, {Connection.ActiveChar?.Name} ({Connection.ActiveChar?.Id}) mirrorStream armed");
         if (Connection.ActiveChar != null)
         {
+            DirectRandomShopAccess.SendAvailability(Connection.ActiveChar);
             WorldIntegration.SyncTowerDefsToCharacter?.Invoke(Connection.ActiveChar);
             SquadManager.Instance.SyncClientSquadAfterLogin(Connection.ActiveChar);
             Connection.ActiveChar.WorldEntryCompleted = true;
