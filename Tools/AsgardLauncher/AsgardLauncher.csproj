@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../AAEmu.Login/Core/Services/Sha256Crypt.cs" Link="Sha256Crypt.cs" />
+    <EmbeddedResource Include="Assets/asgard-coast.png" />
   </ItemGroup>
 </Project>
