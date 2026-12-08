@@ -46,7 +46,7 @@ public sealed class CompanionTests
         await app.StartAsync();
         using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
         await Assert.That((await client.GetAsync("/companion/auctions")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
-        foreach (var endpoint in new[] { "maps", "maps/live", "maps/z9/image", "project" })
+        foreach (var endpoint in new[] { "maps", "maps/live", "maps/z9/image", "project", "items/8337", "icons/1107" })
             await Assert.That((await client.GetAsync("/companion/" + endpoint)).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new string('a', 64));
         await Assert.That((await client.GetAsync("/companion/me")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);

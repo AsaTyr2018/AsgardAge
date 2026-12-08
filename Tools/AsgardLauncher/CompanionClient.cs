@@ -20,7 +20,7 @@ internal sealed class CompanionClient : IDisposable
             if (certificate is null || (errors & (SslPolicyErrors.RemoteCertificateNameMismatch | SslPolicyErrors.RemoteCertificateNotAvailable)) != 0) return false;
             var ca=ServerProfile.Current.RootCertificate;
             if(string.IsNullOrWhiteSpace(ca))return errors==SslPolicyErrors.None;
-            using var root = X509Certificate2.CreateFromPemFile(ca);
+            using var root = X509Certificate2.CreateFromPem(File.ReadAllText(ca));
             using var validation = new X509Chain();
             validation.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
             validation.ChainPolicy.CustomTrustStore.Add(root);
@@ -78,7 +78,7 @@ internal sealed class CompanionClient : IDisposable
         using var request = Request(HttpMethod.Get, "me");request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         using var response = await _http.SendAsync(request);return response.StatusCode == HttpStatusCode.Unauthorized;
     }
-    private static string Query(CompanionQuery q) => $"?q={Uri.EscapeDataString(q.Search)}&page={q.Page}&size={q.PageSize}&seller={q.Seller}&sort={q.Sort}&category={Uri.EscapeDataString(q.Category)}";
+    private static string Query(CompanionQuery q) => $"?q={Uri.EscapeDataString(q.Search)}&page={q.Page}&size={q.PageSize}&seller={q.Seller}&sort={q.Sort}&category={Uri.EscapeDataString(q.Category)}&craftable={q.Craftable.ToString().ToLowerInvariant()}&internal={q.IncludeInternal.ToString().ToLowerInvariant()}";
     public async Task<CompanionPage<CompanionAuction>?> Auctions(CompanionQuery query)
     {
         var url = "auctions" + Query(query);using var request = Request(HttpMethod.Get, url);
@@ -87,5 +87,17 @@ internal sealed class CompanionClient : IDisposable
         var result = await Read<CompanionPage<CompanionAuction>>(r);_auctionEtag = r.Headers.ETag?.ToString();_auctionUrl = url;return result;
     }
     public Task<CompanionPage<CompanionItem>> Items(CompanionQuery query) => Get<CompanionPage<CompanionItem>>("items" + Query(query));
+    public Task<CompanionItemDetail> Item(uint id) => Get<CompanionItemDetail>("items/"+id);
+    public async Task<Image?> Icon(uint id)
+    {
+        if(id==0)return null;
+        using var request=Request(HttpMethod.Get,"icons/"+id);
+        using var response=await _http.SendAsync(request);
+        if(response.StatusCode==HttpStatusCode.NotFound)return null;
+        if(response.StatusCode==HttpStatusCode.Unauthorized)throw new UnauthorizedAccessException("Session expired. Please sign in again.");
+        response.EnsureSuccessStatusCode();
+        using var stream=await response.Content.ReadAsStreamAsync();using var image=Image.FromStream(stream);
+        return new Bitmap(image);
+    }
     public void Dispose() => _http.Dispose();
 }

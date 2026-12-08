@@ -38,3 +38,5 @@ artifacts/
 **/deployment.local.json
 **/Assets/lansec-root.crt
 **/*.local.crt
+/AAEmu.Game/Data/Companion/items.json
+/AAEmu.Game/Data/Companion/Icons/

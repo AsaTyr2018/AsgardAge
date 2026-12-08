@@ -28,6 +28,14 @@ internal static class CompanionDiagnostics
             var overview = await api.Overview();var auctions = await api.Auctions(new());
             var unchanged = await api.Auctions(new());
             var items = await api.Items(new("Stone"));var launch = await api.Launch();
+            var lumber=await api.Item(8337);
+            var craftable=await api.Items(new("Lumber",Craftable:true));
+            var hidden=await api.Items(new("attr_test"));
+            using var lumberIcon=await api.Icon(lumber.Item.IconId);
+            if(lumber.Item.Name!="Lumber" || lumber.Recipes.Length==0 || lumber.UsedIn.Length==0 ||
+               !lumber.RelatedItems.Any(i=>i.Name=="Log") || lumberIcon is null || lumberIcon.Width<24 ||
+               craftable.Entries.Any(i=>i.Internal||i.RecipeCount==0) || hidden.Total!=0)
+                throw new InvalidOperationException("Item journal, reverse recipes, native icon or default filters failed");
             var deniedTrade = await api.Trade(new(Guid.NewGuid(), 0, 0, "buyout", 1, 1, 0, 1, 1));
             var atlas = await api.Atlas();var live = await api.MapLive();var project = await api.Project();
             if((atlas.Streets?.Length??0)<100)throw new InvalidOperationException("Native street network missing");
@@ -42,6 +50,8 @@ internal static class CompanionDiagnostics
                 auctions = auctions!.Total, firstPage = auctions.Entries.Length, etagNotModified = unchanged is null,
                 itemSearchMatches = items.Total, launchProof = "fresh one-use proof received; game not started", launch.Host,
                 overview.Loyalty, overview.Credits, invalidCharacterTradeDenied = !deniedTrade.Success,
+                journalName=lumber.Item.Name,craftingRecipes=lumber.Recipes.Length,usedIn=lumber.UsedIn.Length,
+                nativeIconWidth=lumberIcon.Width,defaultTestItemsHidden=hidden.Total==0,
                 maps=atlas.Maps.Length, routes=atlas.Routes.Length, streets=atlas.Streets?.Length??0,liveMarkers=live.Markers.Length,
                 mapImageWidth=mapImage.Width, projectTasks=project.Tasks.Length, project.Version };
             var mapPreview = new { Atlas=atlas, Live=live };

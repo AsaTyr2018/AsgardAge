@@ -53,12 +53,12 @@ public sealed class CompanionData(IWorldManager world, IAuctionManager auctions,
     };
     public static string Category(ItemTemplate t) => t.ImplId switch
     {
-        ItemImplEnum.Weapon => "Waffen", ItemImplEnum.Armor or ItemImplEnum.Body => "Rüstung",
-        ItemImplEnum.Accessory => "Schmuck", ItemImplEnum.SummonSlave or ItemImplEnum.Shipyard => "Schiffe & Fahrzeuge",
-        ItemImplEnum.SummonMate or ItemImplEnum.MateArmor => "Reittiere & Begleiter",
-        ItemImplEnum.Housing or ItemImplEnum.HousingDecoration => "Wohnen & Dekoration",
-        ItemImplEnum.Crafting or ItemImplEnum.EvolvingMaterial => "Materialien",
-        ItemImplEnum.Recipe => "Rezepte", _ => "Sonstiges"
+        ItemImplEnum.Weapon => "Weapons", ItemImplEnum.Armor or ItemImplEnum.Body => "Armor",
+        ItemImplEnum.Accessory => "Accessories", ItemImplEnum.SummonSlave or ItemImplEnum.Shipyard => "Ships & vehicles",
+        ItemImplEnum.SummonMate or ItemImplEnum.MateArmor => "Mounts & pets",
+        ItemImplEnum.Housing or ItemImplEnum.HousingDecoration => "Housing & decor",
+        ItemImplEnum.Crafting or ItemImplEnum.EvolvingMaterial => "Materials",
+        ItemImplEnum.Recipe => "Designs", _ => "Other"
     };
     private string Name(ItemTemplate t) => localization.Get("items", "name", t.Id, t.Name ?? $"Item {t.Id}");
     public CompanionPage<CompanionAuction> Auctions(CompanionQuery query)
@@ -68,7 +68,7 @@ public sealed class CompanionData(IWorldManager world, IAuctionManager auctions,
             .Select(l => {
                 var item = l.Item;var t = items.GetTemplate(item.TemplateId);
                 return new CompanionAuction(l.Id, item.TemplateId, t is null ? $"Item {item.TemplateId}" : Name(t),
-                    item.Grade, t?.Level ?? 0, t is null ? "Sonstiges" : Category(t), item.Count, l.StartMoney, l.BidMoney,
+                    item.Grade, t?.Level ?? 0, t is null ? "Other" : Category(t), item.Count, l.StartMoney, l.BidMoney,
                     l.DirectMoney, l.ClientName, l.ClientId == 2147483000,
                     new DateTimeOffset(DateTime.SpecifyKind(l.PostDate, DateTimeKind.Utc)),
                     new DateTimeOffset(DateTime.SpecifyKind(l.EndTime, DateTimeKind.Utc)), item.Id);
