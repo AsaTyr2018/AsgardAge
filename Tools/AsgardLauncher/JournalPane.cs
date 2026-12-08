@@ -89,7 +89,7 @@ internal sealed class JournalPane : UserControl
         var generation=++_queryGeneration;
         try
         {
-            var result=await _api.Items(new(_search.Text.Trim(),_page,PageSize,Category:_category.SelectedIndex==0?"all":_category.Text,Craftable:_craftable.Checked,IncludeInternal:_internal.Checked));
+            var result=await _api.Items(new(_search.Text.Trim(),_page,PageSize,Category:_category.SelectedIndex==0?"all":_category.SelectedItem?.ToString()??"all",Craftable:_craftable.Checked,IncludeInternal:_internal.Checked));
             if(IsDisposed||generation!=_queryGeneration)return;
             Display(result);
             await LoadRowIcons(generation);

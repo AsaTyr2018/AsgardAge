@@ -12,13 +12,16 @@ internal static class CompanionDiagnostics
         var category=new ComboBox();category.Items.Add("Materials");category.SelectedIndex=0;
         var grid=new DataGridView();grid.Columns.Add("Category","Category");grid.Rows.Add("Materials");
         root.Controls.AddRange([heading,user,password,category,grid]);UiText.Attach(root);
+        var selectionChanges=0;category.SelectedIndexChanged+=(_,_)=>selectionChanges++;
         for(var i=0;i<20;i++)
         {
             UiText.SetLanguage("de");
+            if(category.GetItemText(category.SelectedItem)!="Materialien")throw new InvalidOperationException("German filter display is empty or untranslated");
             if(heading.Text!="Willkommen, Asatyr"||grid.Columns[0].HeaderText!="Kategorie")throw new InvalidOperationException("German interface not applied");
-            if(user.Text!="Asatyr_Ä"||password.Text!="unchanged-text"||category.Text!="Materials"||!Equals(grid.Rows[0].Cells[0].Value,"Materials"))throw new InvalidOperationException("Language modified editable data or protocol keys");
+            if(user.Text!="Asatyr_Ä"||password.Text!="unchanged-text"||!Equals(category.SelectedItem,"Materials")||!Equals(grid.Rows[0].Cells[0].Value,"Materials"))throw new InvalidOperationException("Language modified editable data or protocol keys");
             UiText.SetLanguage("en");if(heading.Text!="Welcome, Asatyr"||grid.Columns[0].HeaderText!="Category")throw new InvalidOperationException("English interface not restored");
         }
+        if(selectionChanges!=0)throw new InvalidOperationException("Language refresh changed the selected filter");
         var legacy=JsonSerializer.Deserialize<CompanionSettings>("{\"Username\":\"Player\",\"RememberPassword\":false,\"GamePath\":\"archeage.exe\"}")!;
         if(legacy.Language!="en"||legacy.GameLanguage!="en")throw new InvalidOperationException("Legacy settings language defaults failed");
         File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,languageSwitches=40,editableDataPreserved=true,protocolValuesPreserved=true,legacyDefaultsEnglish=true}));

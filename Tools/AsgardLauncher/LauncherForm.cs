@@ -80,7 +80,7 @@ internal sealed class LauncherForm : Form
         picker.Disposed+=(_,_)=>_languagePickers.Remove(picker);
         picker.SelectedIndexChanged+=async(_,_)=>
         {
-            if(_changingLanguage)return;
+            if(_changingLanguage||_preview)return;
             await Run(async()=>
             {
                 _changingLanguage=true;
@@ -313,7 +313,7 @@ internal sealed class LauncherForm : Form
     private CompanionQuery Query() => new(_search?.Text.Trim() ?? "", _pageIndex, 100,
         _seller?.SelectedIndex switch { 1 => "players", 2 => "bots", _ => "all" },
         _sort?.SelectedIndex switch { 1 => "price", 2 => "ending", 3 => "name", _ => "newest" },
-        _category is { SelectedIndex: > 0 } ? _category.Text : "all");
+        _category is { SelectedIndex: > 0 } ? _category.SelectedItem?.ToString()??"all" : "all");
     private async Task RefreshPage()
     {
         if (_refreshing || _preview || _session is null) return;_refreshing = true;var generation = _generation;var page = _page;

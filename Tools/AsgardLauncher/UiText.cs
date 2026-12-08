@@ -107,6 +107,7 @@ internal static class UiText
         {
             if(Sources.TryGetValue(control,out var source)){var text=T(source);if(control.Text!=text)control.Text=text;}
             if(control is TextBox box)box.PlaceholderText=T(box.PlaceholderText);
+            if(control is ComboBox combo){combo.FormattingEnabled=false;combo.FormattingEnabled=true;}
             control.Invalidate();
         }
         finally{_applying=previous;}
@@ -115,10 +116,8 @@ internal static class UiText
     {
         if(!StyledCombos.Add(combo))return;
         combo.Disposed+=(_,_)=>StyledCombos.Remove(combo);
-        combo.DrawMode=DrawMode.OwnerDrawFixed;combo.ItemHeight=24;
+        combo.DrawMode=DrawMode.Normal;combo.FormattingEnabled=true;
         combo.ForeColor=Color.FromArgb(12,27,34);combo.BackColor=Color.FromArgb(233,239,230);
-        combo.DrawItem+=(_,e)=>{if(e.Index<0)return;e.DrawBackground();
-            TextRenderer.DrawText(e.Graphics,T(combo.Items[e.Index]?.ToString()??""),combo.Font,e.Bounds,
-                e.State.HasFlag(DrawItemState.Selected)?Color.White:combo.ForeColor,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);};
+        combo.Format+=(_,e)=>e.Value=T(e.ListItem?.ToString()??"");
     }
 }
