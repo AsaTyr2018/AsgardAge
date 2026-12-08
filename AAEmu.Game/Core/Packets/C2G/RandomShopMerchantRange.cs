@@ -10,6 +10,20 @@ namespace AAEmu.Game.Core.Packets.C2G;
 /// </summary>
 internal static class RandomShopMerchantRange
 {
+    public static uint ResolvePackId(Character character, sbyte shopType, uint npcObjId,
+        uint doodadObjId, uint requestedPack)
+    {
+        if (shopType == DirectRandomShopAccess.ShopType)
+        {
+            var result = DirectRandomShopAccess.ResolveRequest(
+                DirectRandomShopAccess.CurrentCatalog(character), requestedPack, npcObjId, doodadObjId);
+            if (result == 0)
+                character?.SendErrorMessage(ErrorMessageType.RandomShopNotUsedStatus);
+            return result;
+        }
+        return ResolvePackId(character, npcObjId, doodadObjId);
+    }
+
     public static uint ResolvePackId(Character character, uint npcObjId, uint doodadObjId)
     {
         if (character?.ParentWorld == null)

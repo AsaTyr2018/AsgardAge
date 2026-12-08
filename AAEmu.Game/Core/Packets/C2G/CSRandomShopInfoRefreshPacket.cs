@@ -48,7 +48,8 @@ public class CSRandomShopInfoRefreshPacket() : GamePacket(CSOffsets.CSRandomShop
         if (Connection?.ActiveChar is not { } character)
             return;
 
-        var packId = RandomShopMerchantRange.ResolvePackId(character, NpcObjId, DoodadObjId);
+        var packId = RandomShopMerchantRange.ResolvePackId(character, ShopType, NpcObjId, DoodadObjId,
+            Type < 0 ? 0u : (uint)Type);
         if (packId == 0)
             return;
 

@@ -129,3 +129,19 @@ Before a server update, save the world, verify that players are offline, stage a
 hash-check the changed runtime files, and retain a bounded rollback. Restore runtime
 files rather than overwriting newer player data. Run authentication, own-account,
 auction, map and logout checks against your deployment after restart.
+## Direct HUD shop
+
+The HUD Shop opens the native Palos random merchant, separately from Marketplace.
+`World.DirectRandomShopPackId` selects its catalog (matching client default: 7);
+zero disables it. The `use_palos_shop` feature and normal main-world entry must be
+enabled. Arenas, instances, Mirage and other world templates remain excluded.
+
+After loading completes, the server sends `SCRandomShopInfoReset(state=7,type=pack)`.
+The matching client uses that packet to set its direct catalog and update the HUD.
+Opening, refreshing and buying use shop type 6 with no NPC/doodad. All three paths
+validate the server-selected catalog and current world; clients cannot choose other
+catalogs by forging the request type. Existing NPC/doodad interaction-range checks
+and normal stock, payment, refund and persistence mechanics are retained.
+
+The catalog's authored currency is Palos Crystals (item 45508), with no real-money
+payment integration. This does not change Marketplace's Loyalty currency policy.
