@@ -1,5 +1,16 @@
 ## Companion
 
+### Always-on Patron presentation
+
+Every account receives Patron through `Account.GrantStackedPatron`. The core
+`premium` feature remains enabled for benefit and labor presentation. Only the
+purchase/realm UI switches `buyPremiuminSelChar`, `premiumUserServer` and
+`show_premium_hud` are disabled. They hide the character-selection purchase entry,
+subscription-only realm label and Patron HUD menu. No membership, grade, buff,
+labor rate or auction benefit is removed. Existing sessions need a fresh login;
+no client archive patch is required. Persist changes in Features.json; a runtime
+`feature set` alone does not survive restart.
+
 ### English and German (0.4.0)
 
 Choose English or German on the login screen or in the signed-in header. The
