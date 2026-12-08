@@ -47,6 +47,7 @@ public partial class AppConfiguration
     public NetworkConfig LoginNetwork { get; set; }
     public NetworkConfig WebApiNetwork { get; set; }
     public McpConfig Mcp { get; set; } = new();
+    public CompanionConfig Companion { get; set; } = new();
     public string CharacterNameRegex { get; set; } = DefaultCharacterNameRegexPattern;
     public int MaxConcurencyThreadPool { get; set; }
     public bool HeightMapsEnable { get; set; }
@@ -88,6 +89,14 @@ public partial class AppConfiguration
         public ushort Port { get; set; } = 1281;
         public string Token { get; set; } = "";
         public string CertificateThumbprint { get; set; } = "";
+    }
+
+    public class CompanionConfig
+    {
+        public bool Enabled { get; set; }
+        public string LoginBridgeUrl { get; set; } = "http://127.0.0.1:1238/";
+        public string LoginHost { get; set; } = "192.0.2.63";
+        public int LoginPort { get; set; } = 1237;
     }
 
     public class NetworkConfig

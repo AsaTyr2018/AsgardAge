@@ -5,6 +5,7 @@ using System.Text;
 using AAEmu.Game.Core.Managers;
 using AAEmu.Game.Core.Managers.World;
 using AAEmu.Game.Models;
+using AAEmu.Game.Services.Companion;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -25,6 +26,7 @@ public sealed class GameMcpService(
 {
     private WebApplication _app;
     private X509Certificate2 _certificate;
+    private CompanionLoginGateway _companionLogin;
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -49,6 +51,8 @@ public sealed class GameMcpService(
         }
 
         var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.ConfigureKestrel(server => server.Limits.MaxRequestBodySize = 8192);
+        CompanionApi.ConfigureServices(builder.Services);
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(server => server.Listen(address, config.Port, listener =>
         {
@@ -60,6 +64,17 @@ public sealed class GameMcpService(
         builder.Services.AddMcpServer().WithHttpTransport().WithTools<GameMcpTools>();
 
         _app = builder.Build();
+        CompanionApi companion = null;
+        if (options.Value.Companion.Enabled)
+        {
+            if (_certificate is null) throw new InvalidOperationException("Companion requires HTTPS");
+            _companionLogin = new CompanionLoginGateway(options.Value.Companion.LoginBridgeUrl, options.Value.SecretKey);
+            companion = new CompanionApi(_companionLogin,
+                new CompanionData(worldManager, auctionManager, ItemManager.Instance, LocalizationManager.Instance, AccountManager.Instance), options.Value,
+                trading: new CompanionTrading(worldManager, auctionManager));
+        }
+        _app.UseRouting();
+        _app.UseRateLimiter();
         var expectedHash = SHA256.HashData(Encoding.UTF8.GetBytes(config.Token));
         _app.Use(async (context, next) =>
         {
@@ -67,6 +82,19 @@ public sealed class GameMcpService(
             if (context.Request.Headers.ContainsKey("Origin"))
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
+
+            if (context.Request.Path.StartsWithSegments("/companion"))
+            {
+                if (companion is null) { context.Response.StatusCode = 404;return; }
+                try
+                {
+                    await companion.Authorize(context);
+                    if (context.Response.StatusCode != 401) await next();
+                }
+                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+                { context.Response.StatusCode = 503; }
                 return;
             }
 
@@ -82,6 +110,7 @@ public sealed class GameMcpService(
             await next();
         });
         _app.MapMcp("/mcp");
+        companion?.Map(_app);
         await _app.StartAsync(cancellationToken);
     }
 
@@ -93,5 +122,6 @@ public sealed class GameMcpService(
             await _app.DisposeAsync();
         }
         _certificate?.Dispose();
+        _companionLogin?.Dispose();
     }
 }

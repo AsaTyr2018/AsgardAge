@@ -590,6 +590,40 @@ public class AuctionManager(
         }
     }
 
+    /// <summary>Quote-checked companion transaction through the ordinary house settlement path.</summary>
+    public Asgard.Companion.CompanionTradeReceipt CompanionTrade(Character player, Asgard.Companion.CompanionTradeRequest request)
+    {
+        using var persist = MailManager.Instance.DeferPersist();
+        lock (_houseLock)
+        {
+            if (player is null || request.CharacterId != player.Id || !HouseIsOpen)
+                return new(false, "Das Auktionshaus ist für diesen Charakter nicht verfügbar.");
+            var minimum = AppConfiguration.Instance.LevelRestrictions.AuctionBidLevel;
+            if (player.Level + player.HeirLevel < minimum)
+                return new(false, $"Handel ist erst ab Level {minimum} verfügbar.");
+            if (!AuctionLots.TryGetValue(request.LotId, out var lot) || lot.Item is not { } item || lot.EndTime <= DateTime.UtcNow ||
+                item.Id != request.ExpectedItemInstanceId || item.Count != request.ExpectedQuantity ||
+                lot.DirectMoney != request.ExpectedBuyout || lot.BidMoney != request.ExpectedBid)
+                return new(false, "Das Angebot hat sich geändert. Bitte aktualisieren und erneut auswählen.");
+            if (lot.ClientId == player.Id) return new(false, "Du kannst nicht auf eigene Angebote bieten.");
+            var buy = request.Mode == "buyout";
+            if (request.Mode is not ("buyout" or "bid") || request.Amount <= 0 ||
+                (buy && (lot.DirectMoney <= 0 || request.Amount != lot.DirectMoney)) ||
+                (!buy && AuctionHouseRules.IsBuyoutOffer(request.Amount, lot.DirectMoney)))
+                return new(false, "Ungültiger Preis oder falsche Handelsart.");
+            if (AuctionHouseRules.ResolveBidStack(item.Count, item.Count, lot.MinStack, lot.MaxStack, AllowPartialBuy) != item.Count)
+                return new(false, "Dieses Angebot erlaubt nur Teilstapel. Bitte dafür im Spiel handeln.");
+            if (!AuctionHouseRules.TryGetBidCharge(request.Amount, lot.StartMoney, lot.BidMoney, lot.DirectMoney,
+                lot.BidderId == player.Id, out var charge, out _) || player.Money < charge)
+                return new(false, "Gebot zu niedrig oder nicht genug Gold im Inventar.");
+            BidOnAuctionLot(player, new AuctionBid { LotId = lot.Id, Money = request.Amount, StackSize = item.Count });
+            var success = buy ? !AuctionLots.ContainsKey(lot.Id) && item.OwnerId == player.Id && !AuctionHouseRules.IsHeldByHouse(item)
+                : lot.BidderId == player.Id && lot.BidMoney == request.Amount;
+            return success ? new(true, buy ? "Gekauft. Der Gegenstand wird mit der Spielpost zugestellt." : "Dein Gebot wurde angenommen.", charge, buy)
+                : new(false, "Handel abgelehnt. Bitte Spielpost und aktualisiertes Angebot prüfen; Erstattungen erfolgen über Spielpost.");
+        }
+    }
+
     public void GetBidAuctionLots(Character player, int page)
     {
         if (player == null)
