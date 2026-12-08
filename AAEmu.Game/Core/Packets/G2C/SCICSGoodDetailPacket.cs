@@ -29,7 +29,7 @@ public class SCICSGoodDetailPacket : GamePacket
         for (var i = 0; i < count; i++)
             WriteEntry(body, _skus[i]);
         var bytes = body.GetBytes();
-        Logger.Info("ICSDetails body len={0} hex={1}", bytes.Length, BitConverter.ToString(bytes).Replace("-", ""));
+        Logger.Debug("ICSDetails count={0} bytes={1}", count, bytes.Length);
         stream.Write(bytes, false);
         return stream;
     }

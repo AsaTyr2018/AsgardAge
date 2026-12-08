@@ -14,7 +14,7 @@ internal static class Program
             return;
         }
         using var form = new LauncherForm(args.Length > 0 && args[0] == "--preview");
-        if (args.Length > 1 && args[0] == "--preview") { form.RenderPreview(args[1], args.ElementAtOrDefault(2) ?? "auctions");return; }
+        if (args.Length > 1 && args[0] == "--preview") { form.RenderPreview(args[1], args.ElementAtOrDefault(2) ?? "auctions",args.ElementAtOrDefault(3),args.ElementAtOrDefault(4));return; }
         Application.Run(form);
     }
 }

@@ -183,6 +183,11 @@ public class TimedRewardsManager(ITaskManager taskManager) : Singleton<TimedRewa
                 // Update Loyalty
                 AccountManager.Instance.AddLoyalty(connection.AccountId, AppConfiguration.Instance.Loyalty.GetTickAmount(connection.Payment.PremiumState));
                 AccountManager.Instance.UpdateTickTimes(connection.AccountId, DateTime.UtcNow, false, false, true);
+                if (connection.ActiveChar is { } character)
+                {
+                    character.BmPoint = AccountManager.Instance.GetAccountDetails(connection.AccountId).Loyalty;
+                    character.SendPacket(new SCBmPointPacket(character.BmPoint));
+                }
             }
 
             ScheduleItemManager.Instance.TickOnline(connection);

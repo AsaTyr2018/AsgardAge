@@ -17,13 +17,22 @@ internal static class CompanionDiagnostics
             var unchanged = await api.Auctions(new());
             var items = await api.Items(new("Stone"));var launch = await api.Launch();
             var deniedTrade = await api.Trade(new(Guid.NewGuid(), 0, 0, "buyout", 1, 1, 0, 1, 1));
+            var atlas = await api.Atlas();var live = await api.MapLive();var project = await api.Project();
+            if (atlas.Maps.Length < 3 || !atlas.Maps.Any(m=>m.Key=="z49") || !atlas.Maps.Any(m=>m.Key=="s278"))
+                throw new InvalidOperationException("Map catalog incomplete");
+            using var mapImage = await api.MapImage("z9");
+            if (mapImage.Width < 100 || project.Tasks.Length < 7) throw new InvalidOperationException("Map image or project plan missing");
             if (deniedTrade.Success) throw new InvalidOperationException("Invalid character was allowed to trade");
             if (launch.Token.Length != 87 || launch.Host == "127.0.0.1" || launch.Port != 1237 || launch.ServerId != 1)
                 throw new InvalidOperationException("Invalid launch response");
             var report = new { authenticated = true, ownCharacters = overview.Characters.Length, characterLevels = overview.Characters.Select(c => new { c.Name, c.Level }),
                 auctions = auctions!.Total, firstPage = auctions.Entries.Length, etagNotModified = unchanged is null,
                 itemSearchMatches = items.Total, launchProof = "fresh one-use proof received; game not started", launch.Host,
-                overview.Loyalty, overview.Credits, invalidCharacterTradeDenied = !deniedTrade.Success };
+                overview.Loyalty, overview.Credits, invalidCharacterTradeDenied = !deniedTrade.Success,
+                maps=atlas.Maps.Length, routes=atlas.Routes.Length, liveMarkers=live.Markers.Length,
+                mapImageWidth=mapImage.Width, projectTasks=project.Tasks.Length, project.Version };
+            var mapPreview = new { Atlas=atlas, Live=live };
+            File.WriteAllText(Path.ChangeExtension(output,"atlas.json"),JsonSerializer.Serialize(mapPreview));
             File.WriteAllText(output, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
         }
         finally { await api.Logout(); }

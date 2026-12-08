@@ -13,6 +13,7 @@ using AAEmu.Game.Models.Game.Skills;
 using AAEmu.Game.Models.Game.Teleport;
 using ModelContextProtocol.Server;
 using NLog;
+using AAEmu.Game.Services.Companion;
 
 namespace AAEmu.Game.Services.Mcp;
 
@@ -23,6 +24,41 @@ public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, 
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private static string Json(object value) => JsonSerializer.Serialize(value);
     private static int Limit(int limit) => Math.Clamp(limit, 1, 200);
+
+    [McpServerTool, Description("Read the companion's current roadmap, task planning, dependencies and validation status.")]
+    public string ProjectStatus() => Json(CompanionProjectStore.Read());
+
+    [McpServerTool, Description("Update an existing project task's status and validation note, with a stale-status guard. Status: Offen, In Arbeit, Testbereit, Erledigt. Does not create tasks or change gameplay.")]
+    public string ProjectUpdateTask(string id, string expectedStatus, string status, string validation)
+    {
+        var result=CompanionProjectStore.Update(id,expectedStatus,status,validation);
+        Logger.Info("MCP project task {0}: {1} -> {2}",id,expectedStatus,status);
+        return Json(result);
+    }
+
+    [McpServerTool, Description("Read an online character's account Loyalty/Credits and refresh both client wallet displays, without granting currency.")]
+    public string CharacterWallet(string name)
+    {
+        var c = OnlineCharacter(name);
+        var wallet = AccountManager.Instance.GetAccountDetails(c.AccountId);
+        foreach (var character in world.GetAllCharacters().Where(x => x.AccountId == c.AccountId))
+        {
+            character.BmPoint = wallet.Loyalty;
+            character.SendPacket(new SCBmPointPacket(wallet.Loyalty));
+            character.SendPacket(new SCICSCashPointPacket(wallet.Credits, wallet.Loyalty));
+        }
+        return Json(new { c.Id, c.Name, c.AccountId, wallet.Loyalty, wallet.Credits, refreshed = true });
+    }
+
+    [McpServerTool, Description("Set account Loyalty for an online character to an absolute target (0..1000000), only if the expected current balance matches. Refreshes the live client. Retries with the same target do not grant twice.")]
+    public string CharacterSetLoyalty(string name, int expectedBalance, int balance)
+    {
+        var c = OnlineCharacter(name);
+        var result = LoyaltyAdministration.Set(AccountManager.Instance, c.AccountId, expectedBalance, balance);
+        CharacterWallet(name);
+        Logger.Info("MCP Loyalty account={0} before={1} after={2} changed={3}", c.AccountId, result.Before, result.After, result.Changed);
+        return Json(new { c.Id, c.Name, c.AccountId, result.Before, result.After, result.Changed });
+    }
 
     private Character OnlineCharacter(string name)
     {

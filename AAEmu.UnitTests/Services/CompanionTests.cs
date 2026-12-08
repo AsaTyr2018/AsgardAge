@@ -41,11 +41,13 @@ public sealed class CompanionTests
     {
         var builder = WebApplication.CreateSlimBuilder();builder.Logging.ClearProviders();builder.WebHost.UseUrls("http://127.0.0.1:0");
         CompanionApi.ConfigureServices(builder.Services);
-        await using var app = builder.Build();var data = new Data();var api = new CompanionApi(new Login(), data, new AppConfiguration());
+        await using var app = builder.Build();var data = new Data();var atlas = new FakeAtlas();var api = new CompanionApi(new Login(), data, new AppConfiguration(), atlas: atlas);
         app.UseRouting();app.UseRateLimiter();app.Use(async (ctx, next) => { await api.Authorize(ctx);if (ctx.Response.StatusCode != 401) await next(); });api.Map(app);
         await app.StartAsync();
         using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
         await Assert.That((await client.GetAsync("/companion/auctions")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        foreach (var endpoint in new[] { "maps", "maps/live", "maps/z9/image", "project" })
+            await Assert.That((await client.GetAsync("/companion/" + endpoint)).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new string('a', 64));
         await Assert.That((await client.GetAsync("/companion/me")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
         var denied = await client.PostAsJsonAsync("/companion/login", new CompanionLogin("Player", new string('b', 87)));
@@ -56,6 +58,10 @@ public sealed class CompanionTests
         var overview = await client.GetFromJsonAsync<CompanionOverview>("/companion/me?accountId=999");
         await Assert.That(data.LastAccount).IsEqualTo(42u);
         await Assert.That(overview!.Username).IsEqualTo("Player");
+        await Assert.That((await client.GetAsync("/companion/maps")).StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That((await client.GetAsync("/companion/project")).StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await client.GetAsync("/companion/maps/live?accountId=999");
+        await Assert.That(atlas.Account).IsEqualTo(42u);
         var page = await client.GetAsync("/companion/auctions");
         await Assert.That(page.StatusCode).IsEqualTo(HttpStatusCode.OK);
         var rows = await page.Content.ReadFromJsonAsync<CompanionPage<CompanionAuction>>();
@@ -88,6 +94,14 @@ public sealed class CompanionTests
         await Assert.That(trading.Trade(42, request with { RequestId = Guid.NewGuid(), CharacterId = 100 }).Success).IsFalse();
     }
     private sealed class Clock : TimeProvider { public DateTimeOffset Now = DateTimeOffset.UtcNow;public override DateTimeOffset GetUtcNow() => Now; }
+    private sealed class FakeAtlas : ICompanionWorldData
+    {
+        public uint Account;
+        public CompanionAtlas Atlas() => new([],[]);
+        public CompanionMapLive Live(uint accountId) { Account=accountId;return new(DateTimeOffset.UtcNow,[]); }
+        public string Image(string key) => null;
+        public CompanionProject Project() => new(DateTimeOffset.UtcNow,"test",[]);
+    }
     private sealed class Login : ICompanionLoginGateway
     {
         public Task<CompanionChallenge> Challenge(string user, IPAddress address, CancellationToken ct) => Task.FromResult(new CompanionChallenge(new string('a',43), "salt", 1000));

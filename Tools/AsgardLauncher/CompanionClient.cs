@@ -58,6 +58,18 @@ internal sealed class CompanionClient : IDisposable
         finally { _token = null;_auctionEtag = _auctionUrl = null; }
     }
     public Task<CompanionOverview> Overview() => Get<CompanionOverview>("me");
+    public Task<CompanionAtlas> Atlas() => Get<CompanionAtlas>("maps");
+    public Task<CompanionMapLive> MapLive() => Get<CompanionMapLive>("maps/live");
+    public Task<CompanionProject> Project() => Get<CompanionProject>("project");
+    public async Task<Image> MapImage(string key)
+    {
+        using var request = Request(HttpMethod.Get, "maps/" + Uri.EscapeDataString(key) + "/image");
+        using var response = await _http.SendAsync(request);
+        if (response.StatusCode == HttpStatusCode.Unauthorized) throw new UnauthorizedAccessException("Sitzung abgelaufen.");
+        response.EnsureSuccessStatusCode();
+        using var stream = await response.Content.ReadAsStreamAsync();using var source = Image.FromStream(stream);
+        return new Bitmap(source);
+    }
     public Task<CompanionLaunch> Launch() => Post<CompanionLaunch>("launch", new { });
     public Task<CompanionTradeReceipt> Trade(CompanionTradeRequest request) => Post<CompanionTradeReceipt>("trade", request);
     internal async Task<bool> SessionDenied(string token)

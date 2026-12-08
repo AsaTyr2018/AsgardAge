@@ -19,3 +19,17 @@ public sealed record CompanionQuery(string Search = "", int Page = 1, int PageSi
 public sealed record CompanionTradeRequest(Guid RequestId, uint CharacterId, ulong LotId, string Mode,
     long Amount, long ExpectedBuyout, long ExpectedBid, int ExpectedQuantity, ulong ExpectedItemInstanceId);
 public sealed record CompanionTradeReceipt(bool Success, string Message, long Charged = 0, bool Buyout = false);
+
+public sealed record CompanionMap(string Key, string Name, string World, string Parent,
+    double X, double Y, double Width, double Height, int ImageWidth, int ImageHeight);
+public sealed record CompanionMapCatalog(CompanionMap[] Maps, uint[] TransferIds);
+public sealed record CompanionPoint(double X, double Y);
+public sealed record CompanionRoute(uint Id, string Name, string Kind, string World, double Speed,
+    CompanionPoint[][] Segments, CompanionPoint[] Stops);
+public sealed record CompanionMarker(uint Id, string Name, string Kind, string World, uint Instance,
+    double X, double Y, double Z, bool Mine);
+public sealed record CompanionMapLive(DateTimeOffset CheckedAt, CompanionMarker[] Markers);
+public sealed record CompanionAtlas(CompanionMap[] Maps, CompanionRoute[] Routes);
+public sealed record CompanionProjectTask(string Id, string Milestone, string Title, string Status,
+    string Priority, string[] DependsOn, string Detail, string Validation);
+public sealed record CompanionProject(DateTimeOffset UpdatedAt, string Version, CompanionProjectTask[] Tasks);
