@@ -71,7 +71,7 @@ public class CSRandomShopGoodsBuyPacket() : GamePacket(CSOffsets.CSRandomShopGoo
         if (Connection?.ActiveChar is not { } character)
             return;
 
-        var packId = RandomShopMerchantRange.ResolvePackId(character, NpcObjId, DoodadObjId);
+        var packId = RandomShopMerchantRange.ResolvePackId(character, unchecked((sbyte)ShopType), NpcObjId, DoodadObjId, Type);
         if (packId == 0)
             return;
 

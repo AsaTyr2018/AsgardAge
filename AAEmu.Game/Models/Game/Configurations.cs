@@ -33,6 +33,9 @@ public enum HeavyTaxMode
 
 public class WorldConfig
 {
+    /// <summary>Remote HUD shop catalog. Zero disables it; the matching client ships Palos pack 7.</summary>
+    public uint DirectRandomShopPackId { get; set; } = 7;
+
     /// <summary>
     /// Message of the Day that gets displayed in player's chat upon login
     /// </summary>
