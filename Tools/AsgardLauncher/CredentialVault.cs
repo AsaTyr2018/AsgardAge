@@ -6,7 +6,7 @@ namespace AsgardLauncher;
 
 internal static class CredentialVault
 {
-    private const string Prefix = "AsgardCompanion:game.example.invalid:";
+    private static string Prefix => "AsgardCompanion:"+(ServerProfile.Current.CredentialScope ?? ServerProfile.Current.Endpoint.Authority)+":";
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct Credential
     {

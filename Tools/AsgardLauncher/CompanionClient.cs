@@ -18,8 +18,9 @@ internal sealed class CompanionClient : IDisposable
         handler.ServerCertificateCustomValidationCallback = (_, certificate, chain, errors) =>
         {
             if (certificate is null || (errors & (SslPolicyErrors.RemoteCertificateNameMismatch | SslPolicyErrors.RemoteCertificateNotAvailable)) != 0) return false;
-            using var stream = typeof(CompanionClient).Assembly.GetManifestResourceStream("AsgardLauncher.Assets.lansec-root.crt")!;
-            using var reader = new StreamReader(stream);using var root = X509Certificate2.CreateFromPem(reader.ReadToEnd());
+            var ca=ServerProfile.Current.RootCertificate;
+            if(string.IsNullOrWhiteSpace(ca))return errors==SslPolicyErrors.None;
+            using var root = X509Certificate2.CreateFromPemFile(ca);
             using var validation = new X509Chain();
             validation.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
             validation.ChainPolicy.CustomTrustStore.Add(root);
@@ -28,7 +29,7 @@ internal sealed class CompanionClient : IDisposable
             if (chain is not null) foreach (var element in chain.ChainElements.Cast<X509ChainElement>().Skip(1)) validation.ChainPolicy.ExtraStore.Add(element.Certificate);
             return validation.Build(certificate);
         };
-        _http = new HttpClient(handler) { BaseAddress = new Uri("https://game.example.invalid:1281/companion/"), Timeout = TimeSpan.FromSeconds(20) };
+        _http = new HttpClient(handler) { BaseAddress = ServerProfile.Current.Endpoint, Timeout = TimeSpan.FromSeconds(20) };
     }
     private HttpRequestMessage Request(HttpMethod method, string url)
     { var r = new HttpRequestMessage(method, url);if (_token is not null) r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);return r; }

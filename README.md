@@ -105,19 +105,12 @@ current operating documentation and the relevant topic files before deployment.
 | Topic | Document |
 | --- | --- |
 | Source migration, language policy and planned branding | [Project overview](Docs/asgardage-project.md) |
-| Companion, authentication, trading and maps | [Companion](Docs/asgard-companion.md) |
-| Auctions, marketplace and Loyalty | [Commerce and currencies](Docs/asgard10-commerce-companion.md) |
-| Direct GM administration | [GM MCP](Docs/asgard10-mcp.md) |
-| On-demand zones | [Zone hosting](Docs/asgard10-zone-demand-hosting.md) |
-| Mirage purchases and cross-world portals | [Mirage and portals](Docs/asgard10-mirage-portals.md) |
+| Companion, authentication, deployment profiles and maps | [Companion](Docs/companion.md) |
 | Client modifications | [Patch tools](Tools/AsgardClientPatches/README.md) |
 | Catalogue generation | [Auction catalogue](Tools/AsgardAuctionCatalog/README.md) |
 
-Outline holds the central internal operating documentation. GitHub hosts this
-fork; synchronization to the existing internal GitLab is pending because its MCP
-is currently unavailable. Older operating notes may retain German text and the
-previous project names. The former 1.2 website remains archived; a migrated 10.x
-web wiki/store is not presented as an already deployed feature.
+Deployment-specific operating documentation is maintained separately. A web
+wiki/store is planned and is not presented as an already deployed feature.
 
 Next: player acceptance, fixes based on those results, then visible **AsgardAge**
 branding and a consistent English baseline. Optional German client localization

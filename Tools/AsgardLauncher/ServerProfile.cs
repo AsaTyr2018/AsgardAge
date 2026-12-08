@@ -1,0 +1,18 @@
+using System.Text.Json;
+
+namespace AsgardLauncher;
+
+internal sealed record ServerProfile(string CompanionUrl, string? RootCertificate = null, string? CredentialScope = null)
+{
+    public static ServerProfile Current { get; } = Load();
+    public Uri Endpoint => new(CompanionUrl,UriKind.Absolute);
+    private static ServerProfile Load()
+    {
+        var path=Environment.GetEnvironmentVariable("ASGARD_SERVER_PROFILE") ?? Path.Combine(AppContext.BaseDirectory,"server.local.json");
+        if(!File.Exists(path))return new("https://game.example.invalid:1281/companion/");
+        var profile=JsonSerializer.Deserialize<ServerProfile>(File.ReadAllText(path)) ?? throw new InvalidDataException("Invalid server profile");
+        if(!Uri.TryCreate(profile.CompanionUrl,UriKind.Absolute,out var url) || url.Scheme!="https" || url.UserInfo.Length!=0 || !url.AbsolutePath.EndsWith('/'))
+            throw new InvalidDataException("Server profile requires an HTTPS companion URL ending in '/'.");
+        return profile;
+    }
+}

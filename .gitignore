@@ -33,3 +33,8 @@ artifacts/
 *.bundle
 *.7z
 /work/
+**/server.local.json
+**/mcp.local.json
+**/deployment.local.json
+**/Assets/lansec-root.crt
+**/*.local.crt

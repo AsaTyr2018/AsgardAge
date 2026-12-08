@@ -5,11 +5,11 @@ from credentials import read_token
 
 sys.stdin.reconfigure(encoding='utf-8')
 sys.stdout.reconfigure(encoding='utf-8')
-CA=Path(os.environ.get('ASGARD_MCP_CA',r'/path/to/project'))
-EXPECTED='DEPLOYMENT_CA_FINGERPRINT'
-der=ssl.PEM_cert_to_DER_cert(CA.read_text(encoding='ascii'))
-if hashlib.sha256(der).hexdigest()!=EXPECTED:raise SystemExit('Internal CA fingerprint mismatch')
-context=ssl.create_default_context(cafile=str(CA))
+endpoint=os.environ.get('ASGARD_MCP_URL','')
+if not endpoint.startswith('https://'):raise SystemExit('Set ASGARD_MCP_URL to the HTTPS MCP endpoint')
+ca=os.environ.get('ASGARD_MCP_CA')
+context=ssl.create_default_context(cafile=ca or None)
+
 token=read_token()
 if not token:raise SystemExit('Asgard MCP credential is not installed')
 opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPSHandler(context=context))
@@ -19,7 +19,7 @@ for line in sys.stdin:
  try:
   obj=json.loads(line);headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream','Authorization':'Bearer '+token}
   if session:headers['Mcp-Session-Id']=session
-  req=urllib.request.Request('https://game.example.invalid:1281/mcp',data=json.dumps(obj,ensure_ascii=False).encode(),headers=headers,method='POST')
+  req=urllib.request.Request(endpoint,data=json.dumps(obj,ensure_ascii=False).encode(),headers=headers,method='POST')
   with opener.open(req,timeout=60) as response:
    session=response.headers.get('Mcp-Session-Id',session);body=response.read().decode('utf-8');kind=response.headers.get('Content-Type','')
   if 'text/event-stream' in kind:

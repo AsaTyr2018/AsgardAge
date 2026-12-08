@@ -15,6 +15,5 @@
     <Compile Include="../../AAEmu.Commons/Models/CompanionStreetPlanner.cs" Link="CompanionStreetPlanner.cs" />
     <Compile Include="../../AAEmu.Commons/Models/CompanionMapNavigation.cs" Link="CompanionMapNavigation.cs" />
     <EmbeddedResource Include="Assets/asgard-coast.png" />
-    <EmbeddedResource Include="Assets/lansec-root.crt" />
   </ItemGroup>
 </Project>
