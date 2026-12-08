@@ -3,8 +3,30 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using AAEmu.Commons.Utils.AAPak;
 
+if(args.Length==4&&args[0]=="--export")
+{
+    var requests=JsonSerializer.Deserialize<string[]>(File.ReadAllText(args[2]))??throw new IOException("Empty export manifest");
+    var exportRoot=Path.GetFullPath(args[3]);if(Directory.Exists(exportRoot))throw new IOException("Export destination exists");
+    Directory.CreateDirectory(exportRoot);var archive=new AAPak(args[1]);
+    if(!archive.isOpen)throw new IOException("Cannot open archive");
+    try
+    {
+        foreach(var name in requests)
+        {
+            var destination=Path.GetFullPath(Path.Combine(exportRoot,name));
+            if(!name.StartsWith("game/",StringComparison.Ordinal)||!destination.StartsWith(exportRoot+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException("Unsafe export path");
+            var entry=archive.pakFiles.Values.Single(x=>x.name==name);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            using var input=archive.ExportFileAsStream(entry);using var output=File.Create(destination);input.CopyTo(output);
+        }
+    }
+    finally{archive.ClosePak();}
+    Console.WriteLine($"Exported {requests.Length} selected entries.");return;
+}
+
 var databaseMode = args.Length == 4 && args[0] == "--database";
-if (databaseMode) args = args.Skip(1).ToArray();
+var localizationMode=args.Length==4&&args[0]=="--localization";
+if (databaseMode||localizationMode) args = args.Skip(1).ToArray();
 if (args.Length == 2 && args[0] == "--selftest")
 {
     var testRoot = Path.GetFullPath(args[1]);
@@ -40,8 +62,9 @@ var originals = new Dictionary<string, byte[]>();
 var replacements = new Dictionary<string, byte[]>();
 foreach (var patch in entries)
 {
-    var allowed = databaseMode ? patch.Entry == "game/db/compact.sqlite3" :
-        patch.Entry.StartsWith("game/scriptsbin64/x2ui/", StringComparison.Ordinal) && patch.Entry.EndsWith(".alb", StringComparison.Ordinal);
+    var ui=patch.Entry.StartsWith("game/scriptsbin64/x2ui/", StringComparison.Ordinal) && patch.Entry.EndsWith(".alb", StringComparison.Ordinal);
+    var allowed = localizationMode ? ui || patch.Entry is "game/db/compact.sqlite3" or "game/config/locale_system.cfg" or "game/config64/locale_system.cfg" :
+        databaseMode ? patch.Entry == "game/db/compact.sqlite3" : ui;
     if (!allowed) throw new IOException("Entry not allowed in this patch mode");
     var file = pak.pakFiles.Values.Single(x => x.name == patch.Entry);
     using var input = pak.ExportFileAsStream(file);

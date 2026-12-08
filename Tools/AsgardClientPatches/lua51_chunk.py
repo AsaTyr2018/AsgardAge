@@ -18,7 +18,7 @@ class Prototype:
 
 class Chunk:
     def __init__(self,data):
-        self.data=data;self.pos=12
+        self.data=data;self.pos=12;self.string_spans=[]
         if data[:11]!=bytes.fromhex('1b4c756151000104080408') or data[11] not in (0,8):
             raise ValueError('Unsupported Lua chunk layout')
         self.root=self.prototype()
@@ -44,7 +44,8 @@ class Chunk:
             elif tag==1:value=bool(self.read('B'))
             elif tag==3:value=self.read('d')
             elif tag==254:value=self.read('q')
-            elif tag==4:value=self.string()
+            elif tag==4:
+                position=self.pos;value=self.string();self.string_spans.append((position,self.pos,value))
             else:raise ValueError('Unknown Lua constant tag: '+str(tag))
             constants.append(value)
         children=[self.prototype() for _ in range(self.count())]
