@@ -64,7 +64,7 @@ public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, 
         return Json(new { c.Id, c.Name, before, c.Experience, c.Level, saved = false });
     }
 
-    [McpServerTool, Description("Raise an online character toward a target level using the existing GM XP mechanism; never lowers level. The configured XP rate may affect the result.")]
+    [McpServerTool, Description("Raise an online character to the target level using unscaled XP; never lowers level. Gameplay XP multipliers do not apply.")]
     public string CharacterRaiseLevel(string name, byte level)
     {
         if (level < 2) throw new ArgumentOutOfRangeException(nameof(level));
@@ -73,14 +73,10 @@ public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, 
         if (level > exp.MaxPlayerLevel || level <= c.Level)
             throw new ArgumentOutOfRangeException(nameof(level), "Target must exceed current level and not exceed the server limit.");
         var required = exp.GetExpNeededToGivenLevel(c.Experience, level);
-        foreach (var ability in new[] { c.Ability1, c.Ability2, c.Ability3 })
-            if (ability != AbilityType.None)
-                required = Math.Max(required, exp.GetExpNeededToGivenLevel(c.Abilities.Abilities[ability].Exp, level));
-        var scaled = required * (double)AppConfiguration.Instance.World.ExpRate;
-        if (required <= 0 || !double.IsFinite(scaled) || scaled <= 0 || scaled > int.MaxValue - (long)c.Experience)
+        if (required <= 0 || required > int.MaxValue - (long)c.Experience)
             throw new InvalidOperationException("XP calculation is invalid or would overflow.");
         var before = c.Level;
-        c.AddExp(required, true);
+        c.AddUnscaledExp(required, true);
         Logger.Info("MCP raised character {0} toward level {1}: {2} -> {3}", c.Id, level, before, c.Level);
         return Json(new { c.Id, c.Name, before, targetLevel = level, c.Level, c.Experience, saved = false });
     }

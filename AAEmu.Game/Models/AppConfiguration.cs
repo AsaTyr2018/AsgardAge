@@ -78,7 +78,7 @@ public partial class AppConfiguration
     public LevelRestrictionConfig LevelRestrictions { get; set; } = new();
     public ScriptsConfig Scripts { get; set; } = new();
     public string DefaultLanguage { get; set; } = "en_us";
-    public bool DebugInfo { get; set; } = true;
+    public bool DebugInfo { get; set; } = false;
     public uint DebugInfoLevel { get; set; } = 100;
 
     public class McpConfig

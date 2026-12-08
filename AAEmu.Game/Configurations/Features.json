@@ -157,7 +157,7 @@
             "fset_24_7_unknown": false,     // OFF: ON applies fgt and locks encyclopedia/AH/craft ("requirements not met")
             "fset_25_1_unknown": true,      // Bless Uthstin page copy/expand CS packets
             "fset_25_3_unknown": true,      // notice / event board record (title, body, schedule)
-            "fset_28_6_unknown": true,      // multilingual auction search packet
+            "fset_28_6_unknown": false,     // use server keyword search; native multilingual search refuses >130 matching templates
             "fset_29_1_unknown": true,      // ScriptBindAuctionAddon — current/max/percent columns in search rows
 
             // ---- Intentionally off: dev security ----

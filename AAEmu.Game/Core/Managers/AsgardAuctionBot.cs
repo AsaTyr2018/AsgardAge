@@ -24,7 +24,7 @@ public sealed class AsgardAuctionBot
     private int _catalogCursor;
     private int _reconciling;
 
-    private AsgardAuctionBot(AuctionManager auctions, IItemManager items, INameManager names, Settings settings)
+    internal AsgardAuctionBot(AuctionManager auctions, IItemManager items, INameManager names, Settings settings)
     {
         _auctions = auctions;
         _items = items;
@@ -113,13 +113,15 @@ public sealed class AsgardAuctionBot
             {
                 entry = _settings.Catalog[_catalogCursor++ % _settings.Catalog.Count];
                 if (_catalogCursor == int.MaxValue) _catalogCursor = 0;
-                if (!container.AcquireDefaultItemEx(ItemTaskType.Invalid, entry.TemplateId, entry.Quantity,
-                        entry.Grade, out var created, out _, 0) || created.Count != 1)
+                // Every lot owns its own escrow item. AcquireDefaultItemEx merges matching
+                // stacks, which would mutate an already listed lot when stock is replenished.
+                item = _items.Create(entry.TemplateId, entry.Quantity, entry.Grade, true);
+                if (item == null || !container.AddOrMoveExistingItem(ItemTaskType.Invalid, item))
                 {
+                    if (item != null) _items.ReleaseId(item.Id);
                     Log.Error("Asgard auction bot failed creating template {Template}; stopping batch", entry.TemplateId);
                     break;
                 }
-                item = created[0];
             }
             var buyout = (int)Math.Clamp((long)entry.Buyout * item.Count / entry.Quantity, 1, int.MaxValue);
             var lot = _auctions.CreateAuctionLot(SellerId, SellerName, item,

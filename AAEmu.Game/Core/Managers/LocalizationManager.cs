@@ -1,9 +1,11 @@
 ﻿using AAEmu.Commons.Utils;
 using AAEmu.Game.Models;
+using AAEmu.Commons.IO;
 using AAEmu.Game.Models.Game;
 using AAEmu.Game.Utils.DB;
 using Microsoft.Data.Sqlite;
 using NLog;
+using System.Text.Json;
 
 namespace AAEmu.Game.Core.Managers;
 
@@ -51,6 +53,22 @@ public class LocalizationManager : Singleton<LocalizationManager>, ILocalization
 
             Logger.Info($"Loaded {_translations.Count} translations across {languageColumns.Count} language columns (display={AppConfiguration.Instance.DefaultLanguage}) ...");
         }
+        // Server compact files often omit the translations shipped in the client. A separate
+        // language overlay supplies those without replacing the server's gameplay database.
+        var language = AppConfiguration.Instance.DefaultLanguage;
+        if (string.IsNullOrEmpty(language) || Path.GetFileName(language) != language)
+            return;
+        var overlay = Path.Combine(FileManager.AppPath, "Data", "Localization", language + ".json");
+        if (!File.Exists(overlay))
+            return;
+        var entries = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(overlay));
+        foreach (var (key, value) in entries ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(value)) continue;
+            _translations[key] = value;
+            AppendNames(key, [value]);
+        }
+        Logger.Info("Loaded language overlay {0}: {1} entries", language, entries?.Count ?? 0);
     }
 
     public void AddTranslation(string tblName, string tblColumn, long index, string translationValue)
