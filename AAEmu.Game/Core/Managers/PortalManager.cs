@@ -18,6 +18,7 @@ using AAEmu.Game.Models;
 using AAEmu.Game.Models.Game.Teleport;
 using AAEmu.Game.Models.Game.Units;
 using AAEmu.Game.Models.Game.World.Transform;
+using AAEmu.Game.Models.Game.World;
 using AAEmu.Game.Models.StaticValues;
 using AAEmu.Game.Models.Tasks.World;
 using AAEmu.Game.Utils;
@@ -559,6 +560,13 @@ public class PortalManager(ILocalizationManager localizationManager, IWorldManag
 
     protected virtual bool CheckCanOpenPortal(Character owner, uint targetZoneId, uint openPortalEffectId)
     {
+        if (ResolvePortalWorld(owner.ParentWorld, targetZoneId) is null ||
+            !TeleportLandingRules.CanLandInZone(WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded,
+                targetZoneId, WorldIntegration.EnsureMainWorldZoneLoaded))
+        {
+            Logger.Warn("OpenPortal: destination world/host unavailable for {0}, zone {1}; no reagent consumed", owner.Name, targetZoneId);
+            return false;
+        }
         var targetContinent = zoneManager.GetTargetIdByZoneId(targetZoneId);
         var ownerContinent = zoneManager.GetTargetIdByZoneId(owner.Transform.ZoneId);
         var source = targetContinent == ownerContinent ? _openPortalInlandReagents : _openPortalOutlandReagents;
@@ -658,9 +666,12 @@ public class PortalManager(ILocalizationManager localizationManager, IWorldManag
             return null;
         }
 
+        var destinationWorld = ResolvePortalWorld(owner.ParentWorld, portalInfo.ZoneId);
+        if (destinationWorld is null) return null;
+
         var portalPointDestination = new Transform(null, null,
             portalInfo.ZoneId,
-            owner.Transform.InstanceId,
+            destinationWorld.Id,
             portalInfo.X, portalInfo.Y, portalInfo.Z,
             0f, 0f, portalInfo.ZRot);
 
@@ -668,7 +679,7 @@ public class PortalManager(ILocalizationManager localizationManager, IWorldManag
         var liveZoneId = isExit ? portalInfo.ZoneId : owner.Transform.ZoneId;
         var portalNpc = new Models.Game.Units.Portal
         {
-            ParentWorld = owner.ParentWorld,
+            ParentWorld = isExit ? destinationWorld : owner.ParentWorld,
             ObjId = objectIdManager.GetNextId(),
             OwnerId = owner.Id,
             TemplateId = templateId,
@@ -830,22 +841,29 @@ public class PortalManager(ILocalizationManager localizationManager, IWorldManag
         Logger.Info("UsePortal: {0} -> {1} zone {2} ({3:0.0}, {4:0.0}, {5:0.0})",
             character.Name, portal.Name, destination.ZoneId, position.X, position.Y, position.Z);
 
-        character.SendPacket(new SCUnitPortalUsedPacket(portal.ObjId));
-
-        var destWorld = portal.LinkedPortal?.ParentWorld ?? portal.ParentWorld ?? character.ParentWorld;
-        if (!SkillTeleportLanding.TryApplyToWorld(
-                character,
-                destWorld,
-                destination.ZoneId,
-                position.X,
-                position.Y,
-                position.Z,
-                destination.World.Rotation.Z,
-                TeleportReason.Portal))
+        // A linked exit in the source copy was the original bug: overworld coordinates
+        // were applied inside Mirage. Resolve from the authoritative destination zone.
+        var destWorld = ResolvePortalWorld(character.ParentWorld, destination.ZoneId);
+        if (destWorld is null)
         {
             Logger.Warn("UsePortal: {0} could not land at portal {1} zone {2}",
                 character.Name, portal.Name, destination.ZoneId);
+            return;
         }
+        character.SendPacket(new SCUnitPortalUsedPacket(portal.ObjId));
+        if (!TryLandPortal(character, destWorld, destination))
+            Logger.Warn("UsePortal: {0} could not land at portal {1} zone {2}", character.Name, portal.Name, destination.ZoneId);
+    }
+
+    protected virtual WorldInstance ResolvePortalWorld(WorldInstance source, uint zoneId) =>
+        PortalDestinationRules.Resolve(source, worldManager.MainWorld,
+            worldManager.GetWorldTemplateByZoneKey(zoneId), worldManager.GetWorlds());
+
+    protected virtual bool TryLandPortal(Character character, WorldInstance world, Transform destination)
+    {
+        var p = destination.World.Position;
+        return SkillTeleportLanding.TryApplyToWorld(character, world, destination.ZoneId,
+            p.X, p.Y, p.Z, destination.World.Rotation.Z, TeleportReason.Portal);
     }
 
     public void DeletePortal(Character owner, byte type, uint id)

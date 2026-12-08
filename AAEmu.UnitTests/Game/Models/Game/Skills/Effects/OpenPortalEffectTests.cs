@@ -11,6 +11,7 @@ using AAEmu.Game.Models.Game.OpenPortal;
 using AAEmu.Game.Models.Game.Skills;
 using AAEmu.Game.Models.Game.Skills.Effects;
 using AAEmu.Game.Models.Game.Units;
+using AAEmu.Game.Models.Game.World;
 
 using ContentPortal = AAEmu.Game.Models.Game.Portal;
 
@@ -42,7 +43,11 @@ public class OpenPortalEffectTests
     public void SavePortalManager() => _previousPortalManager = PortalManagerInstanceField.GetValue(null);
 
     [After(Test)]
-    public void RestorePortalManager() => PortalManagerInstanceField.SetValue(null, _previousPortalManager);
+    public void RestorePortalManager()
+    {
+        if (PortalManagerInstanceField.GetValue(null) is ReachabilityPortalManager current) current.Destination.Dispose();
+        PortalManagerInstanceField.SetValue(null, _previousPortalManager);
+    }
 
     [Test]
     public async Task Apply_PortalPlacedOutOfReach_IsNotHandedToThePortalManager()
@@ -104,13 +109,9 @@ public class OpenPortalEffectTests
         var npcManager = Mock.Of<INpcManager>();
         npcManager.GetTemplate(EnterNpcId).Returns(new NpcTemplate { Id = EnterNpcId, ModelId = 1, Level = 1 });
         npcManager.GetTemplate(ExitNpcId).Returns(new NpcTemplate { Id = ExitNpcId, ModelId = 2, Level = 1 });
-        var portalManager = new PortalManager(
-            Mock.Of<ILocalizationManager>().Object,
-            Mock.Of<IWorldManager>().Object,
-            zoneManager,
-            npcManager.Object,
-            Mock.Of<IObjectIdManager>().Object,
-            Mock.Of<ITaskManager>().Object);
+        // The reachability test needs a resolvable destination now that the real manager
+        // validates the world before it can charge reagents. Native hosting is not its scope.
+        var portalManager = new ReachabilityPortalManager(zoneManager, npcManager.Object);
         // The reagent tables are loaded from content on startup; emptying them keeps OpenPortal from
         // spawning a portal NPC, so the zone lookup above is the last thing it does.
         SetField(portalManager, "_openPortalInlandReagents", new Dictionary<uint, OpenPortalReagents>());
@@ -138,5 +139,13 @@ public class OpenPortalEffectTests
             new SkillObjectUnk1 { Type = 2, Id = (int)PortalId, X = x, Y = y, Z = z }, DateTime.UtcNow);
 
     private static void SetField(object target, string name, object value) =>
-        target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(target, value);
+        typeof(PortalManager).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(target, value);
+
+    private sealed class ReachabilityPortalManager(IZoneManager zones, INpcManager npcs)
+        : PortalManager(Mock.Of<ILocalizationManager>().Object, Mock.Of<IWorldManager>().Object, zones, npcs,
+            Mock.Of<IObjectIdManager>().Object, Mock.Of<ITaskManager>().Object)
+    {
+        public WorldInstance Destination { get; } = new(new WorldTemplate { Name = "main_world" }, 0, true, 0);
+        protected override WorldInstance ResolvePortalWorld(WorldInstance source, uint zone) => Destination;
+    }
 }
