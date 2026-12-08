@@ -70,6 +70,9 @@ public static class PremiumServiceRules
             var name = nameOf?.Invoke(pass.ItemId);
             if (string.IsNullOrWhiteSpace(name))
                 continue;
+            if (name.StartsWith("test_", StringComparison.OrdinalIgnoreCase) ||
+                name.Any(c => c >= '\uac00' && c <= '\ud7af'))
+                name = $"Patron Pass ({pass.Days} {(pass.Days == 1 ? "day" : "days")})";
             rows.Add(CreateDetail(pass, productId++, name.Trim()));
         }
 

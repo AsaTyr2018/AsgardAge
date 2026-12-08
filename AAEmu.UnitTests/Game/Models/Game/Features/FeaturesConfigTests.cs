@@ -68,8 +68,9 @@ public class FeaturesConfigTests
             // fgt (bit 199) stays OFF so encyclopedia / AH / craft are not locked. vehicleZoneSimulation
             // (bit 177) is OFF like retail: ON makes the client bolt the unit OBB onto a driven cart as a
             // terrain collider. factionMigrateLimit (bit 206) is ON so the alliance info shows which
-            // factions accept exiles.
+            // factions accept exiles. Multilingual auction candidate expansion (bit 230) is OFF:
+            // common English words exceed the native 130-template limit; use server keyword search.
             "5f 00 00 00 f4 8f 61 02 00 4e 00 fe bd cd 2d 00 00 ff bf " +
-            "f5 7f 9e b5 00 6c ff 00 d0 79 f2 02");
+            "f5 7f 9e b5 00 6c ff 00 d0 39 f2 02");
     }
 }
