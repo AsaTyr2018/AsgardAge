@@ -111,23 +111,23 @@
     },
     {
       "Id": "I18N-01",
-      "Milestone": "Inhalte & Sprache",
-      "Title": "Verbleibende koreanische/chinesische Texte zuordnen",
+      "Milestone": "Content & language",
+      "Title": "Finish the English baseline; add optional German client localization later",
       "Status": "Offen",
       "Priority": "P2",
       "DependsOn": [],
-      "Detail": "GroÃŸe englische NamensÃ¼berlagerung und frÃ¼here UI-Korrekturen sind aktiv. Weitere einzelne NPC-/Quest-/Bildtexte anhand konkreter Vorkommen prÃ¼fen; Eigennamen erhalten.",
-      "Validation": "Keine vollstÃ¤ndige englische Lokalisierung behauptet. Noch sichtbare Fundstellen sammeln und gezielt korrigieren."
+      "Detail": "English is the default project and game/companion language. Target remaining Korean/Chinese names, UI and image text by source. Existing German companion UI needs a consistent English baseline; a selectable German client language is future work.",
+      "Validation": "No complete English localization or optional German pack is claimed. Preserve proper names and technical identifiers; do not modify the active client during the current player test."
     },
     {
       "Id": "BRAND-01",
-      "Milestone": "AsgardAge · Projektidentität",
-      "Title": "AsgardAge-Branding nach Spielerabnahme übernehmen",
+      "Milestone": "AsgardAge · Project identity",
+      "Title": "Apply AsgardAge branding after player acceptance",
       "Status": "Offen",
       "Priority": "P2",
       "DependsOn": [],
-      "Detail": "Projektname und README heißen AsgardAge. Nach dem laufenden Nutzertest sichtbare Server-/Realmnamen und Companion-/Launcher-Anzeigen gezielt umstellen; Konten, Zugangsdaten, Protokolle und technische Schlüssel erhalten.",
-      "Validation": "Nur im Quell-Snapshot vorgemerkt. Kein Branding-Rollout und keine Änderung der laufenden Server-Roadmap während des Tests."
+      "Detail": "The project name and README are AsgardAge. After the current player test, update visible realm/server and companion/launcher labels while preserving accounts, credentials, protocols and internal identifiers.",
+      "Validation": "Planned in the source snapshot only. No branding deployment or live roadmap replacement during the player test."
     }
   ]
 }
