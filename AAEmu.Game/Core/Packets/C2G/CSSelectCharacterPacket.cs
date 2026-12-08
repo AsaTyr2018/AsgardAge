@@ -38,6 +38,9 @@ public class CSSelectCharacterPacket() : GamePacket(CSOffsets.CSSelectCharacterP
             }
 
             Connection.ActiveChar = character;
+            // Overlap native cold-start with the client's world-loading burst.
+            if (character.Transform.InstanceId == WorldManager.DefaultInstanceId)
+                WorldIntegration.RequestMainWorldZone?.Invoke(character.Transform.ZoneId);
             // LastPacketActivityTime is set when the lobby Character is constructed (CSAesXorKey / LoadAccount).
             // Sitting on character-select for >2 minutes then makes the first OnActiveRegionTick after Select
             // treat the player as crashed/inactive and null out ActiveChar — Spawn/NotifyInGame then NRE and

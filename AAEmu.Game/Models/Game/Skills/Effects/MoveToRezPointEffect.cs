@@ -28,7 +28,8 @@ public class MoveToRezPointEffect : EffectTemplate
 
         // A destination nobody simulates would strand the character, exactly as with the house recall.
         if (!TeleportLandingRules.CanLandInZone(
-                WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded, portal.ZoneId))
+                WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded, portal.ZoneId,
+                WorldIntegration.EnsureMainWorldZoneLoaded))
         {
             Logger.Warn($"MoveToRezPointEffect: refusing to move {character.Name} to return point in zone {portal.ZoneId}; no ZoneLoaded dedicate");
             return;

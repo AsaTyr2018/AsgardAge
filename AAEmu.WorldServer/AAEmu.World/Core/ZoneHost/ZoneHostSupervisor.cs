@@ -27,6 +27,7 @@ public interface IZoneHostProcessFactory
 /// </summary>
 public sealed class ZoneHostSupervisor : IDisposable
 {
+    internal static IZoneHostProcessFactory CreateProcessFactory() => new ProcessZoneHostFactory();
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
     private readonly ZoneHostConfig _config;

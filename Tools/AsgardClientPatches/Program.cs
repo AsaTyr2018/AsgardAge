@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using AAEmu.Commons.Utils.AAPak;
 
+var databaseMode = args.Length == 4 && args[0] == "--database";
+if (databaseMode) args = args.Skip(1).ToArray();
 if (args.Length == 2 && args[0] == "--selftest")
 {
     var testRoot = Path.GetFullPath(args[1]);
@@ -38,8 +40,9 @@ var originals = new Dictionary<string, byte[]>();
 var replacements = new Dictionary<string, byte[]>();
 foreach (var patch in entries)
 {
-    if (!patch.Entry.StartsWith("game/scriptsbin64/x2ui/", StringComparison.Ordinal) || !patch.Entry.EndsWith(".alb", StringComparison.Ordinal))
-        throw new IOException("Only 64-bit UI bytecode may be patched");
+    var allowed = databaseMode ? patch.Entry == "game/db/compact.sqlite3" :
+        patch.Entry.StartsWith("game/scriptsbin64/x2ui/", StringComparison.Ordinal) && patch.Entry.EndsWith(".alb", StringComparison.Ordinal);
+    if (!allowed) throw new IOException("Entry not allowed in this patch mode");
     var file = pak.pakFiles.Values.Single(x => x.name == patch.Entry);
     using var input = pak.ExportFileAsStream(file);
     using var original = new MemoryStream(); input.CopyTo(original);
@@ -78,6 +81,6 @@ foreach (var patch in entries)
 var after = pak.pakFiles.Values.Where(x => !entries.Any(e => e.Entry == x.name)).ToDictionary(x => x.name, x => (x.offset, x.size));
 if (untouched.Count != after.Count || untouched.Any(x => !after.TryGetValue(x.Key, out var value) || x.Value != value)) throw new IOException("Unrelated archive entries changed");
 pak.ClosePak();
-Console.WriteLine($"Patched {entries.Count} UI entries; all other offsets and sizes unchanged. Originals and restore manifest: {backupRoot}");
+Console.WriteLine($"Patched {entries.Count} archive entries; all other offsets and sizes unchanged. Originals and restore manifest: {backupRoot}");
 static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 internal sealed record Patch(string Entry, string OriginalSha256, string PatchedSha256, string File);

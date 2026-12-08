@@ -40,6 +40,9 @@ public class CSNotifyInGamePacket() : GamePacket(CSOffsets.CSNotifyInGamePacket,
                 return;
             }
 
+            if (Connection.ActiveChar.Transform.InstanceId == WorldManager.DefaultInstanceId)
+                WorldIntegration.EnsureMainWorldZoneLoaded?.Invoke(Connection.ActiveChar.Transform.ZoneId);
+            Connection.ActiveChar.LastPacketActivityTime = DateTime.UtcNow;
             var body = WorldIntegration.BuildWzUnitStateBody(Connection.ActiveChar);
             if (!WorldIntegration.TryEnterZone(Connection.ActiveChar.ObjId, body))
             {

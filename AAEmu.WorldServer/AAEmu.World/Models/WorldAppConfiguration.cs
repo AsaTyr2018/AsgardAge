@@ -100,6 +100,18 @@ public class ZoneHostConfig
     public int ReadyTimeoutSeconds { get; set; } = 120;
     /// <summary>Optional pre-started idle ZoneHost copies claimed on dungeon enter.</summary>
     public ZoneHostWarmPoolConfig WarmPool { get; set; } = new();
+    public MainWorldZoneHostConfig MainWorld { get; set; } = new();
+}
+
+public class MainWorldZoneHostConfig
+{
+    public bool Enabled { get; set; }
+    public int MaxActiveHosts { get; set; } = 8;
+    public int PortBase { get; set; } = 61000;
+    public int IdleUnloadSeconds { get; set; } = 300;
+    public int RequestHoldSeconds { get; set; } = 90;
+    public float PreloadDistanceMetres { get; set; } = 1536;
+    public List<uint> StartupZones { get; set; } = [];
 }
 
 public class ZoneHostWarmPoolConfig

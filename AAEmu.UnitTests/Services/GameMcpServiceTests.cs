@@ -14,6 +14,44 @@ namespace AAEmu.UnitTests.Services;
 public class GameMcpServiceTests
 {
     [Test]
+    [NotInParallel]
+    public async Task ColdTeleport_RequestsHostWithoutWaitingOrMovingCharacter()
+    {
+        var target = new CharacterMock { Id = 42, Name = "Testhero" };
+        var template = new AAEmu.Game.Models.Game.World.WorldTemplate { Name = "main_world" };
+        // Supply the read-side world cache without invoking the live Transform/WorldManager route.
+        typeof(AAEmu.Game.Models.Game.World.GameObject).GetField("_parentWorld",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .SetValue(target, new AAEmu.Game.Models.Game.World.WorldInstance(template, 0, true, 7));
+        var world = Mock.Of<IWorldManager>();
+        world.GetCharacter("Testhero").Returns(target);
+        world.GetZoneId(template, 10, 20).Returns(282u);
+        var tools = new GameMcpTools(world.Object, Mock.Of<IAuctionManager>().Object, Mock.Of<ISaveManager>().Object);
+        var authority = AAEmu.Game.WorldIntegration.ZoneAuthority;
+        var loaded = AAEmu.Game.WorldIntegration.IsZoneLoaded;
+        var request = AAEmu.Game.WorldIntegration.RequestMainWorldZone;
+        var ensure = AAEmu.Game.WorldIntegration.EnsureMainWorldZoneLoaded;
+        var position = target.Transform.World.Position;
+        uint requested = 0;
+        try
+        {
+            AAEmu.Game.WorldIntegration.ZoneAuthority = true;
+            AAEmu.Game.WorldIntegration.IsZoneLoaded = _ => false;
+            AAEmu.Game.WorldIntegration.RequestMainWorldZone = id => { requested = id; return true; };
+            AAEmu.Game.WorldIntegration.EnsureMainWorldZoneLoaded = _ => throw new Exception("MCP must not wait or queue a delayed move");
+            Assert.Throws<InvalidOperationException>(() => tools.CharacterTeleport("Testhero", 10, 20, 30));
+            await Assert.That(requested).IsEqualTo(282u);
+            await Assert.That(target.Transform.World.Position).IsEqualTo(position);
+        }
+        finally
+        {
+            AAEmu.Game.WorldIntegration.ZoneAuthority = authority;
+            AAEmu.Game.WorldIntegration.IsZoneLoaded = loaded;
+            AAEmu.Game.WorldIntegration.RequestMainWorldZone = request;
+            AAEmu.Game.WorldIntegration.EnsureMainWorldZoneLoaded = ensure;
+        }
+    }
+    [Test]
     [Arguments("192.168.1.63")]
     [Arguments("0.0.0.0")]
     public async Task NetworkExposure_RejectsInsecureLanAndWildcard(string host)
