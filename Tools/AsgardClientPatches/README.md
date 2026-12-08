@@ -70,7 +70,30 @@ the client's extra integer constant tag remains intact in all untouched function
 No Lupa installation is needed in the game client. Use a separate preparation Python
 environment, e.g. a local `--target` directory and its `PYTHONPATH`.
 
-All three corrections were applied and read back on 2026-12-08. Their visual acceptance
-requires the next client start. The Auroria graphic itself was not edited; the zone
-access flags are now consistent with the server's opt-in opening policy. Mirage logout
-restrictions are intentionally unchanged following the user's clarification.
+### Native Auroria map navigation
+
+The matching CN 10.0.2.13 client has a separate native restriction for WorldGroup
+ID 5 (Auroria). It displays a publisher notice and skips normal map navigation even
+when database access flags and map resources are already enabled. Zone flags alone
+do not remove this gate. English/German Auroria maps already exist in the archive.
+
+`python open_auroria_map.py <Bin64-directory> <new-rollback-journal.json> --dry-run`
+validates both `x2game.dll` and `x2game-dev.dll`. Remove `--dry-run` to install while
+the game is closed. The tool validates AMD64 PE headers, instruction structure,
+continent ID and referenced notice. It changes one conditional jump to an unconditional
+jump to the existing normal navigation path (RVA 0x5960d4 / 0x694da4). Both branches
+retain the same destination; other continents already took that path.
+
+Both files are checked before either is changed. The hash-locked rollback journal is
+written before installation, followed by one-byte writes and complete-file hash readback.
+Original DLL contents, including existing login/localization patches, are otherwise
+preserved. The dedicated-server DLL and `game_pak` are untouched. No duplicate game
+archive or DLL backup is needed. Retain the journal privately with this exact install.
+To roll back: `python open_auroria_map.py <Bin64-directory> <rollback-journal.json> --restore`.
+Rollback refuses unrelated DLL changes and supports resuming a partial recovery.
+Unknown client builds are rejected. Run `python test_auroria_map.py` for asset-free
+tests covering patch boundaries, guards, failed writes and rollback.
+
+Installation/readback establishes the native branch change; verify Auroria click/zoom
+in the next game session. This does not start zone servers, unlock instances, or
+establish that every region's gameplay works. Mirage logout restrictions are unchanged.
