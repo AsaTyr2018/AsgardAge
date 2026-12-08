@@ -6,6 +6,7 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if(args.Length==3&&args[0]=="--route-check"){CompanionDiagnostics.RouteCheck(args[1],args[2]);return;}
         if (args.Length > 0 && args[0] == "--selftest") { CompanionDiagnostics.SelfTest(args.ElementAtOrDefault(1));return; }
         if (args.Length > 1 && args[0] == "--live-test")
         {

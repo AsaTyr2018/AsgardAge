@@ -20,6 +20,8 @@ public sealed class CompanionWorldData(IWorldManager world) : ICompanionWorldDat
     private readonly Lazy<CompanionMapCatalog> _catalog = new(() =>
         JsonSerializer.Deserialize<CompanionMapCatalog>(File.ReadAllText(Path.Combine(Root, "maps.json")))
             ?? throw new IOException("Map catalog missing"));
+    private readonly Lazy<CompanionStreet[]> _streets = new(() => File.Exists(Path.Combine(Root,"streets.json")) ?
+        JsonSerializer.Deserialize<CompanionStreet[]>(File.ReadAllText(Path.Combine(Root,"streets.json"))) ?? [] : []);
     public CompanionAtlas Atlas()
     {
         var routes = new List<CompanionRoute>();
@@ -42,14 +44,14 @@ public sealed class CompanionWorldData(IWorldManager world) : ICompanionWorldDat
                 {
                     var path = t.TransferAllPaths.FirstOrDefault(p => p.PathName == r.Name);
                     var result = new List<CompanionPoint>();
-                    if (path?.WaitTimeStart > 0 || t.TransferAllPaths.Count == 1) result.Add(new(r.Pos[0].X, r.Pos[0].Y));
-                    if (path?.WaitTimeEnd > 0 || t.TransferAllPaths.Count == 1) result.Add(new(r.Pos[^1].X, r.Pos[^1].Y));
+                    if (path?.WaitTimeStart > 0 || t.WaitTime>0 || t.TransferAllPaths.Count == 1) result.Add(new(r.Pos[0].X, r.Pos[0].Y));
+                    if (path?.WaitTimeEnd > 0 || t.WaitTime>0 || t.TransferAllPaths.Count == 1) result.Add(new(r.Pos[^1].X, r.Pos[^1].Y));
                     return result;
                 }).Distinct().ToArray();
-                routes.Add(new(id, $"{Area(first)} → {Area(last)}", kind, name, Math.Max(0.1, t.Velocity), segments, stops));
+                routes.Add(new(id, $"{Area(first)} → {Area(last)}", kind, name, Math.Max(0.1, t.Velocity), segments, stops,t.Cyclic,Math.Max(120,t.WaitTime)));
             }
         }
-        return new(_catalog.Value.Maps, routes.ToArray());
+        return new(_catalog.Value.Maps, routes.ToArray(),_streets.Value);
     }
     public CompanionMapLive Live(uint accountId)
     {

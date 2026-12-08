@@ -1,6 +1,6 @@
 {
   "UpdatedAt": "2026-12-08T13:25:27.2499486+00:00",
-  "Version": "Companion 0.2.0",
+  "Version": "Companion 0.2.1",
   "Tasks": [
     {
       "Id": "COM-01",
@@ -53,8 +53,8 @@
       "DependsOn": [
         "MAP-01"
       ],
-      "Detail": "78 passende Clientkarten mit Mausradzoom, Verschieben, Kartenauswahl und Doppelklick auf untergeordnete Detailkarten.",
-      "Validation": "Originaltexturen lokal extrahiert und nach PNG konvertiert; Bedienung im Companion abnehmen."
+      "Detail": "99 native Karten einschließlich Auroria; Klick und Mausrad öffnen echte untergeordnete Karten. Breadcrumb, übergeordnete Karte und getrennte Start-/Zielauswahl. Transportmarker gruppiert, Beschriftungen nur bei Bedarf.",
+      "Validation": "Hierarchie einschließlich überlappender Kontinentgrenzen automatisiert geprüft. Bedienung und Reise im Companion noch durch Spieler abnehmen."
     },
     {
       "Id": "PLAN-01",
@@ -66,8 +66,8 @@
         "MAP-01",
         "MAP-02"
       ],
-      "Detail": "Start/Ziel per Karte oder eigene Position. Graph aus tatsÃ¤chlichen Server-Verkehrspfaden und Haltepunkten. FuÃŸverbindungen sind ausdrÃ¼cklich Luftlinien ohne GelÃ¤ndeprÃ¼fung; Fahrzeit ohne Wartezeit.",
-      "Validation": "Transportwahl, Welttrennung, letzter FuÃŸweg und Koordinatenabbildung getestet. Praktische Reise offen."
+      "Detail": "2.555 Linienzüge aus 50 nativen road_100.dds-Ebenen. Straßenrouting mit kurzen Zugängen (maximal 250 m), tatsächlichen Transportpfaden, Haltestellen und geschätzter Einstiegszeit. Fehlende Verbindungen werden gemeldet.",
+      "Validation": "8.280 .NET-Tests bestanden. Mahadevi: 2.785 m, 126 Straßenpunkte, ca. 2,3 s Berechnung. Kartografische 2D-Daten; keine vollständige Terrain-/Kollisionsnavigation und kein Live-Fahrplan."
     },
     {
       "Id": "PRJ-01",
