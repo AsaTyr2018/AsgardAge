@@ -2562,15 +2562,25 @@ public partial class Character : Unit, ICharacter
     }
 
     public void AddExp(int expDelta, bool shouldAddAbilityExp)
+        => ApplyExp(expDelta, shouldAddAbilityExp, true);
+
+    /// <summary>Administrative XP delta already expressed in final XP, without gameplay multipliers.</summary>
+    internal void AddUnscaledExp(int expDelta, bool shouldAddAbilityExp)
+        => ApplyExp(expDelta, shouldAddAbilityExp, false);
+
+    private void ApplyExp(int expDelta, bool shouldAddAbilityExp, bool applyMultipliers)
     {
         if (expDelta == 0)
             return;
 
         if (expDelta > 0)
         {
-            expDelta = (int)(expDelta * AppConfiguration.Instance.World.ExpRate);
-            var expMul = GetAttribute(UnitAttribute.ExpMul, 0f) + 100f;
-            expDelta = (int)Math.Clamp(Math.Round(expDelta * (expMul / 100f)), 0, int.MaxValue);
+            if (applyMultipliers)
+            {
+                expDelta = (int)(expDelta * AppConfiguration.Instance.World.ExpRate);
+                var expMul = GetAttribute(UnitAttribute.ExpMul, 0f) + 100f;
+                expDelta = (int)Math.Clamp(Math.Round(expDelta * (expMul / 100f)), 0, int.MaxValue);
+            }
 
             // What a character earns in a ranking window is ranked by the period boards.
             RankGamePointTotals.Add(RankGamePoints.Experience, RankGamePoints.Gained, expDelta);

@@ -33,7 +33,13 @@ public class CSICSBuyGoodPacket() : GamePacket(CSOffsets.CSICSBuyGoodPacket, 1)
 
             var idx = 0;
             IcsSku sku = null;
-            foreach (var (key, detail) in shopItem.Skus)
+            if (!CashShopManager.Instance.MenuItems.Any(m => m.ShopItem.ShopId == cashShopId &&
+                    m.MainTab == mainTab && m.SubTab == subTab))
+            {
+                thisChar.SendPacket(new SCICSBuyFailedPacket(buyMode, ErrorMessageType.IngameShopBuyFail));
+                return;
+            }
+            foreach (var detail in shopItem.OrderedSkus)
             {
                 if (idx == detailIndex)
                 {

@@ -1,6 +1,7 @@
 ﻿using System.Configuration;
 using System.Net;
 using System.Reflection;
+using System.Threading.RateLimiting;
 using AAEmu.Commons.IO;
 using AAEmu.Login.Core.Authentication;
 using AAEmu.Login.Core.Controllers;
@@ -55,6 +56,15 @@ public static class Program
                     : IPAddress.Parse(publicNetworkConfig.Host),
                 publicNetworkConfig.Port,
                 opts => opts.UseConnectionHandler<LoginConnectionHandler>());
+
+            if (context.Configuration.GetValue<bool>("AsgardLauncher:Enabled"))
+            {
+                var host = context.Configuration["AsgardLauncher:Host"] ?? "127.0.0.1";
+                var port = context.Configuration.GetValue<int>("AsgardLauncher:Port", 1238);
+                options.Limits.MaxRequestBodySize = 4096;
+                options.Listen(IPAddress.Parse(host), port);
+                if (!IPAddress.IsLoopback(IPAddress.Parse(host))) options.Listen(IPAddress.Loopback, port);
+            }
 
             // Listen on any HTTP URLs assigned by the orchestrator (e.g. Aspire via ASPNETCORE_URLS)
             var urls = context.Configuration[WebHostDefaults.ServerUrlsKey];
@@ -131,6 +141,10 @@ public static class Program
 
         builder.Services.AddPasswordAuth();
         builder.Services.AddKoreaAuth();
+        builder.Services.AddSingleton<AsgardLauncherChallenges>();
+        builder.Services.AddRateLimiter(options => options.AddPolicy("asgard-launcher", ctx =>
+            RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.MapToIPv6().ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })));
 
         builder.Services.AddInternalNetwork();
         builder.Services.AddLoginNetwork();
@@ -141,6 +155,23 @@ public static class Program
         builder.Services.AddHealthChecks();
 
         var app = builder.Build();
+
+        app.UseRouting();
+        app.UseRateLimiter();
+        if (app.Configuration.GetValue<bool>("AsgardLauncher:Enabled"))
+        {
+            var launcherPort = app.Configuration.GetValue<int>("AsgardLauncher:Port", 1238);
+            CompanionBridge.Map(app, launcherPort);
+            app.MapPost("/asgard/launcher/challenge", async (LauncherChallengeRequest request, HttpContext ctx,
+                AsgardLauncherChallenges challenges) =>
+            {
+                if (ctx.Connection.LocalPort != launcherPort || ctx.Connection.RemoteIpAddress is not { } ip)
+                    return Results.NotFound();
+                var challenge = await challenges.IssueAsync(request.Username, ip, ctx.RequestAborted);
+                ctx.Response.Headers.CacheControl = "no-store";
+                return challenge is null ? Results.BadRequest() : Results.Ok(challenge);
+            }).RequireRateLimiting("asgard-launcher");
+        }
 
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
         app.MapHealthChecks("/health/ready");
@@ -184,3 +215,5 @@ public static class Program
         }
     }
 }
+
+public sealed record LauncherChallengeRequest(string? Username);

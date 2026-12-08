@@ -292,6 +292,10 @@ public static class WorldIntegration
     /// when race starters (Nuian 179, Firran 184, …) have no matching process.
     /// </summary>
     public static Func<uint, bool> IsZoneLoaded { get; set; }
+    /// <summary>Bounded, opt-in open-world host startup. Pure readiness probes remain side-effect free.</summary>
+    public static Func<uint, bool> RequestMainWorldZone { get; set; }
+    public static Func<uint, bool> EnsureMainWorldZoneLoaded { get; set; }
+    public static Func<IReadOnlyList<Models.Game.World.WorldZoneDemandSnapshot>> GetMainWorldZoneStatus { get; set; }
 
     /// <summary>True when a ZoneLoaded host exists for this dungeon copy.</summary>
     public static Func<uint, uint, bool> IsZoneInstanceLoaded { get; set; }

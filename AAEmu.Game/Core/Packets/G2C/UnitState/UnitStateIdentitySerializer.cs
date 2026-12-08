@@ -12,7 +12,12 @@ internal static class UnitStateIdentitySerializer
     {
         var unit = context.Unit;
         stream.WriteBc(unit.ObjId);
-        stream.Write(unit.Name ?? string.Empty);
+        var displayName = unit.Name ?? string.Empty;
+        // The native ZoneHost reports the template's Korean name. Translate that default
+        // while preserving names explicitly chosen for individual units.
+        if (context.Npc?.Template is { } template && displayName == template.Name)
+            displayName = LocalizationManager.Instance.Get("npcs", "name", template.Id, displayName);
+        stream.Write(displayName);
         stream.Write(unit.UnitStateWorldId);
         stream.Write(unit.UnitStateRegionId);
         stream.Write(unit.IsInGlobalWorld);

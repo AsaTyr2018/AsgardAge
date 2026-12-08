@@ -48,11 +48,13 @@ public sealed class AuctionManagerSettleTests
     private CharacterMock _alice;
     private CharacterMock _bob;
     private FeatureSet _previousFeatures;
+    private NameManager _names;
 
     [Before(Test)]
     public void Setup()
     {
         var names = new NameManager();
+        _names = names;
         names.Load([], [], []);
         names.AddCharacter(SellerId, SellerName, 1);
         names.AddCharacter(BobId, BobName, 2);
@@ -142,6 +144,32 @@ public sealed class AuctionManagerSettleTests
         _item.Count = count;
         _house.AddAuctionLot(_house.CreateAuctionLot(
             SellerId, SellerName, _item, StartPrice, BuyoutPrice, AuctionDuration.AuctionDuration48Hours, minStack, maxStack));
+    }
+
+    [Test]
+    public async Task CompanionBuyout_UsesRealEscrowMailAndMoneyPath()
+    {
+        ListItem();_bob.Level = 55;
+        var request = new Asgard.Companion.CompanionTradeRequest(Guid.NewGuid(), BobId, LotId, "buyout", BuyoutPrice, BuyoutPrice, 0, 1, ItemId);
+        var receipt = _house.CompanionTrade(_bob, request);
+        await Assert.That(receipt.Success).IsTrue();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney - BuyoutPrice);
+        await Assert.That(_item.OwnerId).IsEqualTo(BobId);
+        await Assert.That(_house.AuctionLots.ContainsKey(LotId)).IsFalse();
+        await Assert.That(_house.CompanionTrade(_bob, request).Success).IsFalse();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney - BuyoutPrice);
+    }
+    [Test]
+    public async Task CompanionBid_RejectsChangedQuoteAndReplacementItemWithoutChargingAgain()
+    {
+        ListItem();_bob.Level = 55;
+        var request = new Asgard.Companion.CompanionTradeRequest(Guid.NewGuid(), BobId, LotId, "bid", 150, BuyoutPrice, 0, 1, ItemId);
+        await Assert.That(_house.CompanionTrade(_bob, request with { ExpectedItemInstanceId = ItemId + 1 }).Success).IsFalse();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney);
+        await Assert.That(_house.CompanionTrade(_bob, request).Success).IsTrue();
+        await Assert.That(_house.CompanionTrade(_bob, request).Success).IsFalse();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney - 150);
+        await Assert.That(_house.AuctionLots[LotId].BidderId).IsEqualTo(BobId);
     }
 
     private static void SetFeatures(FeatureSet features)
@@ -361,6 +389,91 @@ public sealed class AuctionManagerSettleTests
     }
 
     private static AuctionBid Bid(long money) => new() { LotId = LotId, Money = money };
+
+    [Test]
+    public async Task BotStock_KeepsSeparateEscrowStacksAndRefillsWithoutMutatingExistingLots()
+    {
+        const uint botId = 2147483000;
+        var escrow = new ItemContainer(botId, SlotType.Auction, false, null);
+        var stock = new ItemContainer(botId, SlotType.Bank, false, null);
+        _itemMock.GetItemContainerForCharacter(botId, SlotType.Auction, unit => unit == null, 0).Returns(escrow);
+        _itemMock.GetItemContainerForCharacter(botId, SlotType.Bank, unit => unit == null, 0).Returns(stock);
+        ulong nextItem = 1000;
+        _itemMock.Create(ItemTemplateId, 100, (byte)0, true).Returns(() => new Item(0)
+        {
+            Id = nextItem++, TemplateId = ItemTemplateId, Count = 100,
+            Template = new ItemTemplate { MaxCount = 1000 }
+        });
+        // The house needs unique listing IDs for repeated stock entries too.
+        var ids = Mock.Of<IAuctionIdManager>();
+        uint nextLot = 1;
+        ids.GetNextId().Returns(() => nextLot++);
+        var house = new AuctionManager(_itemMock.Object, _names, ids.Object,
+            Mock.Of<ILocalizationManager>().Object, Mock.Of<ITaskManager>().Object);
+        var bot = new AsgardAuctionBot(house, _itemMock.Object, _names, new AsgardAuctionBot.Settings
+        {
+            TargetCount = 3,
+            Catalog = [new() { TemplateId = ItemTemplateId, Quantity = 100, Buyout = 500 }]
+        });
+        bot.Reconcile();
+        await Assert.That(house.AuctionLots.Count).IsEqualTo(3);
+        await Assert.That(escrow.Items.Count).IsEqualTo(3);
+        var retained = house.AuctionLots.Values.First();
+        house.AuctionLots.TryRemove(house.AuctionLots.Keys.First(id => id != retained.Id), out _);
+        bot.Reconcile();
+        await Assert.That(house.AuctionLots.Count).IsEqualTo(3);
+        await Assert.That(retained.Item.Count).IsEqualTo(100);
+        await Assert.That(house.AuctionLots.Values.Select(l => l.Item.Id).Distinct().Count()).IsEqualTo(3);
+    }
+
+    [Test]
+    public async Task BotBuy_PaysSellerAndRetainsPurchasedItemInStock()
+    {
+        var escrow = new ItemContainer(SellerId, SlotType.Auction, false, null);
+        escrow.AddOrMoveExistingItem(AAEmu.Game.Models.Game.Items.Actions.ItemTaskType.Invalid, _item);
+        ListItem();
+        var stock = new ItemContainer(2147483000, SlotType.Bank, false, null);
+        var bought = _house.BuyPlayerLotForBot(_house.AuctionLots[LotId], stock, (int)BuyoutPrice);
+        await Assert.That(bought).IsTrue();
+        await Assert.That(_house.AuctionLots).IsEmpty();
+        await Assert.That(stock.Items).Contains(_item);
+        await Assert.That(_item.OwnerId).IsEqualTo(2147483000UL);
+        var mail = MailsOfType(MailType.AucOffSuccess);
+        await Assert.That(mail.Count).IsEqualTo(1);
+        await Assert.That(mail[0].Header.ReceiverId).IsEqualTo(SellerId);
+        await Assert.That(mail[0].Body.CopperCoins).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task BotBuy_FailedPayoutRestoresSellerEscrowAndListing()
+    {
+        var escrow = new ItemContainer(SellerId, SlotType.Auction, false, null);
+        escrow.AddOrMoveExistingItem(AAEmu.Game.Models.Game.Items.Actions.ItemTaskType.Invalid, _item);
+        ListItem();
+        BlockNextMailIdAfter(0);
+        var stock = new ItemContainer(2147483000, SlotType.Bank, false, null);
+        await Assert.That(_house.BuyPlayerLotForBot(_house.AuctionLots[LotId], stock, (int)BuyoutPrice)).IsFalse();
+        await Assert.That(_house.AuctionLots.ContainsKey(LotId)).IsTrue();
+        await Assert.That(escrow.Items).Contains(_item);
+        await Assert.That(stock.Items).IsEmpty();
+        await Assert.That(_item.OwnerId).IsEqualTo((ulong)SellerId);
+    }
+
+    [Test]
+    public async Task BotSell_BuyoutDeliversItemWithoutMailToSyntheticSeller()
+    {
+        var escrow = new ItemContainer(2147483000, SlotType.Auction, false, null);
+        escrow.AddOrMoveExistingItem(AAEmu.Game.Models.Game.Items.Actions.ItemTaskType.Invalid, _item);
+        _house.AddAuctionLot(_house.CreateAuctionLot(2147483000, "AsgardMarket", _item,
+            StartPrice, BuyoutPrice, AuctionDuration.AuctionDuration48Hours));
+        _house.BidOnAuctionLot(_bob, Bid(BuyoutPrice));
+        await Assert.That(_house.AuctionLots).IsEmpty();
+        await Assert.That(_bob.Money).IsEqualTo(StartingMoney - BuyoutPrice);
+        var delivered = MailsOfType(MailType.AucBidWin);
+        await Assert.That(delivered.Count).IsEqualTo(1);
+        await Assert.That(delivered[0].Body.Attachments).Contains(_item);
+        await Assert.That(MailsOfType(MailType.AucOffSuccess)).IsEmpty();
+    }
 
     /// <summary>Occupies the id of the (<paramref name="lettersBefore"/> + 1)-th letter sent from now on.</summary>
     private void BlockNextMailIdAfter(int lettersBefore)

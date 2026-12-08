@@ -14,6 +14,7 @@ public interface IAuctionManager : ILoadable
     ConcurrentDictionary<ulong, AuctionLot> AuctionLots { get; }
     void CancelAuctionLot(Character player, ulong auctionId);
     void BidOnAuctionLot(Character player, AuctionBid bid);
+    Asgard.Companion.CompanionTradeReceipt CompanionTrade(Character player, Asgard.Companion.CompanionTradeRequest request);
     void GetBidAuctionLots(Character player, int page);
     void CheapestAuctionLot(Character player, uint templateId, byte itemGrade = 0);
     void SearchSoldRecords(Character player, uint templateId, byte grade, bool askMarketPriceUi);

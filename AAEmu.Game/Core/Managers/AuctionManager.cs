@@ -14,6 +14,7 @@ using AAEmu.Game.Models.Game.Char;
 using AAEmu.Game.Models.Game.Features;
 using AAEmu.Game.Models.Game.Items;
 using AAEmu.Game.Models.Game.Items.Actions;
+using AAEmu.Game.Models.Game.Items.Containers;
 using AAEmu.Game.Models.Game.Mails;
 
 using MySql.Data.MySqlClient;
@@ -42,6 +43,7 @@ public class AuctionManager(
     private readonly HashSet<ulong> _listedItemIds = [];
     private bool? _houseHasExtendedColumns;
     private bool _tickStarted;
+    private AsgardAuctionBot _asgardBot;
 
     private bool HouseIsOpen => AppConfiguration.Instance.InitialConfig.CanUseAuction;
 
@@ -209,7 +211,7 @@ public class AuctionManager(
             Fees, soldAmount, lot.ChargePercent, item.Template?.AuctionSettings?.EffectiveChargeRate ?? 0);
         var moneyAfterFee = soldAmount - saleCharge;
         var sellerPayout = AuctionHouseRules.SellerPayoutAfterSale(moneyAfterFee, listingDeposit);
-        if (!string.IsNullOrEmpty(lot.ClientName))
+        if (!string.IsNullOrEmpty(lot.ClientName) && !AsgardAuctionBot.IsBotLot(lot))
         {
             var sellMail = new MailForAuction(item, lot.ClientId, soldAmount, listingDeposit);
             if (sellMail.FinalizeForSaleSeller(sellerPayout, saleCharge))
@@ -253,7 +255,7 @@ public class AuctionManager(
         var saleCharge = AuctionHouseRules.SaleChargeForLot(
             Fees, soldAmount, lot.ChargePercent, sold.Template?.AuctionSettings?.EffectiveChargeRate ?? 0);
         var moneyAfterFee = soldAmount - saleCharge;
-        if (!string.IsNullOrEmpty(lot.ClientName))
+        if (!string.IsNullOrEmpty(lot.ClientName) && !AsgardAuctionBot.IsBotLot(lot))
         {
             var sellMail = new MailForAuction(sold, lot.ClientId, soldAmount, listingDeposit);
             if (sellMail.FinalizeForSaleSeller(moneyAfterFee, saleCharge))
@@ -588,6 +590,40 @@ public class AuctionManager(
         }
     }
 
+    /// <summary>Quote-checked companion transaction through the ordinary house settlement path.</summary>
+    public Asgard.Companion.CompanionTradeReceipt CompanionTrade(Character player, Asgard.Companion.CompanionTradeRequest request)
+    {
+        using var persist = MailManager.Instance.DeferPersist();
+        lock (_houseLock)
+        {
+            if (player is null || request.CharacterId != player.Id || !HouseIsOpen)
+                return new(false, "Das Auktionshaus ist für diesen Charakter nicht verfügbar.");
+            var minimum = AppConfiguration.Instance.LevelRestrictions.AuctionBidLevel;
+            if (player.Level + player.HeirLevel < minimum)
+                return new(false, $"Handel ist erst ab Level {minimum} verfügbar.");
+            if (!AuctionLots.TryGetValue(request.LotId, out var lot) || lot.Item is not { } item || lot.EndTime <= DateTime.UtcNow ||
+                item.Id != request.ExpectedItemInstanceId || item.Count != request.ExpectedQuantity ||
+                lot.DirectMoney != request.ExpectedBuyout || lot.BidMoney != request.ExpectedBid)
+                return new(false, "Das Angebot hat sich geändert. Bitte aktualisieren und erneut auswählen.");
+            if (lot.ClientId == player.Id) return new(false, "Du kannst nicht auf eigene Angebote bieten.");
+            var buy = request.Mode == "buyout";
+            if (request.Mode is not ("buyout" or "bid") || request.Amount <= 0 ||
+                (buy && (lot.DirectMoney <= 0 || request.Amount != lot.DirectMoney)) ||
+                (!buy && AuctionHouseRules.IsBuyoutOffer(request.Amount, lot.DirectMoney)))
+                return new(false, "Ungültiger Preis oder falsche Handelsart.");
+            if (AuctionHouseRules.ResolveBidStack(item.Count, item.Count, lot.MinStack, lot.MaxStack, AllowPartialBuy) != item.Count)
+                return new(false, "Dieses Angebot erlaubt nur Teilstapel. Bitte dafür im Spiel handeln.");
+            if (!AuctionHouseRules.TryGetBidCharge(request.Amount, lot.StartMoney, lot.BidMoney, lot.DirectMoney,
+                lot.BidderId == player.Id, out var charge, out _) || player.Money < charge)
+                return new(false, "Gebot zu niedrig oder nicht genug Gold im Inventar.");
+            BidOnAuctionLot(player, new AuctionBid { LotId = lot.Id, Money = request.Amount, StackSize = item.Count });
+            var success = buy ? !AuctionLots.ContainsKey(lot.Id) && item.OwnerId == player.Id && !AuctionHouseRules.IsHeldByHouse(item)
+                : lot.BidderId == player.Id && lot.BidMoney == request.Amount;
+            return success ? new(true, buy ? "Gekauft. Der Gegenstand wird mit der Spielpost zugestellt." : "Dein Gebot wurde angenommen.", charge, buy)
+                : new(false, "Handel abgelehnt. Bitte Spielpost und aktualisiertes Angebot prüfen; Erstattungen erfolgen über Spielpost.");
+        }
+    }
+
     public void GetBidAuctionLots(Character player, int page)
     {
         if (player == null)
@@ -641,6 +677,43 @@ public class AuctionManager(
         player.SendPacket(new SCAuctionSoldRecordSearchedPacket(templateId, grade, askMarketPriceUi, days));
     }
 
+    internal bool BuyPlayerLotForBot(AuctionLot lot, ItemContainer botStock, int maxPrice)
+    {
+        using var persist = MailManager.Instance.DeferPersist();
+        lock (_houseLock)
+        {
+            if (lot == null || !AuctionLots.TryGetValue(lot.Id, out var current) || !ReferenceEquals(current, lot) ||
+                AsgardAuctionBot.IsBotLot(lot) || lot.ClientId == 0 || lot.BidderId != 0 ||
+                lot.EndTime <= DateTime.UtcNow || lot.DirectMoney <= 0 || lot.DirectMoney > maxPrice ||
+                lot.Item == null || botStock == null || !AuctionHouseRules.IsHeldByHouse(lot.Item))
+                return false;
+            var seller = nameManager.GetCharacterName(lot.ClientId);
+            var original = lot.Item._holdingContainer;
+            if (string.IsNullOrEmpty(seller) || !string.Equals(seller, lot.ClientName, StringComparison.OrdinalIgnoreCase) ||
+                original == null || original.OwnerId != lot.ClientId || original.ContainerType != SlotType.Auction)
+                return false;
+            var item = lot.Item;
+            if (!botStock.AddOrMoveExistingItem(ItemTaskType.Invalid, item))
+                return false;
+            var deposit = Fees.GetListingDepositForRate(lot.DirectMoney, lot.DepositPercent);
+            var charge = AuctionHouseRules.SaleChargeForLot(Fees, lot.DirectMoney, lot.ChargePercent,
+                item.Template?.AuctionSettings?.EffectiveChargeRate ?? 0);
+            var payout = AuctionHouseRules.SellerPayoutAfterSale(lot.DirectMoney - charge, deposit);
+            var mail = new MailForAuction(item, lot.ClientId, lot.DirectMoney, deposit);
+            if (!mail.FinalizeForSaleSeller(payout, charge) || !mail.Send())
+            {
+                if (!original.AddOrMoveExistingItem(ItemTaskType.Invalid, item))
+                    Logger.Error("Bot purchase rollback failed for lot {0}", lot.Id);
+                return false;
+            }
+            if (!TryDetachLot_NoLock(lot.Id, out var detached))
+                throw new InvalidOperationException("Auction disappeared while holding the house lock");
+            RecordSale(detached, lot.DirectMoney, item);
+            ForgetLot_NoLock(detached);
+            return true;
+        }
+    }
+
     public void AddAuctionLot(AuctionLot lot)
     {
         lock (_houseLock)
@@ -659,11 +732,19 @@ public class AuctionManager(
             var itemsToRemove = AuctionLots.Values.Where(c => DateTime.UtcNow > c.EndTime).ToList();
             foreach (var lot in itemsToRemove)
             {
+                if (AsgardAuctionBot.IsBotLot(lot) && lot.BidderId == 0)
+                {
+                    lot.PostDate = DateTime.UtcNow;
+                    lot.EndTime = lot.PostDate.AddHours(48);
+                    lot.IsDirty = true;
+                    continue;
+                }
                 if (!TryDetachLot_NoLock(lot.Id, out var detached))
                     continue;
                 SettleExpire_NoLock(detached);
             }
         }
+        _asgardBot?.Reconcile();
     }
 
     public AuctionLot CreateAuctionLot(
@@ -780,6 +861,7 @@ public class AuctionManager(
                 LoadSoldRecords(connection);
             }
 
+            _asgardBot = AsgardAuctionBot.TryCreate(this, itemManager, nameManager);
             if (!_tickStarted)
             {
                 taskManager.Schedule(new AuctionHouseTask(), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));

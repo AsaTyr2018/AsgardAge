@@ -1,0 +1,133 @@
+{
+  "UpdatedAt": "2026-12-08T13:25:27.2499486+00:00",
+  "Version": "Companion 0.2.1",
+  "Tasks": [
+    {
+      "Id": "COM-01",
+      "Milestone": "Handel & WÃ¤hrungen",
+      "Title": "Marketplace: Produkt, Variante und Lieferung zuordnen",
+      "Status": "Testbereit",
+      "Priority": "P0",
+      "DependsOn": [],
+      "Detail": "Ein Produkt pro Kategorie und Item-Template; stabile Variantenreihenfolge; vollstÃ¤ndiger Katalog statt erster Seite. Bestehende Spieleritems bleiben erhalten.",
+      "Validation": "8.276 .NET-Tests bestanden. Produktiv: 98 Produkte/98 eindeutige Menueeintraege, 109 Loyalty-Varianten, null Display-/SKU-Templateabweichungen. Erneuten Silverwolf-Kauf im Client abnehmen."
+    },
+    {
+      "Id": "COM-02",
+      "Milestone": "Handel & WÃ¤hrungen",
+      "Title": "Warenkorb: Loyalty-Summe und Restguthaben anzeigen",
+      "Status": "Testbereit",
+      "Priority": "P0",
+      "DependsOn": [
+        "COM-01"
+      ],
+      "Detail": "Loyalty wird unabhÃ¤ngig vom LÃ¤nderanbieter in der KostenÃ¼bersicht berÃ¼cksichtigt. Kaufprotokolle belegen bisherige Loyalty-Abbuchungen trotz irrefÃ¼hrender Credits-Anzeige.",
+      "Validation": "Zehn Lua-5.1-FÃ¤lle bestanden; visuelle Warenkorb-Abnahme offen."
+    },
+    {
+      "Id": "LOY-01",
+      "Milestone": "Handel & WÃ¤hrungen",
+      "Title": "Loyalty live synchronisieren und Ã¼ber GM-MCP verwalten",
+      "Status": "Testbereit",
+      "Priority": "P0",
+      "DependsOn": [],
+      "Detail": "HUD-Refresh beim Marketplace-Aufruf und Zeitbonus; GM-Wallet lesen/aktualisieren und Zielstand mit PrÃ¼fung des vorherigen Guthabens setzen.",
+      "Validation": "Wiederholung und zwischenzeitlicher Kauf sind abgesichert; Live-HUD beim nÃ¤chsten Spielertest prÃ¼fen. Testme erhielt insgesamt 3.037, keine doppelte Gutschrift."
+    },
+    {
+      "Id": "MAP-01",
+      "Milestone": "Companion Â· Welt & Reisen",
+      "Title": "Live-Weltkarte mit Ã¶ffentlichen Spieler- und Transportpositionen",
+      "Status": "Testbereit",
+      "Priority": "P1",
+      "DependsOn": [],
+      "Detail": "Nur nach Anmeldung erreichbar. Native 10.x-Kartengrenzen und Server-Weltkoordinaten; Ã¶ffentliche Welt und Mirage bleiben getrennt.",
+      "Validation": "Mahadevi-Projektion gegen den bestÃ¤tigten City-of-Towers-Landepunkt geprÃ¼ft; bewegte Spielerpositionen bei nÃ¤chstem Spielertest abnehmen."
+    },
+    {
+      "Id": "MAP-02",
+      "Milestone": "Companion Â· Welt & Reisen",
+      "Title": "Zoom, Gebiets- und Detailkarten",
+      "Status": "Testbereit",
+      "Priority": "P1",
+      "DependsOn": [
+        "MAP-01"
+      ],
+      "Detail": "99 native Karten einschließlich Auroria; Klick und Mausrad öffnen echte untergeordnete Karten. Breadcrumb, übergeordnete Karte und getrennte Start-/Zielauswahl. Transportmarker gruppiert, Beschriftungen nur bei Bedarf.",
+      "Validation": "Hierarchie einschließlich überlappender Kontinentgrenzen automatisiert geprüft. Bedienung und Reise im Companion noch durch Spieler abnehmen."
+    },
+    {
+      "Id": "PLAN-01",
+      "Milestone": "Companion Â· Welt & Reisen",
+      "Title": "Routenplanung mit Ã¶ffentlichen Verkehrsmitteln",
+      "Status": "Testbereit",
+      "Priority": "P1",
+      "DependsOn": [
+        "MAP-01",
+        "MAP-02"
+      ],
+      "Detail": "2.555 Linienzüge aus 50 nativen road_100.dds-Ebenen. Straßenrouting mit kurzen Zugängen (maximal 250 m), tatsächlichen Transportpfaden, Haltestellen und geschätzter Einstiegszeit. Fehlende Verbindungen werden gemeldet.",
+      "Validation": "8.280 .NET-Tests bestanden. Mahadevi: 2.785 m, 126 Straßenpunkte, ca. 2,3 s Berechnung. Kartografische 2D-Daten; keine vollständige Terrain-/Kollisionsnavigation und kein Live-Fahrplan."
+    },
+    {
+      "Id": "PRJ-01",
+      "Milestone": "Companion Â· Projektpflege",
+      "Title": "Roadmap, Aufgaben, Status und AbhÃ¤ngigkeiten",
+      "Status": "Testbereit",
+      "Priority": "P1",
+      "DependsOn": [],
+      "Detail": "Eigene Companion-Seite mit Meilenstein-/Statusfilter, Suche, Fortschritt, Detailbefunden und Validierung. Pflege durch GM-MCP mit PrÃ¼fung des vorherigen Status.",
+      "Validation": "Anmeldungspflicht und HTTP-Abruf prÃ¼fen; keine automatische Gleichsetzung technischer Tests mit Spielerabnahme."
+    },
+    {
+      "Id": "ZONE-01",
+      "Milestone": "Serverbetrieb",
+      "Title": "133 regulÃ¤re Hauptwelt-Zonen bedarfsgesteuert laden",
+      "Status": "Erledigt",
+      "Priority": "P1",
+      "DependsOn": [],
+      "Detail": "Maximal zehn native Hauptwelt-Hosts, Mirage zusÃ¤tzlich. KI-Dienste reversibel pausiert, VM mit 24 GiB. Keine vollstÃ¤ndige Gameplay-Abnahme aller Gebiete.",
+      "Validation": "133/133 erreichten beim frÃ¼heren seriellen Test ZoneLoaded; keine Ladefehler."
+    },
+    {
+      "Id": "MIR-01",
+      "Milestone": "Spielerabnahme",
+      "Title": "Mirage-Kauf im Spiel erneut bestÃ¤tigen",
+      "Status": "Testbereit",
+      "Priority": "P1",
+      "DependsOn": [],
+      "Detail": "Handler lÃ¶st die aktive Interaktionszeile statt einer fÃ¤lschlich verglichenen Funktionsdefinition auf. Preis-, Besitz-, Reichweiten- und InventarprÃ¼fungen bleiben aktiv.",
+      "Validation": "Reparatur bereits vor diesem Companion-Update ausgerollt; positiver Spielerkauf noch nicht bestÃ¤tigt."
+    },
+    {
+      "Id": "PORTAL-01",
+      "Milestone": "Spielerabnahme",
+      "Title": "Portalwechsel zwischen Mirage und Hauptwelt abnehmen",
+      "Status": "Testbereit",
+      "Priority": "P1",
+      "DependsOn": [],
+      "Detail": "Zielwelt und Native-Host werden vor Reagenzverbrauch geprÃ¼ft. Keine privaten Instanzen fremder Spieler auswÃ¤hlen.",
+      "Validation": "Vorherige Reparatur technisch geprÃ¼ft. Neue erfolgreiche Reise durch den Spieler noch offen; drei beim frÃ¼heren Fehler verbrauchte Steine bisher nicht erstattet."
+    },
+    {
+      "Id": "I18N-01",
+      "Milestone": "Content & language",
+      "Title": "Finish the English baseline; add optional German client localization later",
+      "Status": "Offen",
+      "Priority": "P2",
+      "DependsOn": [],
+      "Detail": "English is the default project and game/companion language. Target remaining Korean/Chinese names, UI and image text by source. Existing German companion UI needs a consistent English baseline; a selectable German client language is future work.",
+      "Validation": "No complete English localization or optional German pack is claimed. Preserve proper names and technical identifiers; do not modify the active client during the current player test."
+    },
+    {
+      "Id": "BRAND-01",
+      "Milestone": "AsgardAge · Project identity",
+      "Title": "Apply AsgardAge branding after player acceptance",
+      "Status": "Offen",
+      "Priority": "P2",
+      "DependsOn": [],
+      "Detail": "The project name and README are AsgardAge. After the current player test, update visible realm/server and companion/launcher labels while preserving accounts, credentials, protocols and internal identifiers.",
+      "Validation": "Planned in the source snapshot only. No branding deployment or live roadmap replacement during the player test."
+    }
+  ]
+}

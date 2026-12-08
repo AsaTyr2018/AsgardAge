@@ -5,6 +5,19 @@ namespace AAEmu.UnitTests.Game.Models.Game.Skills;
 public class TeleportLandingRulesTests
 {
     [Test]
+    public async Task ColdDestination_RequiresSuccessfulExplicitHostStartup()
+    {
+        uint requested = 0;
+        await Assert.That(TeleportLandingRules.CanLandInZone(true, _ => false, 282,
+            id => { requested = id; return true; })).IsTrue();
+        await Assert.That(requested).IsEqualTo(282u);
+        await Assert.That(TeleportLandingRules.CanLandInZone(true, _ => false, 282, _ => false)).IsFalse();
+        requested = 0;
+        await Assert.That(TeleportLandingRules.CanLandInZone(true, _ => true, 282,
+            id => { requested = id; return false; })).IsTrue();
+        await Assert.That(requested).IsEqualTo(0u);
+    }
+    [Test]
     public async Task LoadedDestination_IsAllowed()
     {
         await Assert.That(TeleportLandingRules.CanLandInZone(

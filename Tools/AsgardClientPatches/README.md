@@ -1,0 +1,45 @@
+## Targeted Asgard CN client UI corrections
+
+The local 64-bit 10.0.2.13 client runs `game/scriptsbin64` bytecode. The accompanying
+plain Lua sources differ from the active CN bytecode; changing those sources alone
+does not establish that the running client changed.
+
+`hide_wechat_tab.py <original-eventcenter.alb> <new-output-directory>` prepares a
+hash-locked, single-byte correction to the validation function for the CN publisher's
+WeChat promotion tab. It changes `LOADBOOL true` to `LOADBOOL false`. Other Daily
+Schedule tabs and the surrounding bytecode remain identical. Unknown client versions
+are rejected. Export the original entry with AAPak tooling before using this script.
+No original game assets are included in this repository.
+
+Build with `dotnet build Tools/AsgardClientPatches -c Release`. Validate on a synthetic
+archive using `AsgardClientPatches --selftest <new-directory>`. Apply a reviewed manifest
+with `AsgardClientPatches <game_pak> <manifest.json> <new-backup-directory>` while the
+client is closed. The tool verifies source/replacement hashes, saves only replaced
+entries and a reverse manifest, appends the replacement, reopens it for hash readback,
+and checks that all unrelated entry offsets/sizes remain identical. It does not
+duplicate the entire large client archive. The backup's `restore.json` can be applied
+with the same tool and another new backup directory to reverse the patch.
+
+`open_world_zones.py` prepares a new client database with the access/display flags
+opened only for matching gameplay zones in the exported main-world XML and server
+zone-group definitions. It leaves lock volumes/placeholders unchanged. Use the explicit
+`--database` mode before the three writer arguments for this manifest (and its reverse
+manifest); only `game/db/compact.sqlite3` is allowed in that mode. The original replaced
+database entry is backed up, rather than the entire archive. The current client has
+133 matching regular zones. This does not start native zone servers by itself.
+
+`fix_patron_date.py` prepares a replacement for the Patron label's OnUpdate function.
+An active Patron account with a missing/invalid date is shown as `Patron active`;
+normal finite dates keep the existing formatter. It does not invent an expiry or
+change account entitlements. Preparation uses the pinned [Lupa 2.6](https://pypi.org/project/lupa/2.6/)
+Lua 5.1 compiler/runtime. Eight tests execute the dumped bytecode in a real Lua VM,
+including inactive/missing state, invalid years and valid dates. The existing native
+chunk layout, original hash and upvalue/argument signature are checked before transplant;
+the client's extra integer constant tag remains intact in all untouched functions.
+No Lupa installation is needed in the game client. Use a separate preparation Python
+environment, e.g. a local `--target` directory and its `PYTHONPATH`.
+
+All three corrections were applied and read back on 2026-12-08. Their visual acceptance
+requires the next client start. The Auroria graphic itself was not edited; the zone
+access flags are now consistent with the server's opt-in opening policy. Mirage logout
+restrictions are intentionally unchanged following the user's clarification.

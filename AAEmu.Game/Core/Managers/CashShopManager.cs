@@ -208,7 +208,7 @@ public class CashShopManager(IWorldManager worldManager, IAccountManager account
 
         var skus = new List<IcsSku>();
         foreach (var shopItem in thisPageItems)
-            skus.AddRange(shopItem.Skus.Values);
+            skus.AddRange(shopItem.OrderedSkus);
         connection.SendPacket(new SCICSGoodDetailPacket(skus));
     }
 
@@ -224,8 +224,20 @@ public class CashShopManager(IWorldManager worldManager, IAccountManager account
             .OrderBy(t => t.MainTab)
             .ThenBy(t => t.SubTab);
 
+        // The native client paginates locally: there is no goods-page request packet.
+        // Sending only page one made every later page incomplete. Publish each product
+        // once, with its one canonical category; never overwrite it with another tab.
         foreach (var (main, sub) in tabs)
-            SendICSPage(connection, main, sub, 1);
+        {
+            var entries = MenuItems.Where(m => m.MainTab == main && m.SubTab == sub)
+                .OrderBy(m => m.TabPos).ThenBy(m => m.Id).Select(m => m.ShopItem)
+                .DistinctBy(i => i.ShopId).ToArray();
+            foreach (var batch in entries.Chunk(50))
+            {
+                connection.SendPacket(new SCICSGoodListPacket(main, sub, batch));
+                connection.SendPacket(new SCICSGoodDetailPacket(batch.SelectMany(i => i.OrderedSkus).ToArray()));
+            }
+        }
     }
 
     /// <summary>

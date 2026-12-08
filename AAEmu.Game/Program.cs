@@ -17,6 +17,7 @@ using AAEmu.Game.Models.Game.Team;
 using AAEmu.Game.Models.Game.Trading;
 using AAEmu.Game.Services;
 using AAEmu.Game.Services.WebApi;
+using AAEmu.Game.Services.Mcp;
 using AAEmu.Game.Utils.DB;
 using AAEmu.Game.Utils.Scripts;
 
@@ -125,6 +126,7 @@ public static class Program
 
                 // -- Hosted services --
                 services.AddSingleton<IHostedService, GameService>();
+                services.AddSingleton<IHostedService, GameMcpService>();
                 services.AddSingleton<IHostedService, WebApiService>();
                 services.AddSingleton<IHostedService, DiscordBotService>();
 

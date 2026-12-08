@@ -96,7 +96,10 @@ public class IcsItem
         {
             if (Skus.Count <= 0)
                 return null;
-            return Skus.Values.First();
+            return OrderedSkus.First();
         }
     }
+
+    // Both the wire list and the buy request's zero-based detail index use this order.
+    public IEnumerable<IcsSku> OrderedSkus => Skus.Values.OrderBy(s => s.Position).ThenBy(s => s.Sku);
 }
