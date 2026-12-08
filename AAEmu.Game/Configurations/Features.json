@@ -25,9 +25,11 @@
             "freeLpRaise": true,
             "use_slash_open_chat": true,
             "useCharacterListPage": true,
-            "buyPremiuminSelChar": true,
-            "premiumUserServer": true,
-            "show_premium_hud": true,
+            // Patron benefits remain active; membership is granted to every account.
+            // Hide purchase prompts and the misleading subscription-only realm label.
+            "buyPremiuminSelChar": false,
+            "premiumUserServer": false,
+            "show_premium_hud": false,
             "loadingTipOfDay": true,
             "chronicle_info": true,
             "survey_form": true,
