@@ -69,11 +69,12 @@ public sealed class GameMcpService(
         {
             if (_certificate is null) throw new InvalidOperationException("Companion requires HTTPS");
             _companionLogin = new CompanionLoginGateway(options.Value.Companion.LoginBridgeUrl, options.Value.SecretKey);
+            var catalogRoot=Path.Combine(AppContext.BaseDirectory,"Data","Companion");
+            var itemCatalog=File.Exists(Path.Combine(catalogRoot,"items.json"))?new CompanionItemCatalog(catalogRoot):null;
             companion = new CompanionApi(_companionLogin,
-                new CompanionData(worldManager, auctionManager, ItemManager.Instance, LocalizationManager.Instance, AccountManager.Instance), options.Value,
+                new CompanionData(worldManager, auctionManager, ItemManager.Instance, LocalizationManager.Instance, AccountManager.Instance,itemCatalog), options.Value,
                 trading: new CompanionTrading(worldManager, auctionManager), atlas: new CompanionWorldData(worldManager),
-                catalog: File.Exists(Path.Combine(AppContext.BaseDirectory,"Data","Companion","items.json"))
-                    ? new CompanionItemCatalog(Path.Combine(AppContext.BaseDirectory,"Data","Companion")) : null);
+                catalog:itemCatalog);
         }
         _app.UseRouting();
         _app.UseRateLimiter();

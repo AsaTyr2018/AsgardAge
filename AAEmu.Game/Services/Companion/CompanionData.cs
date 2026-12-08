@@ -18,7 +18,7 @@ public interface ICompanionData
 }
 
 public sealed class CompanionData(IWorldManager world, IAuctionManager auctions, IItemManager items,
-    ILocalizationManager localization, IAccountManager accounts) : ICompanionData
+    ILocalizationManager localization, IAccountManager accounts, CompanionItemCatalog catalog = null) : ICompanionData
 {
     public CompanionOverview Overview(uint accountId, string username)
     {
@@ -60,14 +60,15 @@ public sealed class CompanionData(IWorldManager world, IAuctionManager auctions,
         ItemImplEnum.Crafting or ItemImplEnum.EvolvingMaterial => "Materials",
         ItemImplEnum.Recipe => "Designs", _ => "Other"
     };
-    private string Name(ItemTemplate t) => localization.Get("items", "name", t.Id, t.Name ?? $"Item {t.Id}");
+    private string Name(ItemTemplate t,string language="en") => catalog?.Name(t.Id,language,
+        localization.Get("items", "name", t.Id, t.Name ?? $"Item {t.Id}"))??localization.Get("items", "name", t.Id, t.Name ?? $"Item {t.Id}");
     public CompanionPage<CompanionAuction> Auctions(CompanionQuery query)
     {
         var now = DateTime.UtcNow;
         var rows = auctions.AuctionLots.Values.ToArray().Where(l => l.Item is { Count: > 0 } && l.EndTime > now)
             .Select(l => {
                 var item = l.Item;var t = items.GetTemplate(item.TemplateId);
-                return new CompanionAuction(l.Id, item.TemplateId, t is null ? $"Item {item.TemplateId}" : Name(t),
+                return new CompanionAuction(l.Id, item.TemplateId, t is null ? $"Item {item.TemplateId}" : Name(t,query.Language),
                     item.Grade, t?.Level ?? 0, t is null ? "Other" : Category(t), item.Count, l.StartMoney, l.BidMoney,
                     l.DirectMoney, l.ClientName, l.ClientId == 2147483000,
                     new DateTimeOffset(DateTime.SpecifyKind(l.PostDate, DateTimeKind.Utc)),

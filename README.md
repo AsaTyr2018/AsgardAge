@@ -9,14 +9,15 @@ group of players. The focus is exploring, building and trading together, backed
 by practical server administration. Loyalty and marketplace content are intended
 to be earned without real-money purchases. Player access remains internal.
 
-**Status: December 8, 2026 · Companion 0.2.1 · active playtesting.**
+**Status: December 8, 2026 · Companion 0.4.0 · active playtesting.**
 The project was previously called Asgard. Its name is now **AsgardAge**; visible
 in-game and companion branding will follow the current player test. Technical
 AAEmu names remain in place for compatibility.
 
-**English is the base language.** German is planned as an optional client
-language later. Remaining Korean/Chinese text is tracked as localization work;
-this repository does not claim that every client string is already translated.
+**English is the base language.** The launcher switches between English and German;
+game language is a separate preference applied at the next start. Native German
+translations use English fallback. Entries lacking English source text are marked
+explicitly; this repository does not claim every game string has been translated.
 
 ## What's included
 
@@ -27,11 +28,12 @@ this repository does not claim that every client string is already translated.
 | Administration | Direct HTTPS GM MCP with 22 tools for status, characters, inventory, teleports, Loyalty and the roadmap |
 | Auction house | A bot target of 2,000 listings, replenishment and limited buying of suitable player offers |
 | Marketplace | Curated useful and decorative products, Loyalty variants and free timed rewards |
-| Companion | Login, optional Windows password storage, character/account data, game launch and project monitor |
+| Companion | English/German interface, login, Windows password storage, character/account data, game launch and project monitor |
+| Item journal | Native icons, localized names/descriptions, linked crafting recipes, reverse uses and batch quantities |
 | Companion trading | Live listings without a search requirement, filters, bids and buyout using an owned online character |
 | Maps | 99 original maps with actual detail levels, public live positions and separate worlds |
 | Travel planning | 2,555 native street polylines, 103 catalogued transport routes, short access links and estimated boarding time |
-| Client tools | Targeted English localization, UI fixes and reproducible patch utilities |
+| Client tools | EN/DE settings, targeted localization and UI patches on the separate `client-adjustments` branch |
 
 Implementation and gameplay acceptance are tracked separately. All 133 main-world
 zones reached `ZoneLoaded` in the native startup test. Quests, borders, instances,
@@ -73,7 +75,7 @@ dotnet publish AAEmu.WorldServer/AAEmu.World/AAEmu.World.csproj -c Release -o ar
 dotnet publish Tools/AsgardLauncher/AsgardLauncher.csproj -c Release -o artifacts/companion
 ```
 
-Fresh builds and all **8,280 automated tests** passed from this checkout. Serial
+Fresh builds and all **8,285 automated tests** passed from this checkout. Serial
 execution avoids known interference between existing tests sharing configuration.
 Practical player acceptance remains a separate requirement.
 
@@ -113,8 +115,8 @@ Deployment-specific operating documentation is maintained separately. A web
 wiki/store is planned and is not presented as an already deployed feature.
 
 Next: player acceptance, fixes based on those results, then visible **AsgardAge**
-branding and a consistent English baseline. Optional German client localization
-will follow separately. The project monitor tracks implementation and acceptance.
+branding and completion of missing source translations. The project monitor tracks
+implementation and acceptance.
 
 ## Credits and licensing
 

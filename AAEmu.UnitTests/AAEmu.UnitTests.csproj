@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../Tools/AsgardLauncher/ClientLocale.cs" Link="ClientLocale.cs" />
+  </ItemGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <NoWarn>CA1861</NoWarn>

@@ -75,13 +75,21 @@ internal sealed class JournalPane : UserControl
         _ready=true;ShowHint("Choose an item", "Select any item to see its recipes, ingredients and crafting uses.");
     }
     public Task LoadItems()=>Search();
+    internal async Task ReloadLanguage()
+    {
+        var id=_current?.Item.Id;var history=_history.Reverse().ToArray();
+        await Search();if(IsDisposed)return;
+        if(id is { } itemId)await Open(itemId,false);
+        foreach(var old in history)_history.Push(old);
+        RenderDetail();
+    }
     private async Task Search()
     {
         if(_preview)return;
         var generation=++_queryGeneration;
         try
         {
-            var result=await _api.Items(new(_search.Text.Trim(),_page,PageSize,Category:_category.SelectedIndex==0?"all":_category.Text,Craftable:_craftable.Checked,IncludeInternal:_internal.Checked));
+            var result=await _api.Items(new(_search.Text.Trim(),_page,PageSize,Category:_category.SelectedIndex==0?"all":_category.SelectedItem?.ToString()??"all",Craftable:_craftable.Checked,IncludeInternal:_internal.Checked));
             if(IsDisposed||generation!=_queryGeneration)return;
             Display(result);
             await LoadRowIcons(generation);
@@ -164,14 +172,14 @@ internal sealed class JournalPane : UserControl
         var title=TextLabel(detail.Item.Name,18,Gold);title.AutoSize=false;title.Location=new Point(82,0);title.Height=56;
         title.Anchor=AnchorStyles.Left|AnchorStyles.Right|AnchorStyles.Top;header.Controls.Add(title);
         header.SizeChanged+=(_,_)=>title.Width=Math.Max(120,header.Width-85);
-        var type=TextLabel($"{detail.Item.Category} · Item #{detail.Item.Id}",10,Muted);type.Location=new Point(82,61);header.Controls.Add(type);_detail.Controls.Add(header);
-        AddText($"Required level {detail.Item.RequiredLevel}   ·   Item level {detail.Item.Level}   ·   Stack {detail.Item.StackSize:N0}\n{detail.Item.Binding}   ·   {(detail.Item.Sellable?"Vendor sale allowed":"Cannot be sold to vendors")}",10,Muted);
+        var type=TextLabel($"{UiText.T(detail.Item.Category)} · Item #{detail.Item.Id}",10,Muted);type.Location=new Point(82,61);header.Controls.Add(type);_detail.Controls.Add(header);
+        AddText($"Required level {detail.Item.RequiredLevel}   ·   Item level {detail.Item.Level}   ·   Stack {detail.Item.StackSize:N0}\n{UiText.T(detail.Item.Binding)}   ·   {UiText.T(detail.Item.Sellable?"Vendor sale allowed":"Cannot be sold to vendors")}",10,Muted);
         if(detail.Item.Internal)AddText("Internal entry or English name unavailable. Hidden from normal browsing.",10,Gold);
         if(detail.Description.Length>0)
         {
             var link=new LinkLabel(){Text="Read item description ›",AutoSize=true,LinkColor=Gold,ActiveLinkColor=Paper,Margin=new Padding(0,0,0,4)};
             link.LinkClicked+=(_,_)=>{using var dialog=new Form(){Text=detail.Item.Name,Size=new Size(650,420),StartPosition=FormStartPosition.CenterParent,BackColor=Ink};
-                dialog.Controls.Add(new TextBox(){Text=detail.Description,Multiline=true,ReadOnly=true,Dock=DockStyle.Fill,ScrollBars=ScrollBars.Vertical,BackColor=Surface,ForeColor=Paper,BorderStyle=BorderStyle.None,Font=new Font("Segoe UI",11)});dialog.ShowDialog(this);};
+                dialog.Controls.Add(new TextBox(){Text=detail.Description,Multiline=true,ReadOnly=true,Dock=DockStyle.Fill,ScrollBars=ScrollBars.Vertical,BackColor=Surface,ForeColor=Paper,BorderStyle=BorderStyle.None,Font=new Font("Segoe UI",11)});UiText.Attach(dialog);dialog.ShowDialog(this);};
             _detail.Controls.Add(link);
         }
         var tabs=new SmoothFlow(){Height=43,Margin=new Padding(0,18,0,5),WrapContents=false};
@@ -211,7 +219,7 @@ internal sealed class JournalPane : UserControl
         var icon=Picture(40);icon.Location=new Point(8,8);row.Controls.Add(icon);SetPicture(icon,item?.IconId??0);
         var name=TextLabel($"{ingredient.Amount*batches:N0} × {item?.Name??$"Item #{ingredient.ItemId}"}",10,Paper);
         name.AutoSize=false;name.Location=new Point(58,5);name.Height=27;name.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;row.Controls.Add(name);
-        var hint=TextLabel(product?$"View item ›   {(ingredient.Grade>0?$"Grade {ingredient.Grade} · ":"")}{(ingredient.Rate!=100?$"Catalog rate {ingredient.Rate}":"")}":"Explore this material and its own recipes ›",9,Muted);hint.Location=new Point(58,32);row.Controls.Add(hint);
+        var hint=TextLabel(product?$"{UiText.T("View item ›")}   {(ingredient.Grade>0?$"Grade {ingredient.Grade} · ":"")}{(ingredient.Rate!=100?$"Catalog rate {ingredient.Rate}":"")}":"Explore this material and its own recipes ›",9,Muted);hint.Location=new Point(58,32);row.Controls.Add(hint);
         row.SizeChanged+=(_,_)=>name.Width=Math.Max(100,row.Width-68);
         foreach(Control control in row.Controls)control.Click+=async(_,_)=>await Open(ingredient.ItemId);
         row.Click+=async(_,_)=>await Open(ingredient.ItemId);AddTo(parent,row);
@@ -225,10 +233,7 @@ internal sealed class JournalPane : UserControl
     {var p=new PictureBox(){Size=new Size(size,size),SizeMode=PictureBoxSizeMode.Zoom,BackColor=Surface};p.Disposed+=(_,_)=>p.Image?.Dispose();return p;}
     private static void StyleCombo(ComboBox combo)
     {
-        combo.DrawMode=DrawMode.OwnerDrawFixed;combo.ItemHeight=24;combo.ForeColor=Ink;combo.BackColor=Paper;
-        combo.DrawItem+=(_,e)=>{e.DrawBackground();if(e.Index<0)return;
-            TextRenderer.DrawText(e.Graphics,combo.Items[e.Index]?.ToString()??"",combo.Font,e.Bounds,
-                e.State.HasFlag(DrawItemState.Selected)?Color.White:Ink,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);e.DrawFocusRectangle();};
+        UiText.StyleCombo(combo);
     }
     private void ResizeDetail()
     {

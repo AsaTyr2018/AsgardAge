@@ -32,6 +32,6 @@ internal sealed class CoastBanner(Image image):Control
         e.Graphics.FillRectangle(shade,ClientRectangle);
         using var titleFont=new Font("Georgia",25,FontStyle.Bold);
         TextRenderer.DrawText(e.Graphics,Text,titleFont,new Rectangle(28,Height/2-35,Width-56,60),Color.FromArgb(233,207,157),TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
-        TextRenderer.DrawText(e.Graphics,"YOUR WORLD, WITHIN REACH",Font,new Point(30,Height/2+29),Color.FromArgb(221,230,220));
+        TextRenderer.DrawText(e.Graphics,UiText.T("YOUR WORLD, WITHIN REACH"),Font,new Point(30,Height/2+29),Color.FromArgb(221,230,220));
     }
 }

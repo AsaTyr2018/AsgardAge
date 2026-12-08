@@ -5,6 +5,27 @@ namespace AsgardLauncher;
 
 internal static class CompanionDiagnostics
 {
+    public static void LanguageTest(string output)
+    {
+        using var root=new Panel();var heading=new Label{Text="Welcome, Asatyr"};
+        var user=new TextBox{Text="Asatyr_Ä"};var password=new TextBox{Text="unchanged-text",UseSystemPasswordChar=true};
+        var category=new ComboBox();category.Items.Add("Materials");category.SelectedIndex=0;
+        var grid=new DataGridView();grid.Columns.Add("Category","Category");grid.Rows.Add("Materials");
+        root.Controls.AddRange([heading,user,password,category,grid]);UiText.Attach(root);
+        var selectionChanges=0;category.SelectedIndexChanged+=(_,_)=>selectionChanges++;
+        for(var i=0;i<20;i++)
+        {
+            UiText.SetLanguage("de");
+            if(category.GetItemText(category.SelectedItem)!="Materialien")throw new InvalidOperationException("German filter display is empty or untranslated");
+            if(heading.Text!="Willkommen, Asatyr"||grid.Columns[0].HeaderText!="Kategorie")throw new InvalidOperationException("German interface not applied");
+            if(user.Text!="Asatyr_Ä"||password.Text!="unchanged-text"||!Equals(category.SelectedItem,"Materials")||!Equals(grid.Rows[0].Cells[0].Value,"Materials"))throw new InvalidOperationException("Language modified editable data or protocol keys");
+            UiText.SetLanguage("en");if(heading.Text!="Welcome, Asatyr"||grid.Columns[0].HeaderText!="Category")throw new InvalidOperationException("English interface not restored");
+        }
+        if(selectionChanges!=0)throw new InvalidOperationException("Language refresh changed the selected filter");
+        var legacy=JsonSerializer.Deserialize<CompanionSettings>("{\"Username\":\"Player\",\"RememberPassword\":false,\"GamePath\":\"archeage.exe\"}")!;
+        if(legacy.Language!="en"||legacy.GameLanguage!="en")throw new InvalidOperationException("Legacy settings language defaults failed");
+        File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,languageSwitches=40,editableDataPreserved=true,protocolValuesPreserved=true,legacyDefaultsEnglish=true}));
+    }
     public static void RouteCheck(string input,string output)
     {
         using var data=JsonDocument.Parse(File.ReadAllText(input));var atlas=JsonSerializer.Deserialize<CompanionAtlas>(data.RootElement.GetProperty("Atlas").GetRawText())!;
@@ -38,6 +59,15 @@ internal static class CompanionDiagnostics
                 throw new InvalidOperationException("Item journal, reverse recipes, native icon or default filters failed");
             var deniedTrade = await api.Trade(new(Guid.NewGuid(), 0, 0, "buyout", 1, 1, 0, 1, 1));
             var atlas = await api.Atlas();var live = await api.MapLive();var project = await api.Project();
+            UiText.SetLanguage("de");
+            var germanProject=await api.Project();var germanLumber=await api.Item(8337);
+            var germanAuctions=await api.Auctions(new());var germanUnchanged=await api.Auctions(new());
+            if(germanProject.Tasks.Any(t=>new[]{t.Milestone,t.Title,t.Detail,t.Validation}.Any(s=>s.Contains("Ã")||s.Contains("Â"))) ||
+                germanProject.Tasks.Length!=project.Tasks.Length || germanLumber.Item.Name==lumber.Item.Name ||
+                germanLumber.Recipes.Length!=lumber.Recipes.Length || germanLumber.UsedIn.Length!=lumber.UsedIn.Length ||
+                germanAuctions is null || germanUnchanged is not null)
+                throw new InvalidOperationException("Bilingual project, catalog or language-specific ETag failed");
+            UiText.SetLanguage("en");
             if((atlas.Streets?.Length??0)<100)throw new InvalidOperationException("Native street network missing");
             if (atlas.Maps.Length < 3 || !atlas.Maps.Any(m=>m.Key=="z49") || !atlas.Maps.Any(m=>m.Key=="s278"))
                 throw new InvalidOperationException("Map catalog incomplete");
@@ -54,6 +84,8 @@ internal static class CompanionDiagnostics
                 nativeIconWidth=lumberIcon.Width,defaultTestItemsHidden=hidden.Total==0,
                 maps=atlas.Maps.Length, routes=atlas.Routes.Length, streets=atlas.Streets?.Length??0,liveMarkers=live.Markers.Length,
                 mapImageWidth=mapImage.Width, projectTasks=project.Tasks.Length, project.Version };
+            File.WriteAllText(Path.ChangeExtension(output,"languages.json"),JsonSerializer.Serialize(new{germanItem=germanLumber.Item.Name,germanDescription=germanLumber.Description.Length,
+                germanProjectTasks=germanProject.Tasks.Length,mojibakeAbsent=true,languageSpecificEtag=true,recipesPreserved=true}));
             var mapPreview = new { Atlas=atlas, Live=live };
             File.WriteAllText(Path.ChangeExtension(output,"atlas.json"),JsonSerializer.Serialize(mapPreview));
             File.WriteAllText(output, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
