@@ -1,63 +1,65 @@
 # AsgardAge
 
-**Eine private ArcheAge-PvE-Welt mit eigener Administration und Desktop-Companion.**
+**A private ArcheAge PvE world, with its own administration and desktop companion.**
 
-![AsgardAge – Küste und Abenteuer](Tools/AsgardLauncher/Assets/asgard-coast.png)
+![AsgardAge — a coast made for adventure](Tools/AsgardLauncher/Assets/asgard-coast.png)
 
-AsgardAge entwickelt den [AAEmu-10.x-Server](https://github.com/AAEmu/AAEmu-10.x)
-für eine kleine Spielergruppe weiter. Im Mittelpunkt stehen gemeinsames Erkunden,
-Bauen, Handeln und ein Betrieb, der sich zuverlässig verwalten lässt. Loyalty und
-Marketplace-Inhalte sind ohne Echtgeld vorgesehen; Spielerzugänge bleiben intern.
+AsgardAge builds on [AAEmu-10.x](https://github.com/AAEmu/AAEmu-10.x) for a small
+group of players. The focus is exploring, building and trading together, backed
+by practical server administration. Loyalty and marketplace content are intended
+to be earned without real-money purchases. Player access remains internal.
 
-**Stand: 08.12.2026 · Companion 0.2.1 · aktive Testphase.**
-Der bisherige Projektname war Asgard. Repository und Dokumentation heißen jetzt
-**AsgardAge**. Sichtbare Namen im Spiel und Companion folgen nach dem laufenden
-Spielertest. Technische AAEmu-Namen bleiben für die Kompatibilität zunächst bestehen.
+**Status: December 8, 2026 · Companion 0.2.1 · active playtesting.**
+The project was previously called Asgard. Its name is now **AsgardAge**; visible
+in-game and companion branding will follow the current player test. Technical
+AAEmu names remain in place for compatibility.
 
-## Was im Projekt steckt
+**English is the base language.** German is planned as an optional client
+language later. Remaining Korean/Chinese text is tracked as localization work;
+this repository does not claim that every client string is already translated.
 
-| Bereich | Aktueller Umfang |
+## What's included
+
+| Area | Current scope |
 | --- | --- |
-| Server | .NET 10, MySQL und native Windows-ZoneHosts für ArcheAge 10.x |
-| Welten | 133 reguläre Hauptwelt-Zonen im Bedarfskatalog; Mirage Isle als eigene Einkaufswelt |
-| Administration | Direkter HTTPS-GM-MCP mit 22 Werkzeugen für Status, Figuren, Inventar, Teleports, Loyalty und Roadmap |
-| Auktionshaus | Botangebot mit Zielbestand 2.000, Nachfüllen und begrenztem Ankauf geeigneter Spielerangebote |
-| Marketplace | Kuratierte hilfreiche und dekorative Produkte, Loyalty-Varianten und kostenlose Zeitvergütung |
-| Companion | Login, optionaler Windows-Kennwortspeicher, Charakter-/Kontodaten, Spielstart und Projektmonitor |
-| Companion-Handel | Live-Angebote ohne Suchzwang, Filter, Gebote und Sofortkauf für eigene online befindliche Charaktere |
-| Karten | 99 originale Karten mit echten Detailstufen, öffentlichen Live-Positionen und getrennten Welten |
-| Reiseplanung | 2.555 native Straßenlinien und 103 katalogisierte Verkehrsrouten, kurze Zugänge und geschätzte Einstiegszeit |
-| Clientpflege | Gezielte englische Lokalisierung, UI-Korrekturen und reproduzierbare Patch-Werkzeuge |
+| Server | .NET 10, MySQL and native Windows zone hosts for ArcheAge 10.x |
+| Worlds | 133 regular main-world zones available on demand; Mirage Isle as a separate shopping world |
+| Administration | Direct HTTPS GM MCP with 22 tools for status, characters, inventory, teleports, Loyalty and the roadmap |
+| Auction house | A bot target of 2,000 listings, replenishment and limited buying of suitable player offers |
+| Marketplace | Curated useful and decorative products, Loyalty variants and free timed rewards |
+| Companion | Login, optional Windows password storage, character/account data, game launch and project monitor |
+| Companion trading | Live listings without a search requirement, filters, bids and buyout using an owned online character |
+| Maps | 99 original maps with actual detail levels, public live positions and separate worlds |
+| Travel planning | 2,555 native street polylines, 103 catalogued transport routes, short access links and estimated boarding time |
+| Client tools | Targeted English localization, UI fixes and reproducible patch utilities |
 
-Die technischen Funktionen sind implementiert; das ist keine vollständige
-Gameplay-Abnahme. Die native Startprüfung erreichte bei allen 133 Hauptwelt-Zonen
-`ZoneLoaded`. Quests, Grenzübertritte, Instanzen, Käufe und Reisen werden weiterhin
-praktisch getestet. Kartenrouting verwendet ein kartografisches 2D-Netz, keine
-vollständige Kollisionsnavigation und keinen Live-Fahrplan. Restliche koreanische
-und chinesische Texte werden gezielt nach Fundstelle bearbeitet.
+Implementation and gameplay acceptance are tracked separately. All 133 main-world
+zones reached `ZoneLoaded` in the native startup test. Quests, borders, instances,
+purchases and journeys still require practical testing. Map routing uses a
+cartographic 2D graph, not complete collision navigation or a live timetable.
 
-## Architektur
+## Architecture
 
-| Komponente | Aufgabe | Quellpfad |
+| Component | Responsibility | Source |
 | --- | --- | --- |
-| Login | Konten und einmaliger Spielstartnachweis | `AAEmu.Login` |
-| World | Zonenkoordination und bedarfsgesteuerte Hosts | `AAEmu.WorldServer/AAEmu.World` |
-| Game | Spielsysteme, Handel, Companion-API und GM-MCP | `AAEmu.Game` |
-| Gemeinsame Bibliothek | Protokollhilfen und gemeinsame Companion-Modelle | `AAEmu.Commons` |
-| Desktop-Companion | Windows-Login, Spielstart und angemeldete Spieldaten | `Tools/AsgardLauncher` |
-| Daten-/Clientwerkzeuge | Kataloge, Kartenextraktion und gezielte Patches | `Tools/Asgard*` |
+| Login | Accounts and single-use game launch proofs | `AAEmu.Login` |
+| World | Zone coordination and demand-loaded hosts | `AAEmu.WorldServer/AAEmu.World` |
+| Game | Gameplay, commerce, companion API and GM MCP | `AAEmu.Game` |
+| Shared library | Protocol utilities and companion models | `AAEmu.Commons` |
+| Desktop companion | Windows login, game launch and authenticated game data | `Tools/AsgardLauncher` |
+| Data/client utilities | Catalogues, map extraction and targeted patches | `Tools/Asgard*` |
 
-Spieler-API und GM-MCP besitzen getrennte Berechtigungen. Der Companion erhält
-keinen GM-Schlüssel. Kennwörter können im Windows-Anmeldeinformationsspeicher
-liegen; Sitzungstoken bleiben im Speicher. Handelsaktionen verwenden die normalen
-serverseitigen Besitz-, Preis-, Gold- und Zustellregeln.
+Player API sessions and GM credentials are separate. The companion receives no
+GM key. Saved passwords use Windows Credential Manager; session tokens remain in
+memory. Trading uses the normal server-side ownership, price, money and delivery
+rules.
 
-## Lokal bauen und prüfen
+## Build and test
 
-Benötigt werden ein passendes **.NET-10-SDK** und für Companion und native Hosts
-**Windows x64**. Der derzeit geprüfte vollständige Spielbetrieb läuft unter
-Windows Server; ein vollständig geprüfter Linux-Betrieb ist nicht vorhanden.
-Builds und Tests benötigen kein Docker.
+Use a suitable **.NET 10 SDK** and **Windows x64** for the companion and native
+zone hosts. The currently verified full game deployment runs on Windows Server;
+a complete Linux deployment has not been validated. Docker is not required for
+these builds or tests.
 
 ```powershell
 git clone https://github.com/AsaTyr2018/AsgardAge.git
@@ -71,66 +73,63 @@ dotnet publish AAEmu.WorldServer/AAEmu.World/AAEmu.World.csproj -c Release -o ar
 dotnet publish Tools/AsgardLauncher/AsgardLauncher.csproj -c Release -o artifacts/companion
 ```
 
-Der übernommene Stand hat 8.280 automatisierte Tests bestanden. Reale
-Spielerabnahme bleibt davon getrennt. Serielle Ausführung vermeidet bekannte
-gegenseitige Einflüsse bestehender Tests auf gemeinsame Konfiguration.
+Fresh builds and all **8,280 automated tests** passed from this checkout. Serial
+execution avoids known interference between existing tests sharing configuration.
+Practical player acceptance remains a separate requirement.
 
-Zum Spielen werden zusätzlich die passende 10.x-Clientversion, die nativen
-ZoneHost-Komponenten, passende Spiel-/Weltdaten und MySQL benötigt. Diese Dateien
-werden nicht mit diesem Quellrepository ausgeliefert. Ein erfolgreicher
-.NET-Build allein ergibt noch keine startbereite Spielwelt.
+Running the game also requires the matching 10.x client, native ZoneHost
+components, matching game/world data and MySQL. Those files are not distributed
+in this source repository. A successful .NET build alone is not a playable world.
 
-## Installation und Betrieb
+## Installation and operation
 
-Die versionierten Dateien unter `Deploy/Asgard10` dokumentieren die bestehende
-Installation. Sie sind auf deren Pfade und Netzwerk zugeschnitten und kein
-universeller Ein-Klick-Installer. Aktuelle Details stehen in den unten verlinkten
-Betriebsseiten und den jeweiligen Fachdateien.
+`Deploy/Asgard10` records the existing installation. These scripts assume specific
+paths and a private network; they are not a universal one-click installer. Use the
+current operating documentation and the relevant topic files before deployment.
 
-* Instanzabhängige Einstellungen und Zugangsdaten gehören in geschützte lokale
-  Konfiguration; `Config.Local.json` und Secret-Dateien werden nicht versioniert.
-* Von Spielern verwendete Login-, World- und Stream-Adressen müssen aus dem LAN
-  erreichbar sein. Loopback ist für interne Brücken und lokale Datenbankzugriffe
-  vorgesehen, nicht als veröffentlichte Spieleradresse.
-* Vor Wartung Spielerfreiheit prüfen, Welt speichern und gezielt rücknehmbare
-  Laufzeit-/Konfigurationsänderungen vornehmen. Bestehende Spieler- und
-  Benutzerdaten werden nicht durch alte Sicherungen zurückgesetzt.
-* Karten und Straßen aus genau dem passenden Client erzeugen. Der enthaltene
-  Imagegen-Entwurf unter `Art/MapRemaster` ist eine Illustration; seine Geometrie
-  ist keine Navigationsgrundlage.
-* Die laufende `Data/Companion/project.json` ist nach GM-Änderungen die maßgebliche
-  Roadmap. Die Datei im Repository ist ein Release-Snapshot.
+* Keep instance settings and credentials in protected local configuration.
+  `Config.Local.json` and secret files are excluded from version control.
+* Player-facing login, world and stream addresses must be reachable over the LAN.
+  Loopback is appropriate for internal bridges and local database connections,
+  not advertised player endpoints.
+* Before maintenance, check that players are offline, save the world and prepare
+  a targeted runtime/configuration rollback. Do not overwrite player progress
+  with an old full-database backup.
+* Extract maps and streets from the matching client. The Imagegen candidate in
+  `Art/MapRemaster` is an illustration, not authoritative navigation geometry.
+* The running `Data/Companion/project.json` is authoritative after GM edits. The
+  repository copy is a release snapshot.
 
-## Dokumentation und weitere Arbeit
+## Documentation and next steps
 
-| Thema | Dokument |
+| Topic | Document |
 | --- | --- |
-| Projektübernahme, Quellen und geplantes Branding | [AsgardAge-Projektstand](Docs/asgardage-project.md) |
-| Companion, Anmeldung, Handel und Karten | [Companion](Docs/asgard-companion.md) |
-| Auktionshaus, Marketplace und Loyalty | [Handel und Währungen](Docs/asgard10-commerce-companion.md) |
-| Direkte GM-Administration | [GM-MCP](Docs/asgard10-mcp.md) |
-| Bedarfsabhängiger Zonenbetrieb | [Zonenhosting](Docs/asgard10-zone-demand-hosting.md) |
-| Mirage-Kauf und weltübergreifende Portale | [Mirage und Portale](Docs/asgard10-mirage-portals.md) |
-| Clientänderungen | [Patch-Werkzeuge](Tools/AsgardClientPatches/README.md) |
-| Katalogerzeugung | [Auktionskatalog](Tools/AsgardAuctionCatalog/README.md) |
+| Source migration, language policy and planned branding | [Project overview](Docs/asgardage-project.md) |
+| Companion, authentication, trading and maps | [Companion](Docs/asgard-companion.md) |
+| Auctions, marketplace and Loyalty | [Commerce and currencies](Docs/asgard10-commerce-companion.md) |
+| Direct GM administration | [GM MCP](Docs/asgard10-mcp.md) |
+| On-demand zones | [Zone hosting](Docs/asgard10-zone-demand-hosting.md) |
+| Mirage purchases and cross-world portals | [Mirage and portals](Docs/asgard10-mirage-portals.md) |
+| Client modifications | [Patch tools](Tools/AsgardClientPatches/README.md) |
+| Catalogue generation | [Auction catalogue](Tools/AsgardAuctionCatalog/README.md) |
 
-Die zentrale interne Betriebsdokumentation wird in Outline gepflegt. GitHub ist
-die Quelle dieses Forks; die vorhandene interne GitLab-Ablage ist aktuell mangels
-verfügbarem GitLab-MCP noch nicht synchronisiert. Die frühere 1.2-Website bleibt
-archiviert und ist kein Bestandteil einer bereits migrierten 10.x-Webplattform.
+Outline holds the central internal operating documentation. GitHub hosts this
+fork; synchronization to the existing internal GitLab is pending because its MCP
+is currently unavailable. Older operating notes may retain German text and the
+previous project names. The former 1.2 website remains archived; a migrated 10.x
+web wiki/store is not presented as an already deployed feature.
 
-Nächste Schritte: laufende Spielerabnahme, daraus abgeleitete Korrekturen und
-anschließend das sichtbare **AsgardAge**-Branding. Details und Abnahmegrenzen
-stehen in der Projektübersicht und im Companion-Projektmonitor.
+Next: player acceptance, fixes based on those results, then visible **AsgardAge**
+branding and a consistent English baseline. Optional German client localization
+will follow separately. The project monitor tracks implementation and acceptance.
 
-## Herkunft und Lizenz
+## Credits and licensing
 
-AsgardAge baut auf **AAEmu / AAEmu-10.x** und der Arbeit seiner Mitwirkenden auf.
-Die ursprüngliche Historie und Copyright-Hinweise bleiben erhalten. Die
-technischen Projekt- und Assemblynamen `AAEmu.*` bezeichnen weiterhin diese Basis.
+AsgardAge builds on **AAEmu / AAEmu-10.x** and its contributors' work. Original
+history and copyright notices are retained. The `AAEmu.*` project and assembly
+names continue to identify that technical foundation.
 
-Die Lizenzbedingungen stehen in [LICENSE](LICENSE), [LICENSE.GPL](LICENSE.GPL)
-und [LICENSE.MIT](LICENSE.MIT); vorhandene Datei- und Drittanbieterhinweise gelten
-weiter. AsgardAge ist ein unabhängiges Fanprojekt und steht nicht in Verbindung
-mit XL Games oder einem offiziellen ArcheAge-Betreiber. Spielmarken und
-Spielinhalte gehören ihren jeweiligen Rechteinhabern.
+See [LICENSE](LICENSE), [LICENSE.GPL](LICENSE.GPL) and [LICENSE.MIT](LICENSE.MIT);
+existing per-file and third-party notices continue to apply. AsgardAge is an
+independent fan project, unaffiliated with XL Games or an official ArcheAge
+operator. Game trademarks and game assets belong to their respective owners.
