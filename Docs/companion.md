@@ -28,9 +28,10 @@ Generate the read-only journal with:
 ```text
 python Tools/AsgardCompanionAssets/prepare_items.py server.sqlite3 client.sqlite3 output
 dotnet run --project Tools/AsgardCompanionAssets -- --icons game_pak output/icons-manifest.json icons-dds
+python Tools/AsgardCompanionAssets/prepare_icons.py icons-dds output/Icons
 ```
 
-Convert the extracted DDS files to PNG, named by numeric icon ID. Install
+The PNG conversion requires Pillow and preserves numeric icon IDs. Install
 `items.json` and `Icons/*.png` in World `Data/Companion`. Verify that the server
 database hash matches the catalog source report. Metadata and textures are generated
 deployment assets and are not committed. Missing native textures receive an empty
