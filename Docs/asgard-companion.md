@@ -1,4 +1,61 @@
-## Asgard Companion 0.1.0
+## Asgard Companion 0.2.0
+
+### Current update: world map, travel planning and project monitor
+
+The signed-in companion now includes **Karte & Routen** and **Projektmonitor**.
+The existing shortcut, account login, password vault, game start, auction bidding
+and buying remain available. Map/player/project endpoints require the same
+authenticated, IP-bound player session; the app still receives no GM credential.
+
+- 78 English client map textures, with native world/group/sub-zone bounds. Mouse
+  wheel zoom, right-drag pan, parent navigation and double-click detail maps.
+  The map selector includes public Mirage Isle independently of the main world.
+- Players and public transport positions refresh every five seconds. Characters
+  owned by the account are highlighted. Vehicle passenger parts are suppressed.
+- The atlas reads the server's converted transfer paths, not the legacy 1.2 route
+  export. Production returned 103 routes and 69 transport markers with no players
+  online. Routes can span unloaded native hosts; these are catalogued paths, not
+  proof that every transport or connection is currently running.
+- Select start/destination on the map or use an online own character's position.
+  The planner compares direct travel with the transport graph and documented stop
+  positions. Walking connectors are **straight-line estimates**, without terrain,
+  collision or sea checks. Estimated time excludes waiting/boarding time. This is
+  not a turn-by-turn terrain navigator or a live timetable.
+- Project monitor: milestones, status/priority filters, search, dependencies,
+  details and validation. Technical delivery is marked **Testbereit** while actual
+  player acceptance remains outstanding; it is not automatically marked complete.
+
+New endpoints: `maps`, `maps/live`, `maps/{key}/image`, `project`. Images are resolved
+only through catalogued keys. Server assets live under `Data/Companion/Maps`, map
+metadata in `Data/Companion/maps.json`, roadmap in `Data/Companion/project.json`.
+The artwork/textures are extracted from the installed client at deployment time
+and are not stored in Git. Use `Tools/AsgardCompanionAssets` to regenerate matching
+assets; keep bounds and textures from the same client version.
+
+Roadmap maintenance is available directly through GM MCP `project_status` and
+`project_update_task`; the player API exposes read access only. Updates require the
+expected previous status and replace the JSON file atomically. The source roadmap
+is a release snapshot; the running server's file is authoritative for subsequent
+GM changes and should be backed up with other configuration.
+
+Validation: 8,276 serial .NET tests passed. The first sandboxed run could not connect
+to the loopback HTTP test listeners; the permitted rerun passed without code changes.
+Tests cover authenticated map/project access, account identity, the empirically
+confirmed Mahadevi projection, transport selection/world separation/last walking
+connector, stable SKU order and guarded Loyalty retries. The installed 0.2.0 binary
+passed live HTTPS login, overview, auctions/304, item search, LAN launch proof,
+map image, 78-map/103-route atlas, live markers, 11 project tasks and logout revocation.
+Offscreen map/project renders were inspected. No real player purchase or travel was
+performed. These remain player acceptance checks.
+
+The update is on `fix/asgard10-commerce-companion`; GitLab MCP remains unavailable,
+so remote synchronization/MR/merge are pending. Deployment procedure is
+`Deploy/Asgard10/Deploy-CommerceCompanion.ps1`. Runtime/catalog rollback is retained
+at `C:\Asgard\Backups\commerce-companion-20261208`; restore only those runtime files
+and the three shop tables while offline, never an old full player database. The
+previous desktop files are in `work/asgard-companion-v020-rollback`.
+
+### Existing companion features
 
 The existing .NET 10 Windows Forms launcher now has an authenticated companion area.
 It keeps the installed executable/shortcut path, the existing coastal illustration,
@@ -73,7 +130,7 @@ restoring these exact files, then restart Login/World/Mirage. Do not restore an 
 database over subsequent auction transactions. The previous desktop runtime is kept
 in `work/asgard-companion-client-rollback` when installed.
 
-### Validation boundaries
+### Validation of the initial 0.1.0 release
 
 8,262 serial .NET tests passed, including authenticated HTTP reads/ETags/logout,
 IP-bound session expiry, bridge restrictions, cross-account rejection/idempotency and

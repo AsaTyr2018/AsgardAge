@@ -13,5 +13,11 @@ public class CSICSMoneyRequestPacket() : GamePacket(CSOffsets.CSICSMoneyRequestP
 
         var points = AccountManager.Instance.GetAccountDetails(Connection.AccountId);
         Connection.SendPacket(new SCICSCashPointPacket(points.Credits, points.Loyalty));
+        // The HUD uses BM points, not the Marketplace's bonus-cash field.
+        if (Connection.ActiveChar is { } character)
+        {
+            character.BmPoint = points.Loyalty;
+            character.SendPacket(new SCBmPointPacket(points.Loyalty));
+        }
     }
 }

@@ -12,7 +12,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AAEmu.Game.Services.Companion;
 
 public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData data,
-    AppConfiguration config, CompanionSessions sessions = null, ICompanionTrading trading = null)
+    AppConfiguration config, CompanionSessions sessions = null, ICompanionTrading trading = null,
+    ICompanionWorldData atlas = null)
 {
     private readonly CompanionSessions _sessions = sessions ?? new();
     public static void ConfigureServices(IServiceCollection services) => services.AddRateLimiter(o =>
@@ -70,6 +71,10 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
             return ctx.Request.Headers.IfNoneMatch.ToString() == etag ? Results.StatusCode(304) : Results.Ok(page);
         });
         app.MapGet("/companion/items", (HttpContext ctx) => Query(ctx) is { } q ? Results.Ok(data.Items(q)) : Results.BadRequest());
+        app.MapGet("/companion/maps", () => atlas is null ? Results.NotFound() : Results.Ok(atlas.Atlas()));
+        app.MapGet("/companion/maps/live", (HttpContext ctx) => atlas is null ? Results.NotFound() : Results.Ok(atlas.Live(Identity(ctx).AccountId)));
+        app.MapGet("/companion/maps/{key}/image", (string key) => atlas?.Image(key) is { } file ? Results.File(file, "image/png") : Results.NotFound());
+        app.MapGet("/companion/project", () => atlas is null ? Results.NotFound() : Results.Ok(atlas.Project()));
         app.MapPost("/companion/trade", (CompanionTradeRequest request, HttpContext ctx) => trading is null ?
             Results.NotFound() : Results.Ok(trading.Trade(Identity(ctx).AccountId, request))).RequireRateLimiting("companion-auth");
     }

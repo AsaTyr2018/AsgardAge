@@ -39,6 +39,8 @@ internal sealed class LauncherForm : Form
     private Button? _bidButton, _buyButton;
     private readonly Dictionary<ulong, CompanionAuction> _auctionRows = new();
     private bool _trading;
+    private MapPane? _mapPane;
+    private ProjectPane? _projectPane;
     private readonly Dictionary<string, Button> _navigation = new();
     private static readonly string[] Categories = ["Alle Kategorien", "Waffen", "Rüstung", "Schmuck", "Schiffe & Fahrzeuge", "Reittiere & Begleiter", "Wohnen & Dekoration", "Materialien", "Rezepte", "Sonstiges"];
 
@@ -58,7 +60,7 @@ internal sealed class LauncherForm : Form
     private static Label Label(string text, float size = 10, Color? color = null) => new()
     { Text = text, AutoSize = true, ForeColor = color ?? Paper, Font = new Font("Segoe UI", size), Margin = new Padding(0, 0, 0, 12) };
     private static Button Button(string text, bool primary = false) => new()
-    { Text = text, AutoSize = false, Size = new Size(160, 40), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand,
+    { Text = text, UseMnemonic = false, AutoSize = false, Size = new Size(160, 40), FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand,
         BackColor = primary ? Gold : PanelColor, ForeColor = primary ? Ink : Paper, Font = new Font("Segoe UI", 10, FontStyle.Bold), Margin = new Padding(0, 0, 12, 0) };
     private static void Style(TextBox field)
     { field.BackColor = Color.FromArgb(229, 234, 224);field.ForeColor = Ink;field.BorderStyle = BorderStyle.FixedSingle;field.Font = new Font("Segoe UI", 12);field.Dock = DockStyle.Fill; }
@@ -120,7 +122,7 @@ internal sealed class LauncherForm : Form
         var navLayout = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         navLayout.Controls.Add(Label("A S G A R D", 18, Gold));navLayout.Controls.Add(Label("COMPANION", 9, Muted));
         _navigation.Clear();
-        foreach (var (key, text) in new[] { ("overview", "Übersicht"), ("characters", "Meine Charaktere"), ("auctions", "Auktionshaus"), ("items", "Gegenstände"), ("settings", "Einstellungen") })
+        foreach (var (key, text) in new[] { ("overview", "Übersicht"), ("characters", "Meine Charaktere"), ("auctions", "Auktionshaus"), ("items", "Gegenstände"), ("map", "Karte & Routen"), ("project", "Projektmonitor"), ("settings", "Einstellungen") })
         { var b = Button(text);b.Width = 172;b.Height = 45;b.Margin = new Padding(0, 12, 0, 0);b.TextAlign = ContentAlignment.MiddleLeft;b.FlatAppearance.BorderSize = 0;b.Click += async (_, _) => await Run(async () => { Navigate(key);await RefreshPage(); });navLayout.Controls.Add(b);_navigation[key] = b; }
         var tray = Button("In den Tray");tray.Width = 172;tray.Margin = new Padding(0, 55, 0, 0);tray.Click += (_, _) => { _tray.Visible = true;Hide(); };navLayout.Controls.Add(tray);nav.Controls.Add(navLayout);
         var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, Padding = new Padding(24, 20, 18, 12), Margin = Padding.Empty };
@@ -140,6 +142,9 @@ internal sealed class LauncherForm : Form
         Clear(_body);foreach (var (key, button) in _navigation) { button.BackColor = key == page ? Gold : PanelColor;button.ForeColor = key == page ? Ink : Paper; }
         if (page == "overview") { ShowOverview();return; }
         if (page == "settings") { ShowSettings();return; }
+        _mapPane = null;_projectPane = null;
+        if (page == "map") { _mapPane=new MapPane(_api);_body.Controls.Add(_mapPane);return; }
+        if (page == "project") { _projectPane=new ProjectPane(_api);_body.Controls.Add(_projectPane);return; }
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Margin = Padding.Empty };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));layout.RowStyles.Add(new RowStyle(SizeType.Absolute, page == "characters" ? 0 : 54));layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute, page == "auctions" ? 90 : 44));
         layout.Controls.Add(Label(page == "auctions" ? "Auktionshaus\nAktuelle Angebote – ohne Suchanfrage, automatisch aktualisiert" : page == "items" ? "Gegenstandsdatenbank\nDurchstöbere den tatsächlichen Asgard-Spielbestand" : "Meine Charaktere\nEigene Figuren und zuletzt gespeicherter Stand; online live", 13, Gold), 0, 0);
@@ -230,7 +235,7 @@ internal sealed class LauncherForm : Form
         layout.Controls.Add(Label("Kennwortspeicher", 14, Gold));layout.Controls.Add(Label(_settings.RememberPassword ? "Das Kennwort liegt im geschützten Windows-Anmeldeinformationsspeicher." : "Für dieses Konto wird kein Kennwort gespeichert.", 10, Muted));
         var forget = Button("Kennwort entfernen");forget.Width = 235;forget.Enabled = _settings.RememberPassword;
         forget.Click += async (_, _) => await Run(() => { CredentialVault.Forget(_settings.Username);_settings = _settings with { RememberPassword = false };_settings.Save();forget.Enabled = false;_status.Text = "Gespeichertes Kennwort entfernt.";return Task.CompletedTask; });layout.Controls.Add(forget);
-        var details = Label($"Asgard Companion 0.1.0\nServer: asgard10.lenz.internal · LAN\nAuktionshaus: Aktualisierung alle 5 Sekunden\nSitzung gültig bis {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
+        var details = Label($"Asgard Companion 0.2.0\nServer: asgard10.lenz.internal · LAN\nLive-Daten: Aktualisierung alle 5 Sekunden\nSitzung gültig bis {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
     }
     private CompanionQuery Query() => new(_search?.Text.Trim() ?? "", _pageIndex, 100,
         _seller?.SelectedIndex switch { 1 => "players", 2 => "bots", _ => "all" },
@@ -255,6 +260,8 @@ internal sealed class LauncherForm : Form
             {
                 var query = Query();var key = query.ToString();if (key != _lastItemQuery) { var result = await _api.Items(query);if (generation != _generation) return;ApplyItems(result);_lastItemQuery = key; }
             }
+            else if (page == "map" && _mapPane is not null) await _mapPane.RefreshLive();
+            else if (page == "project" && _projectPane is not null) await _projectPane.RefreshLive();
             _status.Text = $"Mit Asgard verbunden · zuletzt geprüft {DateTime.Now:HH:mm:ss} · {_overview?.LoadedZones}/{_overview?.AvailableZones} Weltzonen geladen";
         }
         finally { _refreshing = false; }
@@ -350,14 +357,24 @@ internal sealed class LauncherForm : Form
         try { Sha256Crypt.ComputeRaw(password, challenge.Salt, challenge.Rounds, key);var message = Encoding.UTF8.GetBytes("asgard-launch-v1\n" + username + "\n" + challenge.Nonce);var proof = HMACSHA256.HashData(key, message);return challenge.Nonce + "." + Convert.ToBase64String(proof).TrimEnd('=').Replace('+', '-').Replace('/', '_'); }
         finally { CryptographicOperations.ZeroMemory(key); }
     }
-    internal void RenderPreview(string path, string page)
+    internal void RenderPreview(string path, string page, string? dataFile=null, string? mapsDirectory=null)
     {
         if (!_preview) throw new InvalidOperationException();
+        using var previewImage=page=="map" && mapsDirectory is not null ? Image.FromFile(Path.Combine(mapsDirectory,"z9.png")) : null;
         if (page != "login")
         {
             _session = new("preview-only", "AsgardAdmin", DateTimeOffset.Now.AddHours(8));
             _overview = new("AsgardAdmin", 2, 5, 133, 2000, 1980, 0, 1250, 500, [new(1001, "Testme", 55, "Ferre", "Battlerage / Defense / Vitalism", 12345678, 25000000, false, 0)]);
             ShowCompanion();Navigate(page);
+            if(page=="map" && dataFile is not null && previewImage is not null)
+            {
+                using var data=System.Text.Json.JsonDocument.Parse(File.ReadAllText(dataFile));
+                var atlas=System.Text.Json.JsonSerializer.Deserialize<CompanionAtlas>(data.RootElement.GetProperty("Atlas").GetRawText())!;
+                var map=atlas.Maps.Single(m=>m.Key=="z9");
+                _mapPane!.Preview(atlas with { Maps=[map] },previewImage);
+            }
+            if(page=="project" && dataFile is not null)
+                _projectPane!.Display(System.Text.Json.JsonSerializer.Deserialize<CompanionProject>(File.ReadAllText(dataFile))!);
             if (page == "auctions") ApplyAuctions(new(Enumerable.Range(1, 15).Select(i => new CompanionAuction((ulong)i, (uint)(1000+i), new[] { "Lumber", "Stone Brick", "Iron Ingot", "Scroll: Farm Freighter", "Stormwraith Kirin" }[(i-1)%5], i%8, 15, "Materialien", 100, 15000, 0, 35000, "AsgardMarket", true, DateTimeOffset.Now.AddMinutes(-i), DateTimeOffset.Now.AddHours(20))).ToArray(), 2000, 1, 100, DateTimeOffset.Now));
             if (page == "characters") Rows(_overview.Characters.Select(c => ((object)c.Id, new object[] { c.Name, c.Level, c.Race, c.Abilities, Money(c.Money), Money(c.BankMoney), "Offline" }, "Preview")));
         }
