@@ -17,6 +17,8 @@ def build(server, client, output):
     lang = sqlite3.connect(f"file:{Path(client).resolve().as_posix()}?mode=ro", uri=True)
     translations = {(t, c, i): v for t, c, i, v in lang.execute(
         "SELECT tbl_name,tbl_column_name,idx,en_us FROM localized_texts WHERE en_us IS NOT NULL AND en_us<>''")}
+    german = {(t,c,i):v for t,c,i,v in lang.execute(
+        "SELECT tbl_name,tbl_column_name,idx,de FROM localized_texts WHERE de IS NOT NULL AND de<>''")}
 
     def english(value):
         return bool(value and not re.search(r"[\u3000-\u9fff\uac00-\ud7af]", value))
@@ -38,6 +40,10 @@ def build(server, client, output):
     bindings = {1: "Unbound", 2: "Bind on pickup", 3: "Bind on equip", 4: "Bind on unpack", 5: "Bind on pickup (pack)", 6: "Bind on auction win"}
     native_categories = {r["id"]: r["name"] for r in db.execute("SELECT id,name FROM item_categories")}
     descriptions, items, icon_manifest = {}, {}, {}
+    de_names,de_descriptions,de_recipes,de_texts={},{},{},{}
+    def de_text(table,column,ident):
+        value=german.get((table,column,ident),"")
+        return re.sub(r"\|c[0-9a-fA-F]{8}|\|r", "", value).replace("\\n","\n").strip() if english(value) else ""
     for row in db.execute("SELECT * FROM items"):
         ident = row["id"]
         name = text("items", "name", ident, row["name"])
@@ -60,6 +66,9 @@ def build(server, client, output):
         description = text("items", "description", ident)
         if description:
             descriptions[str(ident)] = description
+        localized_name=de_text("items","name",ident);localized_description=de_text("items","description",ident)
+        if localized_name:de_names[str(ident)]=localized_name
+        if localized_description:de_descriptions[str(ident)]=localized_description
     materials, products = defaultdict(list), defaultdict(list)
     for r in db.execute("SELECT * FROM craft_materials ORDER BY id"):
         materials[r["craft_id"]].append(dict(ItemId=r["item_id"], Amount=r["amount"], Rate=100, Grade=0))
@@ -88,16 +97,24 @@ def build(server, client, output):
             Materials=materials[ident], Products=products[ident],
             Note="Additional product-pack data is unresolved in this catalog." if r["products_pack_id"] else "")
         recipes.append(recipe)
+        localized_title=de_text("crafts","title",ident) or de_names.get(str(products[ident][0]["ItemId"]),"")
+        if localized_title:de_recipes[str(ident)]=localized_title
+        for table,field,key,original in [("actability_groups","name",group,recipe['Profession']),
+            ("doodad_almighties","name",r['req_doodad_id'],recipe['Workbench'])]:
+            localized=de_text(table,field,key)
+            if localized:de_texts[original]=localized
         for itemid in {p["ItemId"] for p in products[ident]}:
             items[itemid]["RecipeCount"] += 1
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     catalog = dict(Items=list(items.values()), Descriptions=descriptions, Recipes=recipes,
-        Source="ArcheAge 10.0.2.13 server gameplay catalog + matching client en_us text and icon IDs")
+        Source="ArcheAge 10.0.2.13 server gameplay catalog + matching client English/German text and icon IDs",
+        Languages={"de":dict(Names=de_names,Descriptions=de_descriptions,Recipes=de_recipes,Texts=de_texts)})
     (output / "items.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (output / "icons-manifest.json").write_text(json.dumps(icon_manifest), encoding="utf-8")
     report = dict(items=len(items), playerItems=sum(not x["Internal"] for x in items.values()), recipes=len(recipes),
         craftableItems=sum(x["RecipeCount"] > 0 for x in items.values()), icons=len(icon_manifest),
+        germanNames=len(de_names),germanDescriptions=len(de_descriptions),
         serverSha256=hashlib.file_digest(open(server, "rb"), "sha256").hexdigest())
     (output / "source.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report))

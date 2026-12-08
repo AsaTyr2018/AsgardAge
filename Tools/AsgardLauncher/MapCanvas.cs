@@ -74,14 +74,14 @@ internal sealed class MapCanvas : Control
         if (World(e.Location) is { } p) { HoverPoint?.Invoke(p);var area=CompanionMapNavigation.Detail(AtlasMaps,Map,p);if(area?.Key!=_hoverArea?.Key){_hoverArea=area;Invalidate();} }
         var marker = Markers.Where(m => m.World == Map.World && (ShowPlayers || m.Kind != "Spieler"))
             .FirstOrDefault(m => { var q = Pixel(new(m.X, m.Y));return Math.Abs(q.X-e.X) < 10 && Math.Abs(q.Y-e.Y) < 10; });
-        var text = marker is null ? _hoverArea is null ? "" : $"{_hoverArea.Name}\nKlicken oder hineinzoomen: Original-Detailkarte öffnen" : $"{marker.Name} · {marker.Kind}\nX {marker.X:N1} · Y {marker.Y:N1} · Z {marker.Z:N1}\nInstanz {marker.Instance}";
-        if (text != _lastTip) { _tip.SetToolTip(this, text);_lastTip = text; }
+        var text = marker is null ? _hoverArea is null ? "" : $"{_hoverArea.Name}\nClick or zoom in to open the original detail map" : $"{marker.Name} · {UiText.T(marker.Kind)}\nX {marker.X:N1} · Y {marker.Y:N1} · Z {marker.Z:N1}\n{UiText.F($"Instance {marker.Instance}")}";
+        if (text != _lastTip) { _tip.SetToolTip(this, UiText.T(text));_lastTip = text; }
         base.OnMouseMove(e);
     }
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);var g = e.Graphics;g.SmoothingMode = SmoothingMode.AntiAlias;g.InterpolationMode=InterpolationMode.HighQualityBicubic;
-        if (Map is null || Texture is null) { g.DrawString("Karte wird geladen …", Font, Brushes.Wheat, 24, 24);return; }
+        if (Map is null || Texture is null) { g.DrawString(UiText.T("Loading map …"), Font, Brushes.Wheat, 24, 24);return; }
         var rect = ImageRect();g.DrawImage(Texture, rect);g.SetClip(rect);
         void Line(CompanionPoint[] points, Color color, float width, bool dash = false)
         { if (points.Length < 2) return;using var pen = new Pen(color, width);if (dash) pen.DashStyle = DashStyle.Dash;g.DrawLines(pen, points.Select(Pixel).ToArray()); }
@@ -116,7 +116,7 @@ internal sealed class MapCanvas : Control
             if(!occupied.Any(r=>r.IntersectsWith(label))){using var background=new SolidBrush(Color.FromArgb(210,15,34,40));g.FillRectangle(background,label);g.DrawString(marker.Name,Font,Brushes.White,label.X+3,label.Y+1);occupied.Add(label);}
         }
         void Pin(CompanionPoint? p, string label, Brush color)
-        { if (p is null) return;var q = Pixel(p);g.FillEllipse(color, q.X-7, q.Y-7, 14, 14);g.DrawString(label, Font, Brushes.Black, q.X+9, q.Y-9); }
+        { if (p is null) return;var q = Pixel(p);g.FillEllipse(color, q.X-7, q.Y-7, 14, 14);g.DrawString(UiText.T(label), Font, Brushes.Black, q.X+9, q.Y-9); }
         Pin(Start, "Start", Brushes.LimeGreen);Pin(Finish, "Ziel", Brushes.Red);g.ResetClip();
     }
 }

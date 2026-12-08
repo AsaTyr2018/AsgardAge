@@ -21,10 +21,13 @@ public sealed record CompanionRecipe(uint Id, string Name, string Profession, in
 public sealed record CompanionItemDetail(CompanionItem Item, string Description,
     CompanionRecipe[] Recipes, CompanionRecipe[] UsedIn, CompanionItem[] RelatedItems);
 public sealed record CompanionCatalog(CompanionItem[] Items, Dictionary<uint, string> Descriptions,
-    CompanionRecipe[] Recipes, string Source);
+    CompanionRecipe[] Recipes, string Source, Dictionary<string,CompanionCatalogLanguage> Languages = null);
+public sealed record CompanionCatalogLanguage(Dictionary<uint,string> Names,Dictionary<uint,string> Descriptions,
+    Dictionary<uint,string> Recipes,Dictionary<string,string> Texts);
 public sealed record CompanionPage<T>(T[] Entries, int Total, int Page, int PageSize, DateTimeOffset CheckedAt);
 public sealed record CompanionQuery(string Search = "", int Page = 1, int PageSize = 100,
-    string Seller = "all", string Sort = "newest", string Category = "all", bool Craftable = false, bool IncludeInternal = false);
+    string Seller = "all", string Sort = "newest", string Category = "all", bool Craftable = false, bool IncludeInternal = false,
+    string Language = "en");
 public sealed record CompanionTradeRequest(Guid RequestId, uint CharacterId, ulong LotId, string Mode,
     long Amount, long ExpectedBuyout, long ExpectedBid, int ExpectedQuantity, ulong ExpectedItemInstanceId);
 public sealed record CompanionTradeReceipt(bool Success, string Message, long Charged = 0, bool Buyout = false);
@@ -42,4 +45,5 @@ public sealed record CompanionStreet(uint Id, string World, CompanionPoint[] Poi
 public sealed record CompanionAtlas(CompanionMap[] Maps, CompanionRoute[] Routes, CompanionStreet[] Streets = null);
 public sealed record CompanionProjectTask(string Id, string Milestone, string Title, string Status,
     string Priority, string[] DependsOn, string Detail, string Validation);
-public sealed record CompanionProject(DateTimeOffset UpdatedAt, string Version, CompanionProjectTask[] Tasks);
+public sealed record CompanionProject(DateTimeOffset UpdatedAt, string Version, CompanionProjectTask[] Tasks,
+    Dictionary<string,Dictionary<string,string>> Translations = null);

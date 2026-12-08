@@ -71,18 +71,21 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
             return ctx.Request.Headers.IfNoneMatch.ToString() == etag ? Results.StatusCode(304) : Results.Ok(page);
         });
         app.MapGet("/companion/items", (HttpContext ctx) => Query(ctx) is { } q ? Results.Ok(catalog?.Items(q) ?? data.Items(q)) : Results.BadRequest());
-        app.MapGet("/companion/items/{id}", (uint id) => catalog?.Detail(id) is { } detail ? Results.Ok(detail) : Results.NotFound());
+        app.MapGet("/companion/items/{id}", (uint id,HttpContext ctx) => Language(ctx) is not { } language ? Results.BadRequest() :
+            catalog?.Detail(id,language) is { } detail ? Results.Ok(detail) : Results.NotFound());
         app.MapGet("/companion/icons/{id}", (uint id) => catalog?.Icon(id) is { } file ? Results.File(file,"image/png") : Results.NotFound());
         app.MapGet("/companion/maps", () => atlas is null ? Results.NotFound() : Results.Ok(atlas.Atlas()));
         app.MapGet("/companion/maps/live", (HttpContext ctx) => atlas is null ? Results.NotFound() : Results.Ok(atlas.Live(Identity(ctx).AccountId)));
         app.MapGet("/companion/maps/{key}/image", (string key) => atlas?.Image(key) is { } file ? Results.File(file, "image/png") : Results.NotFound());
-        app.MapGet("/companion/project", () => atlas is null ? Results.NotFound() : Results.Ok(atlas.Project()));
+        app.MapGet("/companion/project", (HttpContext ctx) => Language(ctx) is not { } language ? Results.BadRequest() :
+            atlas is null ? Results.NotFound() : Results.Ok(CompanionProjectPresentation.Display(atlas.Project(),language)));
         app.MapPost("/companion/trade", (CompanionTradeRequest request, HttpContext ctx) => trading is null ?
             Results.NotFound() : Results.Ok(trading.Trade(Identity(ctx).AccountId, request))).RequireRateLimiting("companion-auth");
     }
     public sealed record ChallengeRequest(string Username);
     private static CompanionSessions.Identity Identity(HttpContext ctx) => (CompanionSessions.Identity)ctx.Items[typeof(CompanionSessions.Identity)];
     private static bool ValidUser(string user) => user?.Length is >= 1 and <= 32 && user.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
+    private static string Language(HttpContext ctx)=>ctx.Request.Query["lang"].ToString() switch{"" or "en"=>"en","de"=>"de",_=>null};
     private static CompanionQuery Query(HttpContext ctx)
     {
         var q = ctx.Request.Query;var search = q["q"].ToString().Trim();
@@ -99,7 +102,8 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
         if (seller is not ("all" or "players" or "bots") || sort is not ("newest" or "price" or "ending" or "name") || category.Length > 50) return null;
         if ((q.ContainsKey("craftable") && !bool.TryParse(q["craftable"],out _)) ||
             (q.ContainsKey("internal") && !bool.TryParse(q["internal"],out _))) return null;
+        var language=Language(ctx);if(language is null)return null;
         return new CompanionQuery(search, page, size, seller, sort, category,
-            q["craftable"]=="true",q["internal"]=="true");
+            q["craftable"]=="true",q["internal"]=="true",language);
     }
 }

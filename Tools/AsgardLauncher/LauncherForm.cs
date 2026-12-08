@@ -45,6 +45,8 @@ internal sealed class LauncherForm : Form
     private bool _journalLoaded;
     private Label[] _overviewValues=[];
     private Label? _wallet;
+    private readonly List<ComboBox> _languagePickers=[];
+    private bool _changingLanguage;
     private readonly Dictionary<string, Button> _navigation = new();
     private static readonly string[] Categories = ["All categories", "Weapons", "Armor", "Accessories", "Ships & vehicles", "Mounts & pets", "Housing & decor", "Materials", "Designs", "Other"];
 
@@ -52,6 +54,7 @@ internal sealed class LauncherForm : Form
     {
         _preview = preview;
         _settings = preview ? new("Preview", false, CompanionSettings.DefaultGame) : CompanionSettings.Load();
+        UiText.SetLanguage(_settings.Language);UiText.Attach(this);
         using var stream = typeof(LauncherForm).Assembly.GetManifestResourceStream("AsgardLauncher.Assets.asgard-coast.png")!;
         using var source = Image.FromStream(stream);_art = new Bitmap(source);
         Text = "Asgard Companion · ArcheAge";ClientSize = new Size(1280, 800);MinimumSize = new Size(1060, 720);
@@ -70,6 +73,34 @@ internal sealed class LauncherForm : Form
     private static void Style(TextBox field)
     { field.BackColor = Color.FromArgb(229, 234, 224);field.ForeColor = Ink;field.BorderStyle = BorderStyle.FixedSingle;field.Font = new Font("Segoe UI", 12);field.Dock = DockStyle.Fill; }
     private static void Clear(Control control) { foreach (Control child in control.Controls.Cast<Control>().ToArray()) child.Dispose();control.Controls.Clear(); }
+    private ComboBox LanguagePicker()
+    {
+        var picker=new ComboBox {Width=125,DropDownStyle=ComboBoxStyle.DropDownList,Margin=new Padding(0,4,12,0)};
+        picker.Items.AddRange(new[]{"English","Deutsch"});picker.SelectedIndex=UiText.Language=="de"?1:0;_languagePickers.Add(picker);
+        picker.Disposed+=(_,_)=>_languagePickers.Remove(picker);
+        picker.SelectedIndexChanged+=async(_,_)=>
+        {
+            if(_changingLanguage)return;
+            await Run(async()=>
+            {
+                _changingLanguage=true;
+                try
+                {
+                    _settings=_settings with{Language=picker.SelectedIndex==1?"de":"en"};_settings.Save();
+                    _generation++;UiText.SetLanguage(_settings.Language);
+                    foreach(var other in _languagePickers.ToArray())if(!other.IsDisposed)other.SelectedIndex=UiText.Language=="de"?1:0;
+                    _overviewAt=DateTime.MinValue;_lastItemQuery=null;_projectPane?.ReloadLanguage();
+                    if(_session is not null)
+                    {
+                        if(_journal is not null&&_page=="items")await _journal.ReloadLanguage();
+                        else await RefreshPage();
+                    }
+                }
+                finally{_changingLanguage=false;}
+            });
+        };
+        return picker;
+    }
     private void ShowLogin()
     {
         _timer.Stop();_generation++;_session = null;_overview = null;_overviewAt = DateTime.MinValue;
@@ -88,6 +119,7 @@ internal sealed class LauncherForm : Form
         var signIn = Button("SIGN IN", true);signIn.Dock = DockStyle.Fill;signIn.Margin = new Padding(0, 0, 0, 10);layout.Controls.Add(signIn, 0, 7);
         _status = Label("Sign in to browse your characters and current auctions.", 10, Muted);_status.AutoSize = false;_status.Dock = DockStyle.Fill;layout.Controls.Add(_status, 0, 8);
         layout.Controls.Add(Label("PRIVATE PVE COMMUNITY", 9, Gold), 0, 9);
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute,40));layout.Controls.Add(LanguagePicker(),0,10);
         panel.Controls.Add(layout);Controls.Add(panel);AcceptButton = signIn;
         _password.Clear();
         if (!_preview && _settings.RememberPassword && _settings.Username.Length > 0)
@@ -106,10 +138,10 @@ internal sealed class LauncherForm : Form
                 {
                     if (_settings.Username.Length > 0 && !string.Equals(_settings.Username, user, StringComparison.OrdinalIgnoreCase)) CredentialVault.Forget(_settings.Username);
                     if (_remember.Checked) CredentialVault.Save(user, password);else CredentialVault.Forget(user);
-                    _settings = new(user, _remember.Checked, _settings.GamePath);_settings.Save();
+                    _settings = _settings with {Username=user,RememberPassword=_remember.Checked};_settings.Save();
                 }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
-                { MessageBox.Show(this, "Signed in. Could not save settings: " + ex.Message, "Asgard Companion"); }
+                { MessageBox.Show(this, UiText.F($"Signed in. Could not save settings: {ex.Message}"), "Asgard Companion"); }
                 _password.Clear();_session = session;ShowCompanion();await RefreshPage();
             });
             _signingIn = false;if (!signIn.IsDisposed) signIn.Enabled = true;
@@ -130,11 +162,12 @@ internal sealed class LauncherForm : Form
         foreach (var (key, text) in new[] { ("overview", "Overview"), ("characters", "My characters"), ("auctions", "Auction house"), ("items", "Items & recipes"), ("map", "Map & travel"), ("project", "Project monitor"), ("settings", "Settings") })
         { var b = Button(text);b.Width = 172;b.Height = 45;b.Margin = new Padding(0, 12, 0, 0);b.TextAlign = ContentAlignment.MiddleLeft;b.FlatAppearance.BorderSize = 0;b.Click += async (_, _) => await Run(async () => { Navigate(key);await RefreshPage(); });navLayout.Controls.Add(b);_navigation[key] = b; }
         var tray = Button("Minimize to tray");tray.Width = 172;tray.Margin = new Padding(0, 55, 0, 0);tray.Click += (_, _) => { _tray.Visible = true;Hide(); };navLayout.Controls.Add(tray);nav.Controls.Add(navLayout);
-        var header = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 3, Padding = new Padding(24, 20, 18, 12), Margin = Padding.Empty };
-        header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 172));header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
+        var header = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 4, Padding = new Padding(24, 20, 18, 12), Margin = Padding.Empty };
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 172));header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
         header.Controls.Add(Label($"Welcome, {_session!.Username}", 16, Gold), 0, 0);
-        _start = Button("START GAME", true);header.Controls.Add(_start, 1, 0);_start.Click += async (_, _) => await Run(StartGame);
-        var logout = Button("Sign out");logout.Width = 104;header.Controls.Add(logout, 2, 0);logout.Click += async (_, _) =>
+        header.Controls.Add(LanguagePicker(),1,0);
+        _start = Button("START GAME", true);header.Controls.Add(_start, 2, 0);_start.Click += async (_, _) => await Run(StartGame);
+        var logout = Button("Sign out");logout.Width = 104;header.Controls.Add(logout, 3, 0);logout.Click += async (_, _) =>
         { logout.Enabled = false;try { await _api.Logout(); } catch { }if (!IsDisposed) ShowLogin(); };
         root.Controls.Add(header, 1, 0);
         _body = new SmoothPanel { Dock = DockStyle.Fill, Padding = new Padding(24, 0, 24, 12), Margin = Padding.Empty };root.Controls.Add(_body, 1, 1);
@@ -264,6 +297,10 @@ internal sealed class LauncherForm : Form
     private void ShowSettings()
     {
         var layout = new SmoothFlow { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
+        layout.Controls.Add(Label("Launcher language",14,Gold));layout.Controls.Add(LanguagePicker());
+        layout.Controls.Add(Label("Game language",14,Gold));
+        var gameLanguage=new ComboBox {Width=220,DropDownStyle=ComboBoxStyle.DropDownList};gameLanguage.Items.AddRange(new[]{"English","Deutsch"});gameLanguage.SelectedIndex=_settings.GameLanguage=="de"?1:0;
+        gameLanguage.SelectedIndexChanged+=async(_,_)=>await Run(()=>{_settings=_settings with{GameLanguage=gameLanguage.SelectedIndex==1?"de":"en"};_settings.Save();_status.Text="Game language saved. It will apply at the next game start.";return Task.CompletedTask;});layout.Controls.Add(gameLanguage);
         layout.Controls.Add(Label("Settings", 24, Gold));layout.Controls.Add(Label("ArcheAge-Client", 12));
         var path = new TextBox { Text = _settings.GamePath, Width = 720 };Style(path);path.Dock = DockStyle.None;layout.Controls.Add(path);
         var browse = Button("Choose client");browse.Click += (_, _) => { using var dialog = new OpenFileDialog { Filter = "ArcheAge|archeage.exe", CheckFileExists = true };if (dialog.ShowDialog(this) == DialogResult.OK) path.Text = dialog.FileName; };layout.Controls.Add(browse);
@@ -271,7 +308,7 @@ internal sealed class LauncherForm : Form
         layout.Controls.Add(Label("Saved password", 14, Gold));layout.Controls.Add(Label(_settings.RememberPassword ? "Your password is stored in Windows Credential Manager." : "No password is saved for this account.", 10, Muted));
         var forget = Button("Forget password");forget.Width = 235;forget.Enabled = _settings.RememberPassword;
         forget.Click += async (_, _) => await Run(() => { CredentialVault.Forget(_settings.Username);_settings = _settings with { RememberPassword = false };_settings.Save();forget.Enabled = false;_status.Text = "Saved password removed.";return Task.CompletedTask; });layout.Controls.Add(forget);
-        var details = Label($"Asgard Companion 0.3.0\nServer: {ServerProfile.Current.Endpoint.Host}\nLive data: checked every 5 seconds\nSession expires {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
+        var details = Label($"Asgard Companion 0.4.0\nServer: {ServerProfile.Current.Endpoint.Host}\nLive data: checked every 5 seconds\nSession expires {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
     }
     private CompanionQuery Query() => new(_search?.Text.Trim() ?? "", _pageIndex, 100,
         _seller?.SelectedIndex switch { 1 => "players", 2 => "bots", _ => "all" },
@@ -340,17 +377,17 @@ internal sealed class LauncherForm : Form
             var value = new NumericUpDown { Location = new Point(20, 105), Width = 300, DecimalPlaces = 4, Increment = 0.0001m, Minimum = 0.0001m, Maximum = 100000000m, Value = Math.Min(100000000m, minimum / 10000m), Font = new Font("Segoe UI", 12) };dialog.Controls.Add(value);
             var ok = Button("Review bid", true);ok.Location = new Point(20, 175);ok.DialogResult = DialogResult.OK;dialog.Controls.Add(ok);dialog.AcceptButton = ok;
             var cancel = Button("Cancel");cancel.Location = new Point(195, 175);cancel.DialogResult = DialogResult.Cancel;dialog.Controls.Add(cancel);dialog.CancelButton = cancel;
-            if (dialog.ShowDialog(this) != DialogResult.OK) return;amount = decimal.ToInt64(value.Value * 10000m);
+            UiText.Attach(dialog);if (dialog.ShowDialog(this) != DialogResult.OK) return;amount = decimal.ToInt64(value.Value * 10000m);
             if (lot.BuyoutPrice > 0 && amount >= lot.BuyoutPrice) throw new InvalidOperationException("This bid reaches the buyout price. Use Buy now explicitly.");
         }
-        if (MessageBox.Show(this, $"{lot.Quantity} × {lot.Name}\nCharacter: {character.Name}\n{(buy ? "Buyout" : "Bid")}: {Money(amount)}\n\nConfirm this transaction?", buy ? "Buyout confirmation" : "Bid confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (MessageBox.Show(this, UiText.T($"{lot.Quantity} × {lot.Name}\nCharacter: {character.Name}\n{(buy ? "Buyout" : "Bid")}: {Money(amount)}\n\nConfirm this transaction?"), UiText.T(buy ? "Buyout confirmation" : "Bid confirmation"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
         _trading = true;
         try
         {
             var request = new CompanionTradeRequest(Guid.NewGuid(), character.Id, lot.Id, buy ? "buyout" : "bid", amount,
                 lot.BuyoutPrice, lot.BidPrice, lot.Quantity, lot.ItemInstanceId);
             var receipt = await _api.Trade(request);_overviewAt = DateTime.MinValue;
-            await RefreshPage();MessageBox.Show(this, receipt.Message + (receipt.Success ? $"\nCharged: {Money(receipt.Charged)}" : ""), "Asgard Auction house", MessageBoxButtons.OK, receipt.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            await RefreshPage();MessageBox.Show(this, UiText.T(receipt.Message) + (receipt.Success ? UiText.F($"\nCharged: {Money(receipt.Charged)}") : ""), UiText.T("Asgard Auction house"), MessageBoxButtons.OK, receipt.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         { _status.Text = "Response uncertain. Check the listing, gold and game mail before trading again."; }
@@ -368,6 +405,7 @@ internal sealed class LauncherForm : Form
     {
         if (_preview) return;ValidateGame(_settings.GamePath);
         if (Process.GetProcessesByName("archeage").Any()) throw new InvalidOperationException("ArcheAge is already running. The companion stays open.");
+        ClientLocale.Apply(_settings.GameLanguage=="de"?"de":"en");
         _start.Enabled = false;
         try
         {
@@ -391,9 +429,11 @@ internal sealed class LauncherForm : Form
         try { Sha256Crypt.ComputeRaw(password, challenge.Salt, challenge.Rounds, key);var message = Encoding.UTF8.GetBytes("asgard-launch-v1\n" + username + "\n" + challenge.Nonce);var proof = HMACSHA256.HashData(key, message);return challenge.Nonce + "." + Convert.ToBase64String(proof).TrimEnd('=').Replace('+', '-').Replace('/', '_'); }
         finally { CryptographicOperations.ZeroMemory(key); }
     }
-    internal void RenderPreview(string path, string page, string? dataFile=null, string? mapsDirectory=null)
+    internal void RenderPreview(string path, string page, string? dataFile=null, string? mapsDirectory=null,string language="en")
     {
         if (!_preview) throw new InvalidOperationException();
+        _settings=_settings with{Language=language};UiText.SetLanguage(language);
+        if(page=="login")ShowLogin();
         using var previewImage=page=="map" && mapsDirectory is not null ? Image.FromFile(Path.Combine(mapsDirectory,"z9.png")) : null;
         if (page != "login")
         {
@@ -407,7 +447,7 @@ internal sealed class LauncherForm : Form
                 _mapPane!.Preview(atlas,previewImage);
             }
             if(page=="project" && dataFile is not null)
-                _projectPane!.Display(System.Text.Json.JsonSerializer.Deserialize<CompanionProject>(File.ReadAllText(dataFile))!);
+                _projectPane!.Display(CompanionProjectPresentation.Display(System.Text.Json.JsonSerializer.Deserialize<CompanionProject>(File.ReadAllText(dataFile))!,language));
             if(page=="items" && dataFile is not null)
             {
                 using var data=System.Text.Json.JsonDocument.Parse(File.ReadAllText(dataFile));

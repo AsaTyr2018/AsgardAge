@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text;
 using AAEmu.Commons.IO;
 using Asgard.Companion;
 
@@ -8,7 +9,7 @@ public static class CompanionProjectStore
 {
     private static readonly object Sync = new();
     private static string PathName => Path.Combine(FileManager.AppPath,"Data","Companion","project.json");
-    public static CompanionProject Read() => JsonSerializer.Deserialize<CompanionProject>(File.ReadAllText(PathName))
+    public static CompanionProject Read() => JsonSerializer.Deserialize<CompanionProject>(File.ReadAllText(PathName,new UTF8Encoding(false,true)))
         ?? throw new IOException("Project plan missing");
     public static CompanionProjectTask Update(string id, string expectedStatus, string status, string validation)
     {

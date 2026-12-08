@@ -49,7 +49,8 @@ internal static class CredentialVault
     { if (!string.IsNullOrEmpty(user) && !Delete(Prefix + user.ToLowerInvariant(), 1, 0) && Marshal.GetLastWin32Error() != 1168) throw new Win32Exception(Marshal.GetLastWin32Error()); }
 }
 
-internal sealed record CompanionSettings(string Username, bool RememberPassword, string GamePath)
+internal sealed record CompanionSettings(string Username, bool RememberPassword, string GamePath,
+    string Language="en",string GameLanguage="en")
 {
     private static string PathName => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Asgard", "Companion", "settings.json");
     public static string DefaultGame => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Bin64", "archeage.exe"));

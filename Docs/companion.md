@@ -1,5 +1,35 @@
 ## Companion
 
+### English and German (0.4.0)
+
+Choose English or German on the login screen or in the signed-in header. The
+choice is saved without changing typed credentials, filter keys or account data.
+Settings also contains a separate game-language choice, applied at the next game
+start. English is the default for existing settings without language preferences.
+Client settings retain their native substitution encoding; only the locale line
+changes, with a single previous-file rollback. A running game is never stopped.
+
+The authenticated project, item and auction routes accept `lang=en` or `lang=de`;
+unsupported languages return 400. Canonical item/category/task identifiers remain
+unchanged. Auction caches include the language. The generated item catalog includes
+native German names, descriptions and recipes with English fallback. The project
+file uses English canonical text and an optional `Translations.de` dictionary;
+exact source matching ensures a later GM edit is never hidden by a stale translation.
+Its persisted JSON is read as strict UTF-8. PowerShell consumers must explicitly
+read UTF-8 or use ASCII-escaped JSON, rather than relying on legacy code pages.
+
+`Deploy/Asgard10/Deploy-BilingualCompanion.ps1` installs a six-file runtime/catalog
+delta including a separately prepared live roadmap. Its expected previous-project
+hash and identity/status checks prevent replacing newer GM edits with a repository
+snapshot. Save the world and verify empty sessions before deployment.
+
+The separate `client-adjustments` branch holds the client-only preparation tools.
+The matching client has native English and German assets. Its localization patch
+selects those languages and removes CN/Korean fallback from display data; missing
+English source text receives an explicit English marker. It does not invent a
+translation, delete unused archived textures or establish complete gameplay
+localization. Interactive language and layout acceptance remains required.
+
 ### Item journal and retained updates (0.3.0)
 
 The overview retains its controls across live updates and changes only values.
