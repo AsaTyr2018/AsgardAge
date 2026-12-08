@@ -42,21 +42,23 @@ def database(source,target):
     if target.exists():raise FileExistsError(target)
     shutil.copy2(source,target)
     db=sqlite3.connect(target);db.row_factory=sqlite3.Row
-    rows=list(db.execute('SELECT id,tbl_name,tbl_column_name,idx,en_us,de FROM localized_texts'))
+    rows=list(db.execute('SELECT id,tbl_name,tbl_column_name,idx,en_us,de,ko,zh_cn,zh_tw FROM localized_texts'))
     schemas={name:{r[1]:r[2].upper() for r in db.execute('PRAGMA table_info('+quote(name)+')')} for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    groups={};localized=[];fallbacks=0;native_de=0
+    groups={};localized=[];fallbacks=0;native_de=0;empty_rows=0
     for row in rows:
         table,column,ident=row['tbl_name'],row['tbl_column_name'],row['idx']
-        en=clean(row['en_us']);de=clean(row['de'])
+        en=clean(row['en_us']);de=clean(row['de']);base_text=''
         if not en:
             # Use a readable existing Latin display value before an explicit missing-text marker.
             if table in schemas and column in schemas[table] and 'id' in schemas[table]:
                 base=db.execute('SELECT '+quote(column)+' FROM '+quote(table)+' WHERE id=?',(ident,)).fetchone()
-                en=clean(base[0]) if base and isinstance(base[0],str) else ''
-            if not en:
+                base_text=base[0] if base and isinstance(base[0],str) else ''
+                en=clean(base_text)
+            if not en and (base_text or any(row[k] for k in ('en_us','de','ko','zh_cn','zh_tw'))):
                 en=f'[English text unavailable: {table}.{column} #{ident}]';fallbacks+=1
         if de:native_de+=1
         de=de or en
+        if not en and not de:empty_rows+=1
         localized.append((en,de,row['id']))
         if table in schemas and column in schemas[table] and 'id' in schemas[table] and any(t in schemas[table][column] for t in ('CHAR','TEXT','CLOB')):
             groups.setdefault((table,column),[]).append((en,ident))
@@ -67,7 +69,7 @@ def database(source,target):
     assert db.execute('SELECT COUNT(*) FROM localized_texts WHERE zh_cn IS NOT NULL OR zh_tw IS NOT NULL OR ko IS NOT NULL').fetchone()[0]==0
     assert not any(CJK.search(value) for row in db.execute('SELECT en_us,de FROM localized_texts') for value in row if value)
     db.close()
-    return dict(localizedRows=len(rows),nativeGermanRows=native_de,explicitEnglishFallbacks=fallbacks,sourceSha256=sha(source),outputSha256=sha(target))
+    return dict(localizedRows=len(rows),nativeGermanRows=native_de,explicitEnglishFallbacks=fallbacks,emptyDisplayRowsPreserved=empty_rows,sourceSha256=sha(source),outputSha256=sha(target))
 
 def rewrite_chunk(data,replacements):
     chunk=Chunk(data);result=data;changed=0

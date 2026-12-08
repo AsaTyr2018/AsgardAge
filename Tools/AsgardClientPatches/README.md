@@ -4,8 +4,9 @@
 English/German display data from the currently patched client database. Use the
 current export to retain earlier zone and UI corrections. Existing non-CJK English
 text and native German translations are retained, German falls back to English,
-and missing English text is explicitly marked. CN/Korean locale columns are cleared
-and referenced raw display fields use English fallback. Numeric/gameplay columns,
+and missing English text is explicitly marked. CN/Korean locale columns are cleared;
+intentionally empty display fields remain empty.
+Referenced raw display fields use English fallback. Numeric/gameplay columns,
 schema and row counts must be compared before installation. This is not a complete
 human translation of content lacking English source text.
 
