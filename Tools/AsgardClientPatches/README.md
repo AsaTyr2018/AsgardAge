@@ -97,3 +97,31 @@ tests covering patch boundaries, guards, failed writes and rollback.
 Installation/readback establishes the native branch change; verify Auroria click/zoom
 in the next game session. This does not start zone servers, unlock instances, or
 establish that every region's gameplay works. Mirage logout restrictions are unchanged.
+
+### AsgardAge welcome splash
+
+The approved original artwork is `Assets/asgardage-splash-v1.png`; its generation
+prompt/provenance is stored alongside it. The built-in image generator produced the
+artwork; the owner approved the fantasy title, adult elf adventurer and harbor scene.
+The source PNG is 1586x992. Texture conversion resamples it to the original client's
+1920x1200 legacy DXT1/BC1 texture with all eleven mip levels.
+
+Export `game/ui/login_stage/background/game_grade.dds` from the current archive, then
+run `python prepare_splash.py <original.dds> <approved.png> <texconv.exe> <new-output>`.
+Use the portable [Microsoft DirectXTex texconv](https://github.com/microsoft/DirectXTex/releases/tag/mar2026),
+March 2026 release, SHA-256 `563d9eca9882207438fe9bf39a03802c987692360da86f1aacab361f40ba904c`.
+The converter is not distributed in this repository. Preparation checks format,
+dimensions, mip count and byte size and emits a source/replacement hash manifest.
+The generated DDS, original client textures and local rollback remain deployment
+assets outside Git; only the project's own original artwork is versioned here.
+
+`AsgardClientPatches --selftest-splash <new-test-directory>` exercises replacement,
+readback, bounded backup and unrelated-entry invariants on an asset-free archive.
+`python test_splash_archive.py <built-AsgardClientPatches.dll>` additionally verifies
+wrong-path/wrong-format rejection without mutation and an actual rollback/export.
+Install with `AsgardClientPatches --splash <game_pak> <manifest.json> <new-backup>`
+while the game is closed. This mode permits only the exact welcome texture path and
+validates both DDS headers. Restore with the same mode and the backup's restore.json.
+The backup contains only the original 1.5 MB texture; no full archive copy is created.
+Verify the next game startup separately; unrelated startup windows/loading screens
+and other locale-specific assets are not replaced by this single-entry patch.

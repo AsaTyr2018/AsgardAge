@@ -26,17 +26,25 @@ if(args.Length==4&&args[0]=="--export")
 
 var databaseMode = args.Length == 4 && args[0] == "--database";
 var localizationMode=args.Length==4&&args[0]=="--localization";
-if (databaseMode||localizationMode) args = args.Skip(1).ToArray();
-if (args.Length == 2 && args[0] == "--selftest")
+var splashMode=args.Length==4&&args[0]=="--splash";
+if (databaseMode||localizationMode||splashMode) args = args.Skip(1).ToArray();
+if (args.Length == 2 && args[0] is "--selftest" or "--selftest-splash")
 {
+    splashMode=args[0]=="--selftest-splash";
     var testRoot = Path.GetFullPath(args[1]);
     if (Directory.Exists(testRoot)) throw new IOException("Test directory exists");
     Directory.CreateDirectory(testRoot);
     var archive = Path.Combine(testRoot, "game_pak");
     var test = new AAPak(archive, openAsReadOnly: false, createAsNewPak: true);
-    var before = new byte[] { 1, 2, 3, 4 };
-    var changed = new byte[] { 1, 0, 3, 4 };
-    const string entry = "game/scriptsbin64/x2ui/eventcenter/eventcenter.alb";
+    var before = splashMode ? new byte[1536576] : new byte[] { 1, 2, 3, 4 };
+    if(splashMode)
+    {
+        "DDS "u8.CopyTo(before);BitConverter.GetBytes(124u).CopyTo(before,4);
+        BitConverter.GetBytes(1200u).CopyTo(before,12);BitConverter.GetBytes(1920u).CopyTo(before,16);
+        BitConverter.GetBytes(11u).CopyTo(before,28);"DXT1"u8.CopyTo(before.AsSpan(84));
+    }
+    var changed = before.ToArray();changed[^1]^=1;
+    var entry = splashMode ? "game/ui/login_stage/background/game_grade.dds" : "game/scriptsbin64/x2ui/eventcenter/eventcenter.alb";
     using var source = new MemoryStream(before);
     using var other = new MemoryStream(new byte[] { 9, 8, 7 });
     if (!test.AddFileFromStream(entry, source, DateTime.UtcNow, DateTime.UtcNow, false, out _) ||
@@ -47,7 +55,7 @@ if (args.Length == 2 && args[0] == "--selftest")
     File.WriteAllText(manifest, JsonSerializer.Serialize(new[] { new Patch(entry, Hash(before), Hash(changed), "patch.alb") }));
     args = [archive, manifest, Path.Combine(testRoot, "backup")];
 }
-if (args.Length != 3) throw new ArgumentException("Usage: AsgardClientPatches <game_pak> <manifest.json> <new-backup-directory>");
+if (args.Length != 3) throw new ArgumentException("Usage: AsgardClientPatches [--database|--localization|--splash] <game_pak> <manifest.json> <new-backup-directory>");
 if (Process.GetProcessesByName("archeage").Length != 0) throw new IOException("Close the client before patching");
 var manifestPath = Path.GetFullPath(args[1]);
 var manifestRoot = Path.GetDirectoryName(manifestPath)!;
@@ -63,7 +71,8 @@ var replacements = new Dictionary<string, byte[]>();
 foreach (var patch in entries)
 {
     var ui=patch.Entry.StartsWith("game/scriptsbin64/x2ui/", StringComparison.Ordinal) && patch.Entry.EndsWith(".alb", StringComparison.Ordinal);
-    var allowed = localizationMode ? ui || patch.Entry is "game/db/compact.sqlite3" or "game/config/locale_system.cfg" or "game/config64/locale_system.cfg" :
+    var allowed = splashMode ? patch.Entry == "game/ui/login_stage/background/game_grade.dds" :
+        localizationMode ? ui || patch.Entry is "game/db/compact.sqlite3" or "game/config/locale_system.cfg" or "game/config64/locale_system.cfg" :
         databaseMode ? patch.Entry == "game/db/compact.sqlite3" : ui;
     if (!allowed) throw new IOException("Entry not allowed in this patch mode");
     var file = pak.pakFiles.Values.Single(x => x.name == patch.Entry);
@@ -75,6 +84,10 @@ foreach (var patch in entries)
     if (!replacementPath.StartsWith(manifestRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new IOException("Unsafe patch file");
     var changed = File.ReadAllBytes(replacementPath);
     if (!Hash(changed).Equals(patch.PatchedSha256, StringComparison.OrdinalIgnoreCase)) throw new IOException("Patch hash differs");
+    if(splashMode)
+    {
+        ValidateSplash(bytes);ValidateSplash(changed);
+    }
     originals.Add(patch.Entry, bytes); replacements.Add(patch.Entry, changed);
 }
 pak.ClosePak();
@@ -106,4 +119,12 @@ if (untouched.Count != after.Count || untouched.Any(x => !after.TryGetValue(x.Ke
 pak.ClosePak();
 Console.WriteLine($"Patched {entries.Count} archive entries; all other offsets and sizes unchanged. Originals and restore manifest: {backupRoot}");
 static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
+static void ValidateSplash(byte[] bytes)
+{
+    // The matching client uses legacy BC1/DXT1 at 1920x1200 with eleven mips.
+    if(bytes.Length != 1536576 || !bytes.AsSpan(0,4).SequenceEqual("DDS "u8) ||
+        BitConverter.ToUInt32(bytes,4)!=124 || BitConverter.ToUInt32(bytes,12)!=1200 ||
+        BitConverter.ToUInt32(bytes,16)!=1920 || BitConverter.ToUInt32(bytes,28)!=11 ||
+        !bytes.AsSpan(84,4).SequenceEqual("DXT1"u8)) throw new IOException("Unsupported splash texture format");
+}
 internal sealed record Patch(string Entry, string OriginalSha256, string PatchedSha256, string File);
