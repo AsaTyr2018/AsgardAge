@@ -68,7 +68,8 @@ public static class SkillTeleportLanding
         {
             case TeleportLandingKind.World:
                 if (!TeleportLandingRules.CanLandInZone(
-                        WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded, zoneId))
+                        WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded, zoneId,
+                        WorldIntegration.EnsureMainWorldZoneLoaded))
                     return false;
                 ApplyWorld(character, zoneId, x, y, z, yawRad, reason);
                 return true;
@@ -80,7 +81,8 @@ public static class SkillTeleportLanding
                 // character stayed filed in the zone they left — no refusal, no kick to character
                 // select, just a silent desync. The same-world path above has always had this guard.
                 if (!TeleportLandingRules.CanLandInZone(
-                        WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded, zoneId))
+                        WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded, zoneId,
+                        WorldIntegration.EnsureMainWorldZoneLoaded))
                     return false;
 
                 Apply(

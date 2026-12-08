@@ -1548,7 +1548,8 @@ public class SlaveManager(WorldInstance parentWorldInstance)
                 newZoneKey,
                 slave.Transform?.InstanceId ?? 0,
                 WorldIntegration.IsZoneLoaded,
-                WorldIntegration.IsZoneInstanceLoaded))
+                WorldIntegration.IsZoneInstanceLoaded,
+                WorldIntegration.RequestMainWorldZone))
         {
             if (slave.ZoneAnnouncedTo == 0)
             {
@@ -1646,7 +1647,8 @@ public class SlaveManager(WorldInstance parentWorldInstance)
                 newZoneKey,
                 slave.Transform?.InstanceId ?? 0,
                 WorldIntegration.IsZoneLoaded,
-                WorldIntegration.IsZoneInstanceLoaded))
+                WorldIntegration.IsZoneInstanceLoaded,
+                WorldIntegration.RequestMainWorldZone))
         {
             if (slave.ZoneAnnouncedTo == 0)
             {

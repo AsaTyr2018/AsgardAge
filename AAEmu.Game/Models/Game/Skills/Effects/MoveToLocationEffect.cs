@@ -57,7 +57,8 @@ public class MoveToLocationEffect : EffectTemplate
 
         var destinationZoneId = destination.Transform.ZoneId;
         if (!TeleportLandingRules.CanLandInZone(
-                WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded, destinationZoneId))
+                WorldIntegration.ZoneAuthority, WorldIntegration.IsZoneLoaded, destinationZoneId,
+                WorldIntegration.EnsureMainWorldZoneLoaded))
         {
             Logger.Warn($"MoveToLocationEffect: refusing to recall {character.Name} to house {destination.Id}; zone {destinationZoneId} has no ZoneLoaded dedicate");
             character.SendErrorMessage(ErrorMessageType.InvalidHouseInfo);

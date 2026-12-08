@@ -78,6 +78,18 @@ public static class Program
         WorldIntegration.IsZoneInstanceLoaded = (zoneId, instanceId) =>
             ZoneSession.Instance.GetByZoneInstance(zoneId, instanceId) != null;
         var zoneHost = new ZoneHostSupervisor(appConfig.ZoneHost);
+        using var mainWorldHosts = new MainWorldZoneHostSupervisor(appConfig.ZoneHost,
+            id => ZoneSession.Instance.GetByZoneInstance(id, 0) != null,
+            () => WorldManager.Instance.GetAllCharacters()
+                .Where(c => c.Transform.InstanceId == WorldManager.DefaultInstanceId)
+                .Select(c => c.Transform.ZoneId)
+                .Concat(WorldManager.Instance.GetWorlds().Where(w => w.Id == WorldManager.DefaultInstanceId)
+                    .SelectMany(w => w.GetAllSlaves()).Where(s => s.OwnerId > 0).Select(s => s.Transform.ZoneId)).ToHashSet());
+        System.Threading.Timer mainWorldZoneTimer = null;
+        var mainWorldScanRunning = 0;
+        WorldIntegration.RequestMainWorldZone = mainWorldHosts.Request;
+        WorldIntegration.EnsureMainWorldZoneLoaded = mainWorldHosts.EnsureLoaded;
+        WorldIntegration.GetMainWorldZoneStatus = mainWorldHosts.Snapshot;
         WorldIntegration.ZoneHostSpawnEnabled = appConfig.ZoneHost.Enabled;
         WorldIntegration.TryStartInstanceZoneHost = zoneHost.TryStart;
         WorldIntegration.PlantInstanceLevelDoodads = world =>
@@ -235,6 +247,51 @@ public static class Program
         WorldIntegration.EndInstanceTowerDef = TowerDefScheduler.EndInstanceTowerDef;
         WorldIntegration.OnMainWorldReady = () =>
         {
+            if (appConfig.ZoneHost.Enabled && appConfig.ZoneHost.MainWorld.Enabled)
+            {
+                var template = WorldManager.Instance.GetWorldTemplateByName("main_world");
+                var playable = template.XmlWorldZones.Values.Where(z =>
+                    ZoneManager.Instance.GetZoneByKey(z.Id)?.GroupId > 0 &&
+                    !z.Name.StartsWith("lock_", StringComparison.OrdinalIgnoreCase)).ToArray();
+                mainWorldHosts.Configure(playable.Select(z => (z.Id, z.Name)));
+                // Opt-in deployment policy opens only real gameplay zones present in this client.
+                // Test/placeholder zones and lock volumes are never opened by a blanket DB edit.
+                foreach (var zone in playable)
+                    ZoneManager.Instance.GetZoneByKey(zone.Id).Closed = false;
+                foreach (var id in appConfig.ZoneHost.MainWorld.StartupZones)
+                    mainWorldHosts.Request(id);
+                mainWorldZoneTimer = new System.Threading.Timer(_ =>
+                {
+                    if (Interlocked.Exchange(ref mainWorldScanRunning, 1) != 0) return;
+                    try
+                    {
+                        var characters = WorldManager.Instance.GetAllCharacters()
+                            .Where(c => c.Transform.InstanceId == WorldManager.DefaultInstanceId).ToArray();
+                        foreach (var c in characters) mainWorldHosts.Request(c.Transform.ZoneId);
+                        foreach (var c in characters)
+                        {
+                            var pos = c.Transform.World.Position;
+                            foreach (var zone in playable.Where(z => z.Id != c.Transform.ZoneId)
+                                .Select(z => new { z.Id, Distance = z.Cells.Keys.Min(cell =>
+                                {
+                                    var dx = Math.Max(0, Math.Max(cell.Item1 * WorldManager.CELL_SIZE - pos.X,
+                                        pos.X - (cell.Item1 + 1) * WorldManager.CELL_SIZE));
+                                    var dy = Math.Max(0, Math.Max(cell.Item2 * WorldManager.CELL_SIZE - pos.Y,
+                                        pos.Y - (cell.Item2 + 1) * WorldManager.CELL_SIZE));
+                                    return Math.Sqrt(dx * dx + dy * dy);
+                                }) })
+                                .Where(z => z.Distance <= appConfig.ZoneHost.MainWorld.PreloadDistanceMetres)
+                                .OrderBy(z => z.Distance).Take(2))
+                                mainWorldHosts.Request(zone.Id);
+                        }
+                        mainWorldHosts.CullIdle();
+                    }
+                    catch (Exception ex) { Logger.Error(ex, "Main-world demand scan failed"); }
+                    finally { Volatile.Write(ref mainWorldScanRunning, 0); }
+                }, null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
+                Logger.Info("Main-world demand hosting enabled for {0} gameplay zones, budget={1}",
+                    playable.Length, appConfig.ZoneHost.MainWorld.MaxActiveHosts);
+            }
             // Arm the schedule gate before remirroring, so the pass that re-accepts already
             // tracked units applies the same window rules as a live announcement.
             NpcScheduleGate.Start();
@@ -1560,6 +1617,11 @@ public static class Program
 
         WorldIntegration.RelayCharacterZoneHandoff = (bcId, oldZoneId, newZoneId, unitStateBody) =>
         {
+            if (appConfig.ZoneHost.MainWorld.Enabled)
+            {
+                mainWorldHosts.Request(oldZoneId);
+                if (PlayerEnterService.ForZoneId(newZoneId) == null && !mainWorldHosts.EnsureLoaded(newZoneId)) return false;
+            }
             return PlayerEnterService.HandoffOnZoneChange(bcId, oldZoneId, newZoneId, unitStateBody);
         };
 
@@ -1598,6 +1660,10 @@ public static class Program
         }
         finally
         {
+            mainWorldZoneTimer?.Dispose();
+            WorldIntegration.RequestMainWorldZone = null;
+            WorldIntegration.EnsureMainWorldZoneLoaded = null;
+            WorldIntegration.GetMainWorldZoneStatus = null;
             WorldIntegration.ZoneAuthority = false;
             WorldIntegration.TryEnterZone = null;
             WorldIntegration.IsZoneLoaded = null;

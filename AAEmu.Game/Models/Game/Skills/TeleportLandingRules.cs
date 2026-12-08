@@ -13,8 +13,10 @@ public static class TeleportLandingRules
     /// "does this zone currently have a zone server" probe; it is null when no authority is configured,
     /// in which case there is nothing to refuse.
     /// </summary>
-    public static bool CanLandInZone(bool zoneAuthority, Func<uint, bool> isZoneLoaded, uint destinationZoneId)
-        => !zoneAuthority || isZoneLoaded == null || isZoneLoaded(destinationZoneId);
+    public static bool CanLandInZone(bool zoneAuthority, Func<uint, bool> isZoneLoaded, uint destinationZoneId,
+        Func<uint, bool> ensureZoneLoaded = null)
+        => !zoneAuthority || isZoneLoaded == null || isZoneLoaded(destinationZoneId) ||
+           ensureZoneLoaded?.Invoke(destinationZoneId) == true;
 
     /// <summary>
     /// Same-zone landings update Game and the client, but the zone still simulates the old

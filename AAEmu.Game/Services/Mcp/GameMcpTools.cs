@@ -116,7 +116,7 @@ public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, 
         return Json(new { c.Id, c.Name, templateId, amount, grade, saved = false });
     }
 
-    [McpServerTool, Description("Request an online character teleport to finite coordinates in their current world instance. The client must acknowledge movement.")]
+    [McpServerTool, Description("Request an online character teleport in their current world instance. A cold destination is requested but no teleport occurs until it is loaded; poll server_zones and retry. The client must acknowledge movement.")]
     public string CharacterTeleport(string name, float x, float y, float z, float yaw = 0)
     {
         if (!float.IsFinite(x) || !float.IsFinite(y) || !float.IsFinite(z) || !float.IsFinite(yaw) ||
@@ -125,8 +125,15 @@ public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, 
         var c = OnlineCharacter(name);
         var targetWorld = c.ParentWorld ?? throw new InvalidOperationException("Character has no active world.");
         var targetZone = world.GetZoneId(targetWorld.Template, x, y);
-        if (targetZone == 0 || (WorldIntegration.ZoneAuthority && WorldIntegration.IsZoneLoaded?.Invoke(targetZone) != true))
-            throw new InvalidOperationException("Destination zone is unknown or not loaded.");
+        if (targetZone == 0)
+            throw new InvalidOperationException("Destination zone is unknown.");
+        if (WorldIntegration.ZoneAuthority && WorldIntegration.IsZoneLoaded?.Invoke(targetZone) != true)
+        {
+            var requested = WorldIntegration.RequestMainWorldZone?.Invoke(targetZone) == true;
+            throw new InvalidOperationException(requested
+                ? "Destination host requested; no teleport performed. Poll server_zones until loaded, then retry."
+                : "Destination zone is unavailable or the host budget is full; no teleport performed.");
+        }
         if (!SkillTeleportLanding.TryApplyToWorld(c, targetWorld, targetZone, x, y, z, yaw, TeleportReason.Gm))
             throw new InvalidOperationException("The world or zone rejected the teleport.");
         Logger.Info("MCP requested teleport of character {0} to {1},{2},{3}", c.Id, x, y, z);
@@ -151,6 +158,21 @@ public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, 
         uptimeSeconds = (long)GameService.TimeSinceStart.TotalSeconds,
         onlinePlayers = world.GetAllCharacters().Count,
         loadedWorlds = world.GetWorlds().Length
+    });
+
+    [McpServerTool, Description("List all configured on-demand open-world zones and currently connected zone authorities. Available is distinct from loaded.")]
+    public string ServerZones() => Json(new
+    {
+        mainWorld = WorldIntegration.GetMainWorldZoneStatus?.Invoke() ?? [],
+        connected = WorldIntegration.GetZoneConnectionStatus?.Invoke() ?? []
+    });
+
+    [McpServerTool, Description("Request startup of a catalogued open-world zone within the configured host budget. Returns immediately; poll server_zones for ZoneLoaded. Never bypasses host validation.")]
+    public string ZoneLoad(uint zoneId) => Json(new
+    {
+        zoneId,
+        requested = WorldIntegration.RequestMainWorldZone?.Invoke(zoneId) == true,
+        loaded = WorldIntegration.IsZoneLoaded?.Invoke(zoneId) == true
     });
 
     [McpServerTool, Description("List currently online player characters, limited to 200.")]

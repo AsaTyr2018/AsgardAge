@@ -21,7 +21,8 @@ public static class BoatZoneHostGate
         uint zoneId,
         uint instanceId,
         Func<uint, bool> isZoneLoaded,
-        Func<uint, uint, bool> isZoneInstanceLoaded)
+        Func<uint, uint, bool> isZoneInstanceLoaded,
+        Func<uint, bool> requestMainWorldHost = null)
     {
         if (zoneId == 0)
             return true;
@@ -29,6 +30,8 @@ public static class BoatZoneHostGate
         if (instanceId != 0 && isZoneInstanceLoaded != null)
             return isZoneInstanceLoaded(zoneId, instanceId);
 
-        return isZoneLoaded?.Invoke(zoneId) ?? true;
+        var ready = isZoneLoaded?.Invoke(zoneId) ?? true;
+        if (!ready) requestMainWorldHost?.Invoke(zoneId);
+        return ready;
     }
 }
