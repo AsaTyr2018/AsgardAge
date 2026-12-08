@@ -13,7 +13,7 @@ namespace AAEmu.Game.Services.Companion;
 
 public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData data,
     AppConfiguration config, CompanionSessions sessions = null, ICompanionTrading trading = null,
-    ICompanionWorldData atlas = null)
+    ICompanionWorldData atlas = null, CompanionItemCatalog catalog = null)
 {
     private readonly CompanionSessions _sessions = sessions ?? new();
     public static void ConfigureServices(IServiceCollection services) => services.AddRateLimiter(o =>
@@ -70,7 +70,9 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
             ctx.Response.Headers.ETag = etag;
             return ctx.Request.Headers.IfNoneMatch.ToString() == etag ? Results.StatusCode(304) : Results.Ok(page);
         });
-        app.MapGet("/companion/items", (HttpContext ctx) => Query(ctx) is { } q ? Results.Ok(data.Items(q)) : Results.BadRequest());
+        app.MapGet("/companion/items", (HttpContext ctx) => Query(ctx) is { } q ? Results.Ok(catalog?.Items(q) ?? data.Items(q)) : Results.BadRequest());
+        app.MapGet("/companion/items/{id}", (uint id) => catalog?.Detail(id) is { } detail ? Results.Ok(detail) : Results.NotFound());
+        app.MapGet("/companion/icons/{id}", (uint id) => catalog?.Icon(id) is { } file ? Results.File(file,"image/png") : Results.NotFound());
         app.MapGet("/companion/maps", () => atlas is null ? Results.NotFound() : Results.Ok(atlas.Atlas()));
         app.MapGet("/companion/maps/live", (HttpContext ctx) => atlas is null ? Results.NotFound() : Results.Ok(atlas.Live(Identity(ctx).AccountId)));
         app.MapGet("/companion/maps/{key}/image", (string key) => atlas?.Image(key) is { } file ? Results.File(file, "image/png") : Results.NotFound());
@@ -91,7 +93,13 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
         var seller = q["seller"].ToString();if (seller == "") seller = "all";
         var sort = q["sort"].ToString();if (sort == "") sort = "newest";
         var category = q["category"].ToString();if (category == "") category = "all";
+        category=category switch {"Waffen"=>"Weapons","Rüstung"=>"Armor","Schmuck"=>"Accessories",
+            "Schiffe & Fahrzeuge"=>"Ships & vehicles","Reittiere & Begleiter"=>"Mounts & pets",
+            "Wohnen & Dekoration"=>"Housing & decor","Materialien"=>"Materials","Rezepte"=>"Designs","Sonstiges"=>"Other",_=>category};
         if (seller is not ("all" or "players" or "bots") || sort is not ("newest" or "price" or "ending" or "name") || category.Length > 50) return null;
-        return new CompanionQuery(search, page, size, seller, sort, category);
+        if ((q.ContainsKey("craftable") && !bool.TryParse(q["craftable"],out _)) ||
+            (q.ContainsKey("internal") && !bool.TryParse(q["internal"],out _))) return null;
+        return new CompanionQuery(search, page, size, seller, sort, category,
+            q["craftable"]=="true",q["internal"]=="true");
     }
 }

@@ -1,5 +1,52 @@
 ## Companion
 
+### Item journal and retained updates (0.3.0)
+
+The overview retains its controls across live updates and changes only values.
+Auction rows are updated in place when listing identities are unchanged; changed
+pages retain selection and scrolling. Double buffering keeps painting offscreen.
+The coastal banner uses an aspect-preserving background crop rather than stretching.
+
+The item journal offers native icons, English names, item descriptions and binding,
+level and stack information. Select an item to inspect direct crafting recipes or
+the recipes that consume it. Materials and products open their own detail pages;
+Back returns to the previous item. A batch count scales material/output amounts,
+base labor and base time. Profession, proficiency, station or interaction, recommended
+level and catalogued product rates are displayed. These are base catalog values;
+character discounts and in-game conditions still apply. Unresolved product-pack
+references are identified rather than guessed. Acquisition through loot, quests,
+shops or unpacking is not inferred as a crafting recipe.
+
+Craftable-only browsing is enabled initially. It is independent of the Designs
+category, which contains physical recipe/design items. Test categories, unused
+names and missing English translations are hidden initially. An explicit switch
+or exact item ID can reveal such entries for diagnosis; unavailable English names
+are identified rather than silently presenting Korean as English.
+
+Generate the read-only journal with:
+
+```text
+python Tools/AsgardCompanionAssets/prepare_items.py server.sqlite3 client.sqlite3 output
+dotnet run --project Tools/AsgardCompanionAssets -- --icons game_pak output/icons-manifest.json icons-dds
+```
+
+Convert the extracted DDS files to PNG, named by numeric icon ID. Install
+`items.json` and `Icons/*.png` in World `Data/Companion`. Verify that the server
+database hash matches the catalog source report. Metadata and textures are generated
+deployment assets and are not committed. Missing native textures receive an empty
+icon; no unrelated artwork is substituted.
+
+Authenticated routes: `items`, `items/{id}`, `icons/{id}`. Item detail includes
+direct recipes, reverse material uses and related item metadata. Filters include
+`craftable` and `internal`; pagination remains bounded by the API. Icons use only
+numeric IDs, never client-supplied filesystem paths. The journal is read-only.
+
+`Deploy/Asgard10/Deploy-JournalCompanion.ps1` stages an allowlisted delta, verifies
+hashes, refuses connected players, retains replaced runtime files, preserves live
+roadmap tasks and updates its version. It performs no player-database operations.
+Supply deployment paths and save the world before running it. Rollback restores
+the exact replaced runtime files and roadmap, without reverting newer player data.
+
 The Windows companion signs in with a game account and can start the matching
 ArcheAge client. It provides account characters, auction browsing and trading,
 item information, maps and a project monitor. Game server and client compatibility

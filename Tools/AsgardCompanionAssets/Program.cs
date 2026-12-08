@@ -1,6 +1,27 @@
 using System.Text.Json;
 using AAEmu.Commons.Utils.AAPak;
 
+if (args.Length == 4 && args[0] == "--icons")
+{
+    var iconManifest = JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(args[2]))!;
+    var iconRoot = Path.GetFullPath(args[3]);
+    if (Directory.Exists(iconRoot)) throw new IOException("Output already exists");
+    Directory.CreateDirectory(iconRoot);
+    var archive = new AAPak(args[1]);
+    if (!archive.isOpen) throw new IOException("Cannot open archive");
+    var files = archive.pakFiles.Values.ToDictionary(x=>x.name,StringComparer.OrdinalIgnoreCase);
+    var extracted=0;
+    foreach(var (id,name) in iconManifest)
+    {
+        if(!uint.TryParse(id,out _) || !name.StartsWith("game/ui/icon/",StringComparison.Ordinal) || !name.EndsWith(".dds",StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Invalid icon manifest entry");
+        if(!files.TryGetValue(name,out var file))continue;
+        using var source=archive.ExportFileAsStream(file);
+        using var target=File.Create(Path.Combine(iconRoot,id+".dds"));source.CopyTo(target);extracted++;
+    }
+    archive.ClosePak();Console.WriteLine($"Extracted {extracted}/{iconManifest.Count} native item icons.");return;
+}
+
 if (args.Length == 4 && args[0] == "--inventory")
 {
     var source = new AAPak(args[1]);

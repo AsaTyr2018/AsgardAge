@@ -12,10 +12,19 @@ public sealed record CompanionAuction(ulong Id, uint ItemId, string Name, int Gr
     int Quantity, long StartPrice, long BidPrice, long BuyoutPrice, string Seller, bool IsBot,
     DateTimeOffset PostedAt, DateTimeOffset EndsAt, ulong ItemInstanceId = 0);
 public sealed record CompanionItem(uint Id, string Name, int Level, int RequiredLevel, string Category,
-    int StackSize, string Binding, bool Sellable, bool Gradable);
+    int StackSize, string Binding, bool Sellable, bool Gradable, uint IconId = 0,
+    int RecipeCount = 0, bool Internal = false);
+public sealed record CompanionIngredient(uint ItemId, int Amount, int Rate = 100, int Grade = 0);
+public sealed record CompanionRecipe(uint Id, string Name, string Profession, int Proficiency,
+    string Workbench, int Labor, int CastMilliseconds, int RecommendedLevel,
+    CompanionIngredient[] Materials, CompanionIngredient[] Products, string Note = "");
+public sealed record CompanionItemDetail(CompanionItem Item, string Description,
+    CompanionRecipe[] Recipes, CompanionRecipe[] UsedIn, CompanionItem[] RelatedItems);
+public sealed record CompanionCatalog(CompanionItem[] Items, Dictionary<uint, string> Descriptions,
+    CompanionRecipe[] Recipes, string Source);
 public sealed record CompanionPage<T>(T[] Entries, int Total, int Page, int PageSize, DateTimeOffset CheckedAt);
 public sealed record CompanionQuery(string Search = "", int Page = 1, int PageSize = 100,
-    string Seller = "all", string Sort = "newest", string Category = "all");
+    string Seller = "all", string Sort = "newest", string Category = "all", bool Craftable = false, bool IncludeInternal = false);
 public sealed record CompanionTradeRequest(Guid RequestId, uint CharacterId, ulong LotId, string Mode,
     long Amount, long ExpectedBuyout, long ExpectedBid, int ExpectedQuantity, ulong ExpectedItemInstanceId);
 public sealed record CompanionTradeReceipt(bool Success, string Message, long Charged = 0, bool Buyout = false);

@@ -71,7 +71,9 @@ public sealed class GameMcpService(
             _companionLogin = new CompanionLoginGateway(options.Value.Companion.LoginBridgeUrl, options.Value.SecretKey);
             companion = new CompanionApi(_companionLogin,
                 new CompanionData(worldManager, auctionManager, ItemManager.Instance, LocalizationManager.Instance, AccountManager.Instance), options.Value,
-                trading: new CompanionTrading(worldManager, auctionManager), atlas: new CompanionWorldData(worldManager));
+                trading: new CompanionTrading(worldManager, auctionManager), atlas: new CompanionWorldData(worldManager),
+                catalog: File.Exists(Path.Combine(AppContext.BaseDirectory,"Data","Companion","items.json"))
+                    ? new CompanionItemCatalog(Path.Combine(AppContext.BaseDirectory,"Data","Companion")) : null);
         }
         _app.UseRouting();
         _app.UseRateLimiter();
