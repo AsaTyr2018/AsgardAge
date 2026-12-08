@@ -1,7 +1,8 @@
 ## Asgard10 open-world zone hosting
 
-Status: first rollout installed 2026-12-08; full native-start sweep and player travel
-acceptance are tracked separately in the operating report. The host was verified live
+Status: rollout installed 2026-12-08; all 133 regular zones reached native ZoneLoaded
+in the sequential start sweep, with zero failed zones and at most ten managed hosts.
+Player travel acceptance is tracked separately in the operating report. The host was verified live
 with 32 GB RAM and the VM expanded from 16 to 24 GiB. Main-world client data has 164 XML zone entries
 (163 extracted zone folders), including placeholders and lock volumes. 133 zones have
 matching gameplay groups and are opened by the explicit deployment policy.
@@ -111,11 +112,15 @@ The host supervisor tests cover duplicate/concurrent starts, process budget, occ
 zone retention, idle eviction, external ownership, failed/stuck startup, backoff and
 disposal. The serial .NET suite passed 8,256 tests after the hardened supervisor was
 built. Shining Shore 282 reached native ZoneLoaded and NPC/object state; startup and
-idle removal were observed. The complete regular-zone start sweep is still running;
-results are written to `work/asgard10-zone-validation.json`. Actual border crossings,
+idle removal were observed. The completed regular-zone sweep verified 133/133 zones,
+zero failures and a ten-host peak; Mirage remained separately loaded throughout.
+Results are written to `work/asgard10-zone-validation.json`. Actual border crossings,
 recall, login in cold zones, boats, region content and dungeon copies still need player
 acceptance. A native start is not proof every quest or game system works.
 
 GitLab MCP was unavailable; local commits/bundles are preserved and remote sync/MR/merge
 remain pending. Leading project documentation is in Outline; concrete findings and
 the native-start report belong to the central Troubleshooting collection.
+
+[Operating runbook](https://docs.lenz-service.de/doc/25-asgard10-zonenbetrieb-fPJTVRo3V0)
+and [validation report](https://docs.lenz-service.de/doc/2026-12-08-test-asgard10-spielerbefunde-dVpO9SXsof).
