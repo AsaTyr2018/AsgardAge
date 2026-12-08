@@ -235,7 +235,7 @@ internal sealed class LauncherForm : Form
         layout.Controls.Add(Label("Kennwortspeicher", 14, Gold));layout.Controls.Add(Label(_settings.RememberPassword ? "Das Kennwort liegt im geschützten Windows-Anmeldeinformationsspeicher." : "Für dieses Konto wird kein Kennwort gespeichert.", 10, Muted));
         var forget = Button("Kennwort entfernen");forget.Width = 235;forget.Enabled = _settings.RememberPassword;
         forget.Click += async (_, _) => await Run(() => { CredentialVault.Forget(_settings.Username);_settings = _settings with { RememberPassword = false };_settings.Save();forget.Enabled = false;_status.Text = "Gespeichertes Kennwort entfernt.";return Task.CompletedTask; });layout.Controls.Add(forget);
-        var details = Label($"Asgard Companion 0.2.0\nServer: asgard10.lenz.internal · LAN\nLive-Daten: Aktualisierung alle 5 Sekunden\nSitzung gültig bis {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
+        var details = Label($"Asgard Companion 0.2.1\nServer: asgard10.lenz.internal · LAN\nLive-Daten: Aktualisierung alle 5 Sekunden\nSitzung gültig bis {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
     }
     private CompanionQuery Query() => new(_search?.Text.Trim() ?? "", _pageIndex, 100,
         _seller?.SelectedIndex switch { 1 => "players", 2 => "bots", _ => "all" },
@@ -370,8 +370,7 @@ internal sealed class LauncherForm : Form
             {
                 using var data=System.Text.Json.JsonDocument.Parse(File.ReadAllText(dataFile));
                 var atlas=System.Text.Json.JsonSerializer.Deserialize<CompanionAtlas>(data.RootElement.GetProperty("Atlas").GetRawText())!;
-                var map=atlas.Maps.Single(m=>m.Key=="z9");
-                _mapPane!.Preview(atlas with { Maps=[map] },previewImage);
+                _mapPane!.Preview(atlas,previewImage);
             }
             if(page=="project" && dataFile is not null)
                 _projectPane!.Display(System.Text.Json.JsonSerializer.Deserialize<CompanionProject>(File.ReadAllText(dataFile))!);

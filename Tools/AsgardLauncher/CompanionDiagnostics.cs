@@ -1,9 +1,21 @@
 using System.Text.Json;
+using Asgard.Companion;
 
 namespace AsgardLauncher;
 
 internal static class CompanionDiagnostics
 {
+    public static void RouteCheck(string input,string output)
+    {
+        using var data=JsonDocument.Parse(File.ReadAllText(input));var atlas=JsonSerializer.Deserialize<CompanionAtlas>(data.RootElement.GetProperty("Atlas").GetRawText())!;
+        var m=atlas.Maps.Single(x=>x.Key=="z9");var points=(atlas.Streets??[]).Where(s=>s.World==m.World).SelectMany(s=>s.Points).Where(p=>CompanionMapNavigation.Contains(m,p)).ToArray();
+        var first=new CompanionPoint(m.X+m.Width*.3,m.Y+m.Height*.4);var last=new CompanionPoint(m.X+m.Width*.7,m.Y+m.Height*.6);
+        var start=points.MinBy(p=>CompanionRoutePlanner.Distance(p,first))!;var end=points.MinBy(p=>CompanionRoutePlanner.Distance(p,last))!;
+        var watch=System.Diagnostics.Stopwatch.StartNew();var route=CompanionRoutePlanner.Plan(m.World,start,end,atlas.Routes,true,atlas.Streets);watch.Stop();
+        if(route.Legs.Length==0)throw new InvalidOperationException("Actual Mahadevi street route was not found");
+        if(route.Legs.Any(l=>l.Mode.StartsWith("Zugang")&&l.Meters>500))throw new InvalidOperationException("Long offroad connector");
+        File.WriteAllText(output,JsonSerializer.Serialize(new{route.Meters,route.Seconds,elapsedMs=watch.ElapsedMilliseconds,legs=route.Legs.Select(l=>new{l.Mode,l.Meters,l.Seconds,vertices=l.Points.Length}),route.Message},new JsonSerializerOptions{WriteIndented=true}));
+    }
     public static async Task LiveTest(string output)
     {
         using var input = JsonDocument.Parse(await Console.In.ReadToEndAsync());
@@ -18,6 +30,7 @@ internal static class CompanionDiagnostics
             var items = await api.Items(new("Stone"));var launch = await api.Launch();
             var deniedTrade = await api.Trade(new(Guid.NewGuid(), 0, 0, "buyout", 1, 1, 0, 1, 1));
             var atlas = await api.Atlas();var live = await api.MapLive();var project = await api.Project();
+            if((atlas.Streets?.Length??0)<100)throw new InvalidOperationException("Native street network missing");
             if (atlas.Maps.Length < 3 || !atlas.Maps.Any(m=>m.Key=="z49") || !atlas.Maps.Any(m=>m.Key=="s278"))
                 throw new InvalidOperationException("Map catalog incomplete");
             using var mapImage = await api.MapImage("z9");
@@ -29,7 +42,7 @@ internal static class CompanionDiagnostics
                 auctions = auctions!.Total, firstPage = auctions.Entries.Length, etagNotModified = unchanged is null,
                 itemSearchMatches = items.Total, launchProof = "fresh one-use proof received; game not started", launch.Host,
                 overview.Loyalty, overview.Credits, invalidCharacterTradeDenied = !deniedTrade.Success,
-                maps=atlas.Maps.Length, routes=atlas.Routes.Length, liveMarkers=live.Markers.Length,
+                maps=atlas.Maps.Length, routes=atlas.Routes.Length, streets=atlas.Streets?.Length??0,liveMarkers=live.Markers.Length,
                 mapImageWidth=mapImage.Width, projectTasks=project.Tasks.Length, project.Version };
             var mapPreview = new { Atlas=atlas, Live=live };
             File.WriteAllText(Path.ChangeExtension(output,"atlas.json"),JsonSerializer.Serialize(mapPreview));

@@ -25,11 +25,12 @@ public sealed record CompanionMap(string Key, string Name, string World, string 
 public sealed record CompanionMapCatalog(CompanionMap[] Maps, uint[] TransferIds);
 public sealed record CompanionPoint(double X, double Y);
 public sealed record CompanionRoute(uint Id, string Name, string Kind, string World, double Speed,
-    CompanionPoint[][] Segments, CompanionPoint[] Stops);
+    CompanionPoint[][] Segments, CompanionPoint[] Stops, bool Cyclic = false, double BoardingSeconds = 120);
 public sealed record CompanionMarker(uint Id, string Name, string Kind, string World, uint Instance,
     double X, double Y, double Z, bool Mine);
 public sealed record CompanionMapLive(DateTimeOffset CheckedAt, CompanionMarker[] Markers);
-public sealed record CompanionAtlas(CompanionMap[] Maps, CompanionRoute[] Routes);
+public sealed record CompanionStreet(uint Id, string World, CompanionPoint[] Points);
+public sealed record CompanionAtlas(CompanionMap[] Maps, CompanionRoute[] Routes, CompanionStreet[] Streets = null);
 public sealed record CompanionProjectTask(string Id, string Milestone, string Title, string Status,
     string Priority, string[] DependsOn, string Detail, string Validation);
 public sealed record CompanionProject(DateTimeOffset UpdatedAt, string Version, CompanionProjectTask[] Tasks);

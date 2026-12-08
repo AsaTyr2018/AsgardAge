@@ -24,11 +24,11 @@ public class CompanionExpansionTests
         var route=new CompanionRoute(1,"Airship","Luftschiff","main_world",20,
             [[start,new(5000,100),end]],[start,end]);
         var plan=CompanionRoutePlanner.Plan("main_world",start,end,[route],true);
-        await Assert.That(plan.Legs.Single().Mode.StartsWith("Luftschiff")).IsTrue();
-        await Assert.That(plan.Legs[0].Points.Length).IsEqualTo(3);
+        await Assert.That(plan.Legs.Any(l=>l.Mode.StartsWith("Luftschiff"))).IsTrue();
+        await Assert.That(plan.Legs.Single(l=>l.Mode.StartsWith("Luftschiff")).Points.Length).IsEqualTo(3);
         var other=CompanionRoutePlanner.Plan("arche_mall_world",start,end,[route],true);
-        await Assert.That(other.Legs.Single().Mode).IsEqualTo("Zu Fuß · Luftlinie");
-        var direct=CompanionRoutePlanner.Plan("main_world",start,end,[route],false);
+        await Assert.That(other.Legs.Length).IsEqualTo(0);
+        var direct=CompanionRoutePlanner.Plan("main_world",start,end,[route],false,[new(1,"main_world",[start,end])]);
         await Assert.That(direct.Meters).IsEqualTo(10000d);
     }
     [Test]
@@ -37,7 +37,7 @@ public class CompanionExpansionTests
         var route=new CompanionRoute(1,"Carriage","Kutsche","main_world",20,
             [[new(100,0),new(9000,0)]],[new(100,0),new(9000,0)]);
         var plan=CompanionRoutePlanner.Plan("main_world",new(0,0),new(9200,0),[route],true);
-        await Assert.That(plan.Legs.Length).IsEqualTo(3);
+        await Assert.That(plan.Legs.Length).IsEqualTo(4);
         await Assert.That(plan.Legs[^1].Meters).IsEqualTo(200d);
     }
     [Test]
@@ -62,5 +62,46 @@ public class CompanionExpansionTests
         item.Skus[6]=new IcsSku { Sku=6,Position=0,ItemId=31892,ItemCount=25 };
         await Assert.That(string.Join(',',item.OrderedSkus.Select(s=>s.Sku))).IsEqualTo("5,6,9");
         await Assert.That(item.FirstSku.ItemCount).IsEqualTo(10u);
+    }
+
+    [Test]
+    public async Task Streets_FollowBendsAndRejectLongOffRoadShortcuts()
+    {
+        CompanionStreet[] roads=[new(1,"main_world",[new(0,0),new(0,1000),new(1000,1000),new(1000,0)])];
+        var p=CompanionRoutePlanner.Plan("main_world",new(0,0),new(1000,0),[],false,roads);
+        await Assert.That(p.Meters).IsEqualTo(3000d);
+        await Assert.That(p.Legs.All(l=>l.Mode=="Zu Fuß · Straße")).IsTrue();
+        var offroad=CompanionRoutePlanner.Plan("main_world",new(-5000,0),new(1000,0),[],true,roads);
+        await Assert.That(offroad.Legs.Length).IsEqualTo(0);
+        await Assert.That(offroad.Message).Contains("Keine durchgängige");
+    }
+    [Test]
+    public async Task Streets_SplitInteriorAnchorsAndRealIntersections()
+    {
+        CompanionStreet[] roads=[new(1,"main_world",[new(0,0),new(1000,0)]),new(2,"main_world",[new(500,-500),new(500,500)])];
+        var same=CompanionRoutePlanner.Plan("main_world",new(400,0),new(600,0),[],false,roads);
+        await Assert.That(same.Meters).IsEqualTo(200d);
+        var turn=CompanionRoutePlanner.Plan("main_world",new(400,0),new(500,400),[],false,roads);
+        await Assert.That(turn.Meters).IsEqualTo(500d);
+    }
+    [Test]
+    public async Task Streets_TransferPenaltyAvoidsPointlessShortRide()
+    {
+        CompanionStreet[] roads=[new(1,"main_world",[new(0,0),new(2000,0)])];
+        var vehicle=new CompanionRoute(1,"Short bus","Kutsche","main_world",10,[[new(500,0),new(1000,0)]],[new(500,0),new(1000,0)]);
+        var p=CompanionRoutePlanner.Plan("main_world",new(0,0),new(2000,0),[vehicle],true,roads);
+        await Assert.That(p.Legs.All(l=>!l.Mode.StartsWith("Kutsche")&&!l.Mode.StartsWith("Einstieg"))).IsTrue();
+    }
+    [Test]
+    public async Task MapNavigation_UsesSpecificDescendantInsideOverlappingContinents()
+    {
+        CompanionMap[] maps=[new("w2","World","main_world","",0,0,1000,1000,928,556),
+            new("w3","West","main_world","w2",0,0,800,1000,928,556),
+            new("w4","East","main_world","w2",200,0,800,1000,928,556),
+            new("z1","West region","main_world","w3",250,400,100,100,928,556),
+            new("s1","West city","main_world","z1",280,430,10,10,928,556)];
+        await Assert.That(CompanionMapNavigation.Detail(maps,maps[0],new(285,435))?.Key).IsEqualTo("w3");
+        await Assert.That(CompanionMapNavigation.Detail(maps,maps[1],new(285,435))?.Key).IsEqualTo("z1");
+        await Assert.That(string.Join('/',CompanionMapNavigation.Breadcrumb(maps,maps[4]).Select(m=>m.Key))).IsEqualTo("w2/w3/z1/s1");
     }
 }

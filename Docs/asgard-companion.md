@@ -1,59 +1,89 @@
-## Asgard Companion 0.2.0
+## Asgard Companion 0.2.1
 
-### Current update: world map, travel planning and project monitor
+### Native maps, streets and travel planning
 
-The signed-in companion now includes **Karte & Routen** and **Projektmonitor**.
-The existing shortcut, account login, password vault, game start, auction bidding
-and buying remain available. Map/player/project endpoints require the same
-authenticated, IP-bound player session; the app still receives no GM credential.
+The signed-in **Karte & Routen** page now exposes 99 original English client
+maps, including previously hidden Auroria maps. World → continent → region →
+city/sub-zone navigation follows native parents and coordinate bounds. Click a
+region or zoom in with the wheel to open its actual detail texture; zoom out or
+use the breadcrumb/parent button to return. Not every region has a finer texture.
+Set route points with the explicit Start/Ziel buttons. Right-drag pans; Gesamt
+resets the view. Public Mirage shopping-world maps remain separate.
 
-- 78 English client map textures, with native world/group/sub-zone bounds. Mouse
-  wheel zoom, right-drag pan, parent navigation and double-click detail maps.
-  The map selector includes public Mirage Isle independently of the main world.
-- Players and public transport positions refresh every five seconds. Characters
-  owned by the account are highlighted. Vehicle passenger parts are suppressed.
-- The atlas reads the server's converted transfer paths, not the legacy 1.2 route
-  export. Production returned 103 routes and 69 transport markers with no players
-  online. Routes can span unloaded native hosts; these are catalogued paths, not
-  proof that every transport or connection is currently running.
-- Select start/destination on the map or use an online own character's position.
-  The planner compares direct travel with the transport graph and documented stop
-  positions. Walking connectors are **straight-line estimates**, without terrain,
-  collision or sea checks. Estimated time excludes waiting/boarding time. This is
-  not a turn-by-turn terrain navigator or a live timetable.
-- Project monitor: milestones, status/priority filters, search, dependencies,
-  details and validation. Technical delivery is marked **Testbereit** while actual
-  player acceptance remains outstanding; it is not automatically marked complete.
+Transport marker labels appear on hover and nearby vehicles are clustered. All
+route lines are opt-in. The selected route remains highlighted, with solid gold
+street walking, blue transport and dashed short access connections. Online player
+positions refresh every five seconds and own characters are highlighted.
 
-New endpoints: `maps`, `maps/live`, `maps/{key}/image`, `project`. Images are resolved
-only through catalogued keys. Server assets live under `Data/Companion/Maps`, map
-metadata in `Data/Companion/maps.json`, roadmap in `Data/Companion/project.json`.
-The artwork/textures are extracted from the installed client at deployment time
-and are not stored in Git. Use `Tools/AsgardCompanionAssets` to regenerate matching
-assets; keep bounds and textures from the same client version.
+The matching client contains real separate street masks at
+`game/ui/map/map_resources/<folder>/road_100.dds`. Fifty native layers yielded
+2,555 polylines / 23,855 vertices. `prepare_streets.py` thresholds their alpha,
+skeletonizes, traces and simplifies centerlines, then applies each native map's
+world bounds (Y inverted). Generated artwork is never consumed by this pipeline.
+Only region maps and city detail masks are combined. Small raster joins use a
+3 m node tolerance and at most 8 m segment-registration tolerance.
 
-Roadmap maintenance is available directly through GM MCP `project_status` and
-`project_update_task`; the player API exposes read access only. Updates require the
-expected previous status and replace the JSON file atomically. The source roadmap
-is a release snapshot; the running server's file is authoritative for subsequent
-GM changes and should be backed up with other configuration.
+The planner follows that graph, splits edges at real intersections and projected
+access points, and uses the server's converted transport paths and stop positions.
+Maximum access to a road is 250 m (200 m at transport stops). Boarding costs at
+least 60 s, normally 120 s; a ride must save at least two minutes or 10% over
+walking. Missing connectivity produces an explicit failure, never a long fake
+walking line. Cyclic services are directional. These are **cartographic 2D roads,
+not collision/terrain-checked paths**; bridges and crossings can be ambiguous.
+Time estimates are not a live timetable and catalogued routes do not establish
+that every vehicle is currently running. Cross-world routes are not invented.
 
-Validation: 8,276 serial .NET tests passed. The first sandboxed run could not connect
-to the loopback HTTP test listeners; the permitted rerun passed without code changes.
-Tests cover authenticated map/project access, account identity, the empirically
-confirmed Mahadevi projection, transport selection/world separation/last walking
-connector, stable SKU order and guarded Loyalty retries. The installed 0.2.0 binary
-passed live HTTPS login, overview, auctions/304, item search, LAN launch proof,
-map image, 78-map/103-route atlas, live markers, 11 project tasks and logout revocation.
-Offscreen map/project renders were inspected. No real player purchase or travel was
-performed. These remain player acceptance checks.
+Native main-world `netmission0.bai` files were also investigated: 9,359 chunks,
+about 956 MB, node/link data with shared cell-boundary nodes. They are **not loaded
+or integrated** by this update; no full 3D navigation is claimed.
 
-The update is on `fix/asgard10-commerce-companion`; GitLab MCP remains unavailable,
-so remote synchronization/MR/merge are pending. Deployment procedure is
-`Deploy/Asgard10/Deploy-CommerceCompanion.ps1`. Runtime/catalog rollback is retained
-at `C:\Asgard\Backups\commerce-companion-20261208`; restore only those runtime files
-and the three shop tables while offline, never an old full player database. The
-previous desktop files are in `work/asgard-companion-v020-rollback`.
+### Assets and operation
+
+Authenticated endpoints remain `maps`, `maps/live`, `maps/{key}/image`, `project`.
+The atlas now includes `Streets`; the optional field is backward compatible.
+`Data/Companion/maps.json` and `Maps/*.png` hold native map metadata/images,
+`streets.json` the generated street graph. No original client assets are in Git.
+
+Regenerate with `Tools/AsgardCompanionAssets`: generate metadata from matching
+compact SQLite data, extract native textures and road masks with the C# utility,
+finalize PNG maps, then run `prepare_streets.py <manifest> <asset-dir> <output>`.
+Python requires Pillow, NumPy and OpenCV with `ximgproc.thinning`; use an existing
+environment or an isolated project environment. Never derive navigation from AI
+redraws. The separate Imagegen candidate and prompt are in `Art/MapRemaster` and
+are explicitly an illustration preview because visual review found geometry drift.
+
+Roadmap changes preserve current live task status, priorities and unrelated GM
+edits; only MAP-02/PLAN-01 release details and validation text are refreshed. The
+server roadmap remains authoritative after GM changes.
+
+Deployment: `Deploy/Asgard10/Deploy-MapCompanion.ps1`. Check players, save world,
+stage/hash-check a delta package, back up four runtime files and replaced map/
+roadmap metadata, stop Login/World/Mirage, install, verify every catalogued image,
+restart. This update runs **no database commands**. Backup:
+`C:\Asgard\Backups\maps-companion-20261208`. Restore those exact runtime/data
+files while players are offline and tasks stopped; consult `added-files.json`
+for assets introduced by the delta. Do not restore an old player database.
+
+Desktop stays at `Asgard10-Client/AsgardLauncher`; the existing shortcut is retained.
+Prior desktop runtime: `work/asgard-companion-v021-rollback`. Reopen Companion to
+load 0.2.1 and reauthenticate after a server restart. No game was started or stopped
+by the installation.
+
+Validation: 8,280 serial .NET tests passed. Real-data Mahadevi check: 2,785 m,
+126 road vertices, about 2.3 s calculation; route visually follows native roads.
+Tests cover road detours, interior anchors/intersections, rejected distant access,
+pointless boarding and overlapping map hierarchy. Offscreen render was inspected.
+Installed desktop passed real LAN HTTPS login, own Testme 55, 3,037 Loyalty,
+2,000 auctions/100 rows/304, item search, fresh LAN launch proof (game not started),
+invalid-character trade rejection, 99 maps/103 routes/2,555 streets, map image,
+eleven roadmap tasks/version 0.2.1, and logout revocation. Player travel and
+interactive detail-map use still need acceptance. No real purchase was simulated.
+
+Branch `feat/asgard10-map-navigation`. GitLab MCP is unavailable; local commit and
+verified bundle are retained, remote synchronization/MR/merge are pending. Existing
+Marketplace/Mirage/translation acceptance items remain separate in the project
+monitor. Outline holds current operation docs; concrete results are under
+Troubleshooting/aicore2.
 
 ### Existing companion features
 
