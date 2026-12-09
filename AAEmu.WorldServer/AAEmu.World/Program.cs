@@ -258,8 +258,9 @@ public static class Program
                 // Test/placeholder zones and lock volumes are never opened by a blanket DB edit.
                 foreach (var zone in playable)
                     ZoneManager.Instance.GetZoneByKey(zone.Id).Closed = false;
-                foreach (var id in appConfig.ZoneHost.MainWorld.StartupZones)
-                    mainWorldHosts.Request(id);
+                // Startup seeds are speculative too. Queue them instead of launching a
+                // burst of native processes before the first player's destination is known.
+                var startupZones = new Queue<uint>(appConfig.ZoneHost.MainWorld.StartupZones);
                 mainWorldZoneTimer = new System.Threading.Timer(_ =>
                 {
                     if (Interlocked.Exchange(ref mainWorldScanRunning, 1) != 0) return;
@@ -270,6 +271,10 @@ public static class Program
                         foreach (var c in characters) mainWorldHosts.Request(c.Transform.ZoneId);
                         foreach (var c in characters)
                         {
+                            // Login/current zones have priority. Do not spend startup CPU or I/O on
+                            // neighbours until the player has entered a ready primary zone.
+                            if (!c.WorldEntryCompleted || !WorldIntegration.IsZoneLoaded(c.Transform.ZoneId))
+                                continue;
                             var pos = c.Transform.World.Position;
                             foreach (var zone in playable.Where(z => z.Id != c.Transform.ZoneId)
                                 .Select(z => new { z.Id, Distance = z.Cells.Keys.Min(cell =>
@@ -282,8 +287,11 @@ public static class Program
                                 }) })
                                 .Where(z => z.Distance <= appConfig.ZoneHost.MainWorld.PreloadDistanceMetres)
                                 .OrderBy(z => z.Distance).Take(2))
-                                mainWorldHosts.Request(zone.Id);
+                                mainWorldHosts.RequestBackground(zone.Id);
                         }
+                        if (characters.Any(c => c.WorldEntryCompleted && WorldIntegration.IsZoneLoaded(c.Transform.ZoneId)))
+                            while (startupZones.TryPeek(out var startupZone) && mainWorldHosts.RequestBackground(startupZone))
+                                startupZones.Dequeue();
                         mainWorldHosts.CullIdle();
                     }
                     catch (Exception ex) { Logger.Error(ex, "Main-world demand scan failed"); }

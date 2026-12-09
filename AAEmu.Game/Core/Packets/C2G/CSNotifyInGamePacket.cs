@@ -21,6 +21,16 @@ public class CSNotifyInGamePacket() : GamePacket(CSOffsets.CSNotifyInGamePacket,
 
     public override void Execute()
     {
+        lock (Connection)
+        {
+            if (Connection.IsDisconnected)
+                return;
+            ExecuteConnected();
+        }
+    }
+
+    private void ExecuteConnected()
+    {
         // Commercial World: zone is sim authority. No healthy zone → do not enter on local Game sim.
         if (WorldIntegration.ZoneAuthority)
         {
@@ -40,8 +50,14 @@ public class CSNotifyInGamePacket() : GamePacket(CSOffsets.CSNotifyInGamePacket,
                 return;
             }
 
-            if (Connection.ActiveChar.Transform.InstanceId == WorldManager.DefaultInstanceId)
-                WorldIntegration.EnsureMainWorldZoneLoaded?.Invoke(Connection.ActiveChar.Transform.ZoneId);
+            if (Connection.ActiveChar.Transform.InstanceId == WorldManager.DefaultInstanceId &&
+                WorldIntegration.IsZoneLoaded?.Invoke(Connection.ActiveChar.Transform.ZoneId) != true)
+            {
+                WorldIntegration.RequestMainWorldZone?.Invoke(Connection.ActiveChar.Transform.ZoneId);
+                if (!EnterWorldManager.Instance.ReturnToCharacterSelect(Connection, "the requested zone is not ready"))
+                    Connection.Shutdown();
+                return;
+            }
             Connection.ActiveChar.LastPacketActivityTime = DateTime.UtcNow;
             var body = WorldIntegration.BuildWzUnitStateBody(Connection.ActiveChar);
             if (!WorldIntegration.TryEnterZone(Connection.ActiveChar.ObjId, body))

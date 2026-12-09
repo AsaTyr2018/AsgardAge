@@ -117,6 +117,36 @@ public sealed class MainWorldZoneHostSupervisorTests
         await Assert.That(hosts.Request(282)).IsTrue();
     }
 
+    [Test]
+    public async Task BackgroundPrefetch_WaitsForPrimaryAndStartsNeighboursOneAtATime()
+    {
+        var factory = new Factory(); var loaded = new HashSet<uint>();
+        using var hosts = new MainWorldZoneHostSupervisor(Config(4), loaded.Contains,
+            () => new HashSet<uint> { 196 }, factory, _ => { });
+        hosts.Configure([(196, "primary"), (153, "neighbour_a"), (173, "neighbour_b")]);
+        hosts.Request(196);
+        await Assert.That(hosts.RequestBackground(153)).IsFalse();
+        await Assert.That(factory.Started.Count).IsEqualTo(1);
+        loaded.Add(196);
+        await Assert.That(hosts.RequestBackground(153)).IsTrue();
+        await Assert.That(hosts.RequestBackground(173)).IsFalse();
+        loaded.Add(153);
+        await Assert.That(hosts.RequestBackground(173)).IsTrue();
+        await Assert.That(factory.Started.Count).IsEqualTo(3);
+    }
+
+    [Test]
+    public async Task NewPrimaryRequest_IsNeverBlockedByBackgroundStartup()
+    {
+        var factory = new Factory(); var loaded = new HashSet<uint>();
+        using var hosts = new MainWorldZoneHostSupervisor(Config(4), loaded.Contains,
+            () => new HashSet<uint>(), factory, _ => { });
+        hosts.Configure([(196, "primary"), (153, "neighbour"), (207, "new_primary")]);
+        hosts.Request(196); loaded.Add(196); hosts.RequestBackground(153);
+        await Assert.That(hosts.Request(207)).IsTrue();
+        await Assert.That(factory.Started.Count).IsEqualTo(3);
+    }
+
     private sealed class Factory : IZoneHostProcessFactory
     {
         public List<ZoneHostLaunchSpec> Started { get; } = [];

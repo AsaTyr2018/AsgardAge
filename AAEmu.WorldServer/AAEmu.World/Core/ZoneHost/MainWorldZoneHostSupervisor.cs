@@ -118,6 +118,18 @@ public sealed class MainWorldZoneHostSupervisor : IDisposable
         return false;
     }
 
+    /// <summary>Speculative neighbours never compete with a zone that is still starting.</summary>
+    public bool RequestBackground(uint zoneId)
+    {
+        lock (_gate)
+        {
+            RemoveExited();
+            if (_hosts.Keys.Any(id => !_loaded(id)) || _occupied().Any(id => !_loaded(id)))
+                return false;
+            return Request(zoneId);
+        }
+    }
+
     public void CullIdle()
     {
         lock (_gate)
