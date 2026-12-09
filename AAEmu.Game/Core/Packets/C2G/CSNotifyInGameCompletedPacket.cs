@@ -9,6 +9,16 @@ public class CSNotifyInGameCompletedPacket() : GamePacket(CSOffsets.CSNotifyInGa
 {
     public override void Read(PacketStream stream)
     {
+        lock (Connection)
+        {
+            if (Connection.IsDisconnected || Connection.ActiveChar?.IsOnline != true)
+                return;
+            CompleteConnectedEntry();
+        }
+    }
+
+    private void CompleteConnectedEntry()
+    {
         WorldManager.Instance.OnPlayerJoin(Connection.ActiveChar);
         // Load finished — arm mirror interest. Do NOT start during NotifyInGame (mid-load Quit).
         // Grace default 0 (was 3000ms workaround); AAEMU_MIRROR_NPC_GRACE_MS to restore delay.

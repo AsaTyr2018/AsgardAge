@@ -145,3 +145,19 @@ and normal stock, payment, refund and persistence mechanics are retained.
 
 The catalog's authored currency is Palos Crystals (item 45508), with no real-money
 payment integration. This does not change Marketplace's Loyalty currency policy.
+### Primary-zone login readiness
+
+Character selection requests its destination zone before sending the world-loading burst.
+Cold readiness is awaited asynchronously in the lobby, so ping replies remain responsive
+and no world avatar is registered until the destination is ready. Duplicate pending
+selections are ignored; disconnected or replaced lobby characters cannot resume entry.
+The configured zone-host readiness timeout still bounds the wait. An unavailable target
+closes the attempt cleanly; an unexpected loss after selection returns to character select.
+
+Current/player zones are requested before speculative neighbours. Neighbours are considered
+only after world entry completes in a loaded primary zone, and background startup waits
+for all existing starts and occupied primary zones to become ready. At most one new
+background zone starts at a time; direct player demand retains the normal host-budget rules.
+Configured startup seeds share this background queue after a player's primary entry,
+instead of launching in a burst while the server is empty.
+Already occupied zones are never evicted by this policy.
