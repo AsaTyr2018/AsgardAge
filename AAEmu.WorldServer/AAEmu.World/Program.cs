@@ -270,6 +270,10 @@ public static class Program
                         foreach (var c in characters) mainWorldHosts.Request(c.Transform.ZoneId);
                         foreach (var c in characters)
                         {
+                            // Login/current zones have priority. Do not spend startup CPU or I/O on
+                            // neighbours until the player has entered a ready primary zone.
+                            if (!c.WorldEntryCompleted || !WorldIntegration.IsZoneLoaded(c.Transform.ZoneId))
+                                continue;
                             var pos = c.Transform.World.Position;
                             foreach (var zone in playable.Where(z => z.Id != c.Transform.ZoneId)
                                 .Select(z => new { z.Id, Distance = z.Cells.Keys.Min(cell =>
@@ -282,7 +286,7 @@ public static class Program
                                 }) })
                                 .Where(z => z.Distance <= appConfig.ZoneHost.MainWorld.PreloadDistanceMetres)
                                 .OrderBy(z => z.Distance).Take(2))
-                                mainWorldHosts.Request(zone.Id);
+                                mainWorldHosts.RequestBackground(zone.Id);
                         }
                         mainWorldHosts.CullIdle();
                     }

@@ -59,18 +59,22 @@ public class GameProtocolHandler : BaseProtocolHandler
             var con = GameConnectionTable.Instance.GetConnection(session.SessionId);
             if (con != null)
             {
-                if (con.ActiveChar != null)
+                con.MarkDisconnected();
+                lock (con)
                 {
-                    // On crash, force people out of the chat channels so we don't get phantom or duplicates
-                    Managers.ChatManager.Instance.LeaveAllChannels(con.ActiveChar);
-                    // One-to-one sessions are per-connection state with nowhere to be persisted.
-                    Managers.ChatManager.Instance.CloseDirectChatSessions(con.ActiveChar);
-                    // ObjectIdManager.Instance.ReleaseId(con.ActiveChar.BcId);
+                    if (con.ActiveChar != null)
+                    {
+                        // On crash, force people out of the chat channels so we don't get phantom or duplicates
+                        Managers.ChatManager.Instance.LeaveAllChannels(con.ActiveChar);
+                        // One-to-one sessions are per-connection state with nowhere to be persisted.
+                        Managers.ChatManager.Instance.CloseDirectChatSessions(con.ActiveChar);
+                        // ObjectIdManager.Instance.ReleaseId(con.ActiveChar.BcId);
+                    }
+                    con.OnDisconnect();
+                    EncryptionManager.Instance.RemoveConnection(con.Id);
+                    StreamManager.Instance.RemoveToken(con.Id);
+                    GameConnectionTable.Instance.RemoveConnection(session.SessionId);
                 }
-                con.OnDisconnect();
-                EncryptionManager.Instance.RemoveConnection(con.Id);
-                StreamManager.Instance.RemoveToken(con.Id);
-                GameConnectionTable.Instance.RemoveConnection(session.SessionId);
             }
             else
             {

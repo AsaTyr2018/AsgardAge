@@ -19,6 +19,13 @@ public class GameConnection
     /// Serializes Encode+send for level-5 packets so SCMessageCount order matches TCP write order.
     /// </summary>
     private readonly object _sendLock = new();
+    private int _disconnected;
+    private int _selectingCharacter;
+    public bool IsDisconnected => Volatile.Read(ref _disconnected) != 0;
+    internal bool TryBeginCharacterSelection() => !IsDisconnected &&
+        Interlocked.CompareExchange(ref _selectingCharacter, 1, 0) == 0;
+    internal void EndCharacterSelection() => Volatile.Write(ref _selectingCharacter, 0);
+    internal void MarkDisconnected() => Interlocked.Exchange(ref _disconnected, 1);
 
     public uint Id => _session.SessionId;
     public uint AccountId { get; set; }
@@ -75,6 +82,8 @@ public class GameConnection
     /// <param name="packet"></param>
     public void SendPacket(GamePacket packet)
     {
+        if (IsDisconnected)
+            return;
         packet.Connection = this;
         // Lock covers count allocation inside Encode and the socket write.
         lock (_sendLock)
@@ -105,6 +114,7 @@ public class GameConnection
     /// </summary>
     public void OnDisconnect()
     {
+        MarkDisconnected();
         AccountManager.Instance.Remove(AccountId);
         ScheduleItemManager.Instance.NoteDisconnected(AccountId);
 
@@ -157,6 +167,7 @@ public class GameConnection
     /// </summary>
     public void Shutdown()
     {
+        MarkDisconnected();
         _session?.Close();
     }
 
