@@ -158,4 +158,6 @@ Current/player zones are requested before speculative neighbours. Neighbours are
 only after world entry completes in a loaded primary zone, and background startup waits
 for all existing starts and occupied primary zones to become ready. At most one new
 background zone starts at a time; direct player demand retains the normal host-budget rules.
+Configured startup seeds share this background queue after a player's primary entry,
+instead of launching in a burst while the server is empty.
 Already occupied zones are never evicted by this policy.
