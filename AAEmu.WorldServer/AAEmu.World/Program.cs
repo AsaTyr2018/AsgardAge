@@ -92,6 +92,7 @@ public static class Program
         WorldIntegration.GetMainWorldZoneStatus = mainWorldHosts.Snapshot;
         WorldIntegration.ZoneHostSpawnEnabled = appConfig.ZoneHost.Enabled;
         WorldIntegration.TryStartInstanceZoneHost = zoneHost.TryStart;
+        WorldIntegration.TryStartPreviewZoneHost = zoneHost.TryStartPreview;
         WorldIntegration.PlantInstanceLevelDoodads = world =>
         {
             // Level-pack modes own the full cell plant; Json keeps the narrow quest-talk fill.
@@ -1625,7 +1626,14 @@ public static class Program
 
         WorldIntegration.RelayCharacterZoneHandoff = (bcId, oldZoneId, newZoneId, unitStateBody) =>
         {
-            if (appConfig.ZoneHost.MainWorld.Enabled)
+            var character = WorldManager.Instance.GetCharacterByObjId(bcId);
+            var instanceId = character?.Transform.InstanceId ?? WorldManager.DefaultInstanceId;
+            if (instanceId != WorldManager.DefaultInstanceId)
+            {
+                // Multi-zone copies (including developer previews) never start main-world hosts.
+                if (ZoneSession.Instance.GetByZoneInstance(newZoneId, instanceId) == null) return false;
+            }
+            else if (appConfig.ZoneHost.MainWorld.Enabled)
             {
                 mainWorldHosts.Request(oldZoneId);
                 if (PlayerEnterService.ForZoneId(newZoneId) == null && !mainWorldHosts.EnsureLoaded(newZoneId)) return false;
@@ -1677,6 +1685,7 @@ public static class Program
             WorldIntegration.IsZoneLoaded = null;
             WorldIntegration.IsZoneInstanceLoaded = null;
             WorldIntegration.TryStartInstanceZoneHost = null;
+            WorldIntegration.TryStartPreviewZoneHost = null;
             WorldIntegration.PlantInstanceLevelDoodads = null;
             WorldIntegration.StopInstanceZoneHost = null;
             WorldIntegration.ZoneHostSpawnEnabled = false;

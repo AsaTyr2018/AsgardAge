@@ -313,6 +313,8 @@ public static class WorldIntegration
     /// Start an <c>AAEmu.ZoneHost</c> process for a dungeon world. False if the host was not started.
     /// </summary>
     public static Func<Models.Game.World.WorldInstance, bool> TryStartInstanceZoneHost { get; set; }
+    /// <summary>Start one XML-selected zone in a GM preview copy, using its native zone name.</summary>
+    public static Func<Models.Game.World.WorldInstance, uint, bool> TryStartPreviewZoneHost { get; set; }
 
     /// <summary>
     /// Plant a dungeon copy's level-pack doodads from its cell files once its spawners have run.

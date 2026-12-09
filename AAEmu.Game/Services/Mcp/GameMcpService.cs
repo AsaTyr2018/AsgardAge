@@ -61,6 +61,7 @@ public sealed class GameMcpService(
         builder.Services.AddSingleton(worldManager);
         builder.Services.AddSingleton(auctionManager);
         builder.Services.AddSingleton(saveManager);
+        builder.Services.AddSingleton(new GmTravelService(worldManager));
         builder.Services.AddMcpServer().WithHttpTransport().WithTools<GameMcpTools>();
 
         _app = builder.Build();

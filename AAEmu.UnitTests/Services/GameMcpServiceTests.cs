@@ -177,6 +177,12 @@ public class GameMcpServiceTests
             await Assert.That(listBody).Contains("character_set_money");
             await Assert.That(listBody).Contains("character_give_item");
             await Assert.That(listBody).Contains("character_teleport");
+            await Assert.That(listBody).Contains("character_teleport_world");
+            await Assert.That(listBody).Contains("travel_destinations");
+            await Assert.That(listBody).Contains("travel_prepare");
+            await Assert.That(listBody).Contains("travel_unload");
+            await Assert.That(listBody).Contains("character_travel_checkpoint");
+            await Assert.That(listBody).Contains("character_travel_return");
 
             using var status = new StringContent("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"server_status\",\"arguments\":{}}}", Encoding.UTF8, "application/json");
             var statusResponse = await client.PostAsync("mcp", status);

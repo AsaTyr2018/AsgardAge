@@ -19,8 +19,9 @@ namespace AAEmu.Game.Services.Mcp;
 
 /// <summary>Bounded server and game-database operations exposed to MCP clients.</summary>
 [McpServerToolType]
-public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, ISaveManager saves)
+public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, ISaveManager saves, GmTravelService travel = null)
 {
+    private readonly GmTravelService _travel = travel ?? new GmTravelService(world);
     private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
     private static string Json(object value) => JsonSerializer.Serialize(value);
     private static int Limit(int limit) => Math.Clamp(limit, 1, 200);
@@ -74,8 +75,32 @@ public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, 
         var position = c.Transform.World.Position;
         return Json(new { c.Id, c.Name, c.Level, c.Experience, c.Money, c.Money2, c.Hp, c.Mp,
             c.LaborPower, c.AccessLevel, worldInstance = c.Transform.InstanceId,
-            position = new { position.X, position.Y, position.Z } });
+            worldName = c.ParentWorld?.Template?.Name, zoneKey = c.Transform.ZoneId,
+            movementLocked = c.DisabledSetPosition,
+            position = new { position.X, position.Y, position.Z, yaw = c.Transform.World.Rotation.Z } });
     }
+
+    [McpServerTool, Description("List developer-map TP aliases, terrain-only candidate coordinates and exact-copy readiness. Does not load worlds or move players.")]
+    public string TravelDestinations() => Json(_travel.Destinations());
+
+    [McpServerTool, Description("Prepare one developer world by TP alias without moving any player. Poll this tool until ready; never queues a teleport. Unload the previous preview before choosing another world.")]
+    public string TravelPrepare(string alias) => Json(_travel.Prepare(alias));
+
+    [McpServerTool, Description("Stop and remove the MCP-created developer preview only when no player occupies or enters it. Does not unload normal worlds or erase return checkpoints.")]
+    public string TravelUnload() => Json(_travel.Unload());
+
+    [McpServerTool, Description("Capture a durable return position for an online character. Existing points are preserved unless replace=true; replacement from a developer preview is refused.")]
+    public string CharacterTravelCheckpoint(string name, bool replace = false) => Json(_travel.Checkpoint(OnlineCharacter(name), replace));
+
+    [McpServerTool, Description("Teleport an online character to a prepared developer-map alias, preserving the initial return point. Cold/not-ready worlds return without movement; poll travel_prepare and retry. Terrain candidates require in-game acceptance.")]
+    public string CharacterTravel(string name, string alias) => Json(_travel.Travel(OnlineCharacter(name), alias));
+
+    [McpServerTool, Description("Teleport an online character across worlds using an exact world name, native zone key and coordinates. Requires an unambiguous public world and its exact loaded native copy. Only catalogued developer worlds may be created. Initial return checkpoint is preserved; rememberReturn=false is for explicit recovery.")]
+    public string CharacterTeleportWorld(string name, string worldName, uint zoneKey, float x, float y, float z, float yaw = 0, bool rememberReturn = true) =>
+        Json(_travel.Teleport(OnlineCharacter(name), worldName, zoneKey, new(x, y, z, yaw), rememberReturn));
+
+    [McpServerTool, Description("Return an online character to their persisted initial travel checkpoint. Never replaces it; unavailable original copies are refused. Cold main-world zones are requested without moving the player; poll server_zones and retry. Public system instances use normal entry spawn.")]
+    public string CharacterTravelReturn(string name) => Json(_travel.Return(OnlineCharacter(name)));
 
     [McpServerTool, Description("List an online character's carried inventory, including item IDs, template IDs, slots, quantities and grades.")]
     public string CharacterInventory(string name)
@@ -163,9 +188,13 @@ public sealed class GameMcpTools(IWorldManager world, IAuctionManager auctions, 
         var targetZone = world.GetZoneId(targetWorld.Template, x, y);
         if (targetZone == 0)
             throw new InvalidOperationException("Destination zone is unknown.");
-        if (WorldIntegration.ZoneAuthority && WorldIntegration.IsZoneLoaded?.Invoke(targetZone) != true)
+        var isMainWorld = targetWorld.Template.Name == "main_world";
+        var loaded = isMainWorld
+            ? WorldIntegration.IsZoneLoaded?.Invoke(targetZone) == true
+            : WorldIntegration.IsZoneInstanceLoaded?.Invoke(targetZone, targetWorld.Id) == true;
+        if (WorldIntegration.ZoneAuthority && !loaded)
         {
-            var requested = WorldIntegration.RequestMainWorldZone?.Invoke(targetZone) == true;
+            var requested = isMainWorld && WorldIntegration.RequestMainWorldZone?.Invoke(targetZone) == true;
             throw new InvalidOperationException(requested
                 ? "Destination host requested; no teleport performed. Poll server_zones until loaded, then retry."
                 : "Destination zone is unavailable or the host budget is full; no teleport performed.");
