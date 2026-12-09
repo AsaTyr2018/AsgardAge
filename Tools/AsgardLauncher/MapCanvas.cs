@@ -39,7 +39,7 @@ internal sealed class MapCanvas : Control
     private CompanionPoint? _pendingClick;
     private string _lastTip = "";
     private CompanionMap? _hoverArea;
-    public MapCanvas() { DoubleBuffered = true;Dock = DockStyle.Fill;BackColor = Color.FromArgb(8, 24, 31);Cursor = Cursors.Cross;SetStyle(ControlStyles.Selectable, true);
+    public MapCanvas() { DoubleBuffered = true;ResizeRedraw = true;Dock = DockStyle.Fill;BackColor = Color.FromArgb(8, 24, 31);Cursor = Cursors.Cross;SetStyle(ControlStyles.Selectable, true);
         _singleClick.Tick += (_,_) => { _singleClick.Stop();if(_pendingClick is { } p)PointPicked?.Invoke(p);_pendingClick=null; }; }
     protected override void Dispose(bool disposing) { if (disposing) { _tip.Dispose();_singleClick.Dispose(); }base.Dispose(disposing); }
     private RectangleF ImageRect()

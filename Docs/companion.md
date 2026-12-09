@@ -1,5 +1,29 @@
 ## Companion
 
+### Workspace refresh and map layout (0.5.0)
+
+The auction view owns its request lifecycle independently of other pages. Each new view
+and filter starts with an unconditional snapshot; only a populated view uses ETag/304
+polling. A failed initial load keeps requiring a full response. Leaving cancels the
+request, obsolete query results are discarded and rapid changes coalesce into the latest
+request. Search uses a short debounce, with immediate Enter and Refresh actions.
+The virtual grid paints visible rows, retains listing selection/scroll across updates,
+and shows category/grade under each name with compact exact currency amounts. Bid/buy
+confirmation, expected listing values, request identities and server validation remain.
+
+Map selection, position, planner and layer menu share one compact strip. Zoom/fit controls
+sit over the canvas. The route planner is a collapsible side drawer; there is no reserved
+empty direction panel below the map. The original aspect ratio, detail hierarchy, wheel
+zoom, right-drag pan and existing routing data/algorithm are retained. EN/DE are supported.
+
+Windows checks: build `Tools/AsgardLauncher/AsgardLauncher.csproj`, then run its executable
+with `--workspace-test <report.json>` and `--language-test <report.json>`. Workspace tests
+use synthetic read-only data and never trade or launch the game. They cover reopening,
+304, failed initial load, cancelled/disposed pages, stale filters, selection retention and
+map/drawer geometry at several sizes. `--browse-live-test <report.json>` reads credentials
+from standard input, checks authenticated browsing and saves local map previews; it makes
+no purchases or launch requests. Keep its credentials/profile/reports outside public Git.
+
 ### Always-on Patron presentation
 
 Every account receives Patron through `Account.GrantStackedPatron`. The core

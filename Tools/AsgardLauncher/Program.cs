@@ -6,6 +6,9 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if(args.Length==2&&args[0]=="--workspace-test"){WorkspaceDiagnostics.Run(args[1]);return;}
+        if(args.Length==2&&args[0]=="--browse-live-test")
+        {try{WorkspaceDiagnostics.BrowseLive(args[1]).GetAwaiter().GetResult();}catch(Exception ex){File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{passed=false,error=ex.GetType().Name,message=ex.Message}));Environment.ExitCode=1;}return;}
         if(args.Length==2&&args[0]=="--language-test"){CompanionDiagnostics.LanguageTest(args[1]);return;}
         if(args.Length==2&&args[0]=="--set-game-language"){ClientLocale.Apply(args[1]);return;}
         if(args.Length==3&&args[0]=="--route-check"){CompanionDiagnostics.RouteCheck(args[1],args[2]);return;}
@@ -17,7 +20,7 @@ internal static class Program
             return;
         }
         using var form = new LauncherForm(args.Length > 0 && args[0] == "--preview");
-        if (args.Length > 1 && args[0] == "--preview") { form.RenderPreview(args[1], args.ElementAtOrDefault(2) ?? "auctions",args.ElementAtOrDefault(3),args.ElementAtOrDefault(4),args.ElementAtOrDefault(5)??"en");return; }
+        if (args.Length > 1 && args[0] == "--preview") { form.RenderPreview(args[1], args.ElementAtOrDefault(2) ?? "auctions",args.ElementAtOrDefault(3),args.ElementAtOrDefault(4),args.ElementAtOrDefault(5)??"en",int.TryParse(args.ElementAtOrDefault(6),out var width)?width:1280,int.TryParse(args.ElementAtOrDefault(7),out var height)?height:800,args.ElementAtOrDefault(8)??"z9");return; }
         Application.Run(form);
     }
 }
