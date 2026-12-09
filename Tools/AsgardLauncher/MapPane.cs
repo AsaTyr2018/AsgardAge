@@ -26,8 +26,9 @@ internal sealed class MapPane : UserControl
     private bool _resourcesLoading;
     private bool _showResources;
     private readonly CancellationTokenSource _lifetime=new();
-    private readonly SmoothPanel _resourcePanel=new(){Size=new Size(270,286),BackColor=Color.FromArgb(21,45,52),Padding=new Padding(12),Visible=false};
+    private readonly SmoothPanel _resourcePanel=new(){Size=new Size(290,344),BackColor=Color.FromArgb(21,45,52),Padding=new Padding(12),Visible=false};
     private readonly ComboBox _resourceCategory=new(){DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill};
+    private readonly ComboBox _resourceKind=new(){DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill};
     private readonly ComboBox _resourceType=new(){DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill};
     private readonly Label _resourceInfo=new(){Dock=DockStyle.Fill,ForeColor=Color.Wheat,AutoEllipsis=true};
     private readonly Button _resourceDestination=new(){Text="Route here",Dock=DockStyle.Fill,FlatStyle=FlatStyle.Flat,ForeColor=Color.Wheat,Enabled=false};
@@ -74,15 +75,17 @@ internal sealed class MapPane : UserControl
         foreach(var (glyph,tip,action) in new (string,string,Action)[]{("+","Zoom in",()=>_map.Zoom(1.25f)),("−","Zoom out",()=>_map.Zoom(.8f)),("□","Fit map",()=>_map.ResetView())})
         {var button=Add(zoom,glyph,action);button.AutoSize=false;button.Size=new Size(32,32);button.Margin=new Padding(0,0,0,4);_zoomTips.Add((button,tip));_tips.SetToolTip(button,UiText.T(tip));}
         _map.Controls.Add(zoom);_map.Resize+=(_,_)=>zoom.Location=new Point(Math.Max(0,_map.Width-zoom.Width-12),12);
-        var resourceLayout=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=6};
+        var resourceLayout=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=7};
         resourceLayout.ColumnStyles.Add(new(SizeType.Percent,100));
-        foreach(var h in new[]{26,32,32,32,88,36})resourceLayout.RowStyles.Add(new(SizeType.Absolute,h));
+        foreach(var h in new[]{26,32,32,32,32,104,36})resourceLayout.RowStyles.Add(new(SizeType.Absolute,h));
         resourceLayout.Controls.Add(new Label{Text="RESOURCE ATLAS",ForeColor=Color.Wheat,AutoSize=true},0,0);
-        resourceLayout.Controls.Add(_resourceCategory,0,1);resourceLayout.Controls.Add(_resourceType,0,2);
-        resourceLayout.Controls.Add(new Label{Text="▲ Trees   ◆ Mining   ● Plants",ForeColor=Color.White,Dock=DockStyle.Fill},0,3);
-        resourceLayout.Controls.Add(_resourceInfo,0,4);resourceLayout.Controls.Add(_resourceDestination,0,5);
+        resourceLayout.Controls.Add(_resourceKind,0,1);resourceLayout.Controls.Add(_resourceCategory,0,2);resourceLayout.Controls.Add(_resourceType,0,3);
+        resourceLayout.Controls.Add(new Label{Text="▲ Trees   ◆ Mining   ● Plants / Marine",ForeColor=Color.White,Dock=DockStyle.Fill},0,4);
+        resourceLayout.Controls.Add(_resourceInfo,0,5);resourceLayout.Controls.Add(_resourceDestination,0,6);
         _resourcePanel.Controls.Add(resourceLayout);_map.Controls.Add(_resourcePanel);_resourcePanel.Location=new Point(12,12);
-        _resourceCategory.Items.AddRange(new[]{"All resources","Trees","Mining","Plants"});_resourceCategory.SelectedIndex=0;
+        _resourceCategory.Items.AddRange(new[]{"All resources","Trees","Mining","Plants","Marine"});_resourceCategory.SelectedIndex=0;
+        _resourceKind.Items.AddRange(new[]{"All resource kinds","Standard resources","Special resources","Quest-tagged resources"});_resourceKind.SelectedIndex=0;
+        _resourceKind.SelectedIndexChanged+=(_,_)=>PopulateTypes();
         _resourceCategory.SelectedIndexChanged+=(_,_)=>PopulateTypes();_resourceType.SelectedIndexChanged+=(_,_)=>ApplyResources();
         _resourceDestination.Click+=async(_,_)=>
         {
@@ -96,7 +99,8 @@ internal sealed class MapPane : UserControl
         _map.ResourcePicked+=resource=>
         {
             _selectedResource=resource;_resourceDestination.Enabled=true;
-            _resourceInfo.Text=$"{_map.ResourceTypes.GetValueOrDefault(resource.TemplateId)?.Name}\nX {resource.X:N0} · Y {resource.Y:N0}\n{UiText.T("Potential location · Harvest readiness unknown")}";
+            var type=_map.ResourceTypes.GetValueOrDefault(resource.TemplateId);
+            _resourceInfo.Text=$"{type?.Name} · {UiText.T(type?.Kind??"Standard")}\nX {resource.X:N0} · Y {resource.Y:N0}\n{UiText.T(type?.Note is {Length:>0} ? type.Note : "Potential location · Harvest readiness unknown")}";
         };
         Controls.Add(layout);
         _selector.SelectedIndexChanged+=async(_,_)=>{if(!_preview&&_selector.SelectedItem is Choice c)await LoadMap(c.Map);};
@@ -140,7 +144,7 @@ internal sealed class MapPane : UserControl
         var selected=(_resourceType.SelectedItem as ResourceChoice)?.Id??0;
         _resourceType.BeginUpdate();_resourceType.Items.Clear();_resourceType.Items.Add(new ResourceChoice(0,"All types"));
         var category=_resourceCategory.SelectedIndex==0?null:_resourceCategory.SelectedItem?.ToString();
-        foreach(var type in (_resources?.Types??[]).Where(t=>category is null||t.Category==category).OrderBy(t=>t.Name))_resourceType.Items.Add(new ResourceChoice(type.Id,type.Name));
+        foreach(var type in (_resources?.Types??[]).Where(t=>(category is null||t.Category==category)&&MatchesKind(t)).OrderBy(t=>t.Name))_resourceType.Items.Add(new ResourceChoice(type.Id,type.Name));
         _resourceType.SelectedIndex=Math.Max(0,_resourceType.Items.Cast<ResourceChoice>().ToList().FindIndex(c=>c.Id==selected));
         _resourceType.EndUpdate();ApplyResources();
     }
@@ -154,10 +158,12 @@ internal sealed class MapPane : UserControl
         if(IsDisposed)return;
         var id=(_resourceType.SelectedItem as ResourceChoice)?.Id??0;
         var category=_resourceCategory.SelectedIndex==0?null:_resourceCategory.SelectedItem?.ToString();
-        var ids=(_resources?.Types??[]).Where(t=>(id==0||t.Id==id)&&(category is null||t.Category==category)).Select(t=>t.Id).ToHashSet();
+        var ids=(_resources?.Types??[]).Where(t=>(id==0||t.Id==id)&&(category is null||t.Category==category)&&MatchesKind(t)).Select(t=>t.Id).ToHashSet();
         _map.Resources=_showResources?(_resources?.Nodes??[]).Where(n=>ids.Contains(n.TemplateId)).ToArray():[];
         _selectedResource=null;_resourceDestination.Enabled=false;_map.SelectedResource=0;_map.Invalidate();
+        if(_showResources&&_resources is not null)_resourceInfo.Text=UiText.F($"{_map.Resources.Length:N0} potential locations\nHarvest readiness is not monitored.");
     }
+    private bool MatchesKind(CompanionResourceType type)=>_resourceKind.SelectedIndex switch{1=>type.Kind=="Standard",2=>type.Kind=="Special",3=>type.Kind=="Quest",_=>true};
     private void ParentMap()
     {
         if(_map.Map is null)return;

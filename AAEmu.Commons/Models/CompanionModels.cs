@@ -49,7 +49,7 @@ public sealed record CompanionMarker(uint Id, string Name, string Kind, string W
 public sealed record CompanionMapLive(DateTimeOffset CheckedAt, CompanionMarker[] Markers);
 public sealed record CompanionStreet(uint Id, string World, CompanionPoint[] Points);
 public sealed record CompanionAtlas(CompanionMap[] Maps, CompanionRoute[] Routes, CompanionStreet[] Streets = null);
-public sealed record CompanionResourceType(uint Id, string Name, string Category);
+public sealed record CompanionResourceType(uint Id, string Name, string Category, string Kind = "Standard", string Note = "");
 public sealed record CompanionResourceNode(uint Id, uint TemplateId, string World, double X, double Y, double Z);
 public sealed record CompanionResourceCatalog(CompanionResourceType[] Types, CompanionResourceNode[] Nodes,
     DateTimeOffset GeneratedAt, string Source);

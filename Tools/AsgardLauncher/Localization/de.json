@@ -316,5 +316,18 @@
   "Ear 1": "Ohr 1",
   "Ear 2": "Ohr 2",
   "Ring 1": "Ring 1",
-  "Ring 2": "Ring 2"
+  "Ring 2": "Ring 2",
+  "All resource kinds": "Alle Ressourcenarten",
+  "Standard resources": "Standardressourcen",
+  "Special resources": "Spezialressourcen",
+  "Quest-tagged resources": "Questmarkierte Ressourcen",
+  "Standard": "Standard",
+  "Special": "Spezial",
+  "Quest": "Quest",
+  "Quest-tagged herbs. Time and quest conditions are not monitored.": "Questmarkierte Kräuter. Zeit- und Questbedingungen werden nicht überwacht.",
+  "Produces Mysthrane Haradium Pack. Activity and phase requirements may apply.": "Liefert Mysthrane Haradium Pack. Aktivitäts- und Phasenbedingungen können gelten.",
+  "Marked as quest content in the game data. Availability and prerequisites are not monitored.": "In den Spieldaten als Questinhalt markiert. Verfügbarkeit und Voraussetzungen werden nicht überwacht.",
+  "Special gathering interaction. Activity and phase requirements may apply.": "Besondere Sammelinteraktion. Aktivitäts- und Phasenbedingungen können gelten.",
+  "Marine": "Marine Ressourcen",
+  "▲ Trees   ◆ Mining   ● Plants / Marine": "▲ Bäume   ◆ Bergbau   ● Pflanzen / Meer"
 }
