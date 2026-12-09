@@ -28,6 +28,9 @@ the resource type and coordinates; select a single marker for Route here. An onl
 owned character in the same world supplies the starting point; otherwise select it
 on the map. Existing detail hierarchy and street/transport routing remain in use.
 Transport overlays use opaque cyan/amber strokes with a dark outline.
+Drag with either the left or right mouse button to pan. A movement threshold separates
+dragging from short clicks, so panning does not select a resource/route point or open
+a detail map. Short clicks, double-click detail navigation and wheel zoom remain.
 
 The authenticated `resources` endpoint supplies a cached metadata catalog, loaded
 on demand by the desktop. Map drawing filters the visible area and clusters in

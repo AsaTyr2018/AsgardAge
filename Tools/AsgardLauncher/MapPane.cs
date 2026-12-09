@@ -102,7 +102,7 @@ internal sealed class MapPane : UserControl
         _selector.SelectedIndexChanged+=async(_,_)=>{if(!_preview&&_selector.SelectedItem is Choice c)await LoadMap(c.Map);};
         _map.PointPicked+=point=>{if(_pickMode==0){Detail(point);return;}if(_pickMode==1)_map.Start=point;else _map.Finish=point;_pickMode=0;_ = Recalculate();};
         _map.DetailRequested+=Detail;_map.ZoomDetailRequested+=Detail;_map.ZoomParentRequested+=_=>ParentMap();
-        _map.HoverPoint+=point=>{if(_pickMode==0)_hint.Text=$"X {point.X:N1} · Y {point.Y:N1} | Click/wheel: detail levels · Right-drag: pan";};
+        _map.HoverPoint+=point=>{if(_pickMode==0)_hint.Text=UiText.F($"X {point.X:N1} · Y {point.Y:N1} | Click/wheel: detail levels · Drag: pan");};
         ReloadLanguage();
     }
     private void Caption(ToolStripItem item,string text){_captions.Add((item,text));item.ForeColor=Color.Wheat;item.Text=UiText.T(text);}

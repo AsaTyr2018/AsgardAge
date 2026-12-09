@@ -42,6 +42,8 @@ internal sealed class MapCanvas : Control
     private float _zoom = 1;
     private PointF _pan;
     private Point? _drag;
+    private Point? _press;
+    private bool _panning,_suppressClick;
     private readonly ToolTip _tip = new();
     private readonly System.Windows.Forms.Timer _singleClick = new() { Interval = SystemInformation.DoubleClickTime };
     private CompanionPoint? _pendingClick;
@@ -71,10 +73,26 @@ internal sealed class MapCanvas : Control
         if(multiplier>1 && _zoom>=1.9f && before is not null)ZoomDetailRequested?.Invoke(before);
     }
     protected override void OnMouseWheel(MouseEventArgs e) { ZoomAt(e.Delta > 0 ? 1.25f : 0.8f, e.Location);base.OnMouseWheel(e); }
-    protected override void OnMouseDown(MouseEventArgs e) { Focus();if (e.Button == MouseButtons.Right) { _drag = e.Location;Capture = true; }base.OnMouseDown(e); }
-    protected override void OnMouseUp(MouseEventArgs e) { if (e.Button == MouseButtons.Right) { _drag = null;Capture = false; }base.OnMouseUp(e); }
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        Focus();
+        if(e.Button is MouseButtons.Left or MouseButtons.Right)
+        {_press=_drag=e.Location;_panning=e.Button==MouseButtons.Right;_suppressClick=false;Capture=true;}
+        base.OnMouseDown(e);
+    }
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        if(e.Button is MouseButtons.Left or MouseButtons.Right){_drag=_press=null;_panning=false;Capture=false;Cursor=Cursors.Cross;}
+        base.OnMouseUp(e);
+    }
+    protected override void OnMouseCaptureChanged(EventArgs e)
+    {
+        if(!Capture){_drag=_press=null;_panning=false;Cursor=Cursors.Cross;}
+        base.OnMouseCaptureChanged(e);
+    }
     protected override void OnMouseClick(MouseEventArgs e)
     {
+        if(_suppressClick){_suppressClick=false;return;}
         if(e.Button==MouseButtons.Left&&_resourceHits.FirstOrDefault(h=>h.Bounds.Contains(e.Location)) is var hit&&hit.Node is not null)
         {
             _singleClick.Stop();_pendingClick=null;
@@ -84,10 +102,19 @@ internal sealed class MapCanvas : Control
         }
         if (e.Button == MouseButtons.Left && World(e.Location) is { } p) { _pendingClick=p;_singleClick.Start(); }base.OnMouseClick(e);
     }
-    protected override void OnMouseDoubleClick(MouseEventArgs e) { _singleClick.Stop();_pendingClick=null;if (World(e.Location) is { } p) DetailRequested?.Invoke(p);base.OnMouseDoubleClick(e); }
+    protected override void OnMouseDoubleClick(MouseEventArgs e) { if(_suppressClick||_panning)return;_singleClick.Stop();_pendingClick=null;if (World(e.Location) is { } p) DetailRequested?.Invoke(p);base.OnMouseDoubleClick(e); }
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        if (_drag is { } old) { _pan = new(_pan.X + e.X - old.X, _pan.Y + e.Y - old.Y);_drag = e.Location;Invalidate(); }
+        if(_drag is {} old&&_press is {} press)
+        {
+            if(!_panning&&(Math.Abs(e.X-press.X)>Math.Max(4,SystemInformation.DragSize.Width/2)||Math.Abs(e.Y-press.Y)>Math.Max(4,SystemInformation.DragSize.Height/2)))_panning=true;
+            if(_panning)
+            {
+                _suppressClick=true;_singleClick.Stop();_pendingClick=null;_hoverArea=null;_tip.Hide(this);_lastTip="";
+                _pan=new(_pan.X+e.X-old.X,_pan.Y+e.Y-old.Y);_drag=e.Location;Cursor=Cursors.SizeAll;Invalidate();
+                base.OnMouseMove(e);return;
+            }
+        }
         if (Map is null) return;
         if (World(e.Location) is { } p) { HoverPoint?.Invoke(p);var area=CompanionMapNavigation.Detail(AtlasMaps,Map,p);if(area?.Key!=_hoverArea?.Key){_hoverArea=area;Invalidate();} }
         var marker = Markers.Where(m => m.World == Map.World && (ShowPlayers || m.Kind != "Spieler"))

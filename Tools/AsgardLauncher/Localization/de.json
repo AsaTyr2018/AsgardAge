@@ -180,6 +180,7 @@
   "Click the starting point on the map.": "Startpunkt auf der Karte anklicken.",
   "Click the destination on the map.": "Zielpunkt auf der Karte anklicken.",
   "X {0} · Y {1} | Click/wheel: detail levels · Right-drag: pan": "X {0} · Y {1} | Klicken/Mausrad: Detailstufen · Rechtsziehen: Verschieben",
+  "X {0:N1} · Y {1:N1} | Click/wheel: detail levels · Drag: pan": "X {0:N1} · Y {1:N1} | Klicken/Mausrad: Detailstufen · Ziehen: Verschieben",
   "{0}: highest available original detail level.": "{0}: höchste verfügbare Original-Detailstufe.",
   "{0} · {1}×{2} · {3} detail maps": "{0} · {1}×{2} · {3} Detailkarten",
   "No owned character is online in a public world.": "Kein eigener Charakter in einer öffentlichen Welt online.",

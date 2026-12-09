@@ -98,6 +98,20 @@ internal static class WorkspaceDiagnostics
                     var resourceCanvas=Field<MapCanvas>(pane,"_map");Require(resourceCanvas.Resources.Length==2,"Resource layer missing");
                     Field<ComboBox>(pane,"_resourceCategory").SelectedIndex=2;
                     Require(resourceCanvas.Resources.Length==1&&resourceCanvas.Resources[0].TemplateId==2,"Resource category filter failed");
+                    resourceCanvas.Resources=[];resourceCanvas.ResetView();
+                    var picks=0;resourceCanvas.PointPicked+=_=>picks++;
+                    void Mouse(string method,MouseButtons button,int x,int y)=>typeof(MapCanvas).GetMethod(method,BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(resourceCanvas,[new MouseEventArgs(button,1,x,y,0)]);
+                    Mouse("OnMouseDown",MouseButtons.Left,500,250);Mouse("OnMouseMove",MouseButtons.Left,560,290);
+                    Mouse("OnMouseUp",MouseButtons.Left,560,290);Mouse("OnMouseClick",MouseButtons.Left,560,290);
+                    Require(Field<PointF>(resourceCanvas,"_pan")!=PointF.Empty,"Left mouse drag did not pan");
+                    Require(picks==0&&!Field<System.Windows.Forms.Timer>(resourceCanvas,"_singleClick").Enabled,"Drag also selected a map point");
+                    Mouse("OnMouseDown",MouseButtons.Left,500,250);Mouse("OnMouseUp",MouseButtons.Left,500,250);Mouse("OnMouseClick",MouseButtons.Left,500,250);
+                    var clickTimer=Field<System.Windows.Forms.Timer>(resourceCanvas,"_singleClick");Require(clickTimer.Enabled,"Short click was swallowed after dragging");
+                    typeof(System.Windows.Forms.Timer).GetMethod("OnTick",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(clickTimer,[EventArgs.Empty]);
+                    Require(picks==1,"Short click no longer selected a map point");
+                    var leftPan=Field<PointF>(resourceCanvas,"_pan");
+                    Mouse("OnMouseDown",MouseButtons.Right,500,250);Mouse("OnMouseMove",MouseButtons.Right,530,270);Mouse("OnMouseUp",MouseButtons.Right,530,270);
+                    Require(Field<PointF>(resourceCanvas,"_pan")!=leftPan&&picks==1,"Right-drag compatibility failed");
                 }
                 using(var characters=new CharactersPane(null!,errors.Add,_=>{},"Preview",true))
                 {
@@ -110,7 +124,7 @@ internal static class WorkspaceDiagnostics
                     Require(ReferenceEquals(sheet,Field<object>(characters,"_sheet")),"Polling recreated the character sheet");
                     UiText.SetLanguage("de");characters.ReloadLanguage();UiText.SetLanguage("en");characters.ReloadLanguage();
                 }
-                File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,firstOpen=true,conditionalPollPreservesRowsAndSelection=true,reopenForcesSnapshot=true,firstLoadFailureRecovers=true,lateFilterResponseRejected=true,disposedViewCancelled=true,virtualRows=100,snapshotUpdates30Ms=updateMs,tradeCalls=0,routeDrawerToggle=true,resourceFilters=true,characterCards=true,characterSheetPreservedOnPoll=true,mapSizes},new JsonSerializerOptions{WriteIndented=true}));
+                File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,firstOpen=true,conditionalPollPreservesRowsAndSelection=true,reopenForcesSnapshot=true,firstLoadFailureRecovers=true,lateFilterResponseRejected=true,disposedViewCancelled=true,virtualRows=100,snapshotUpdates30Ms=updateMs,tradeCalls=0,routeDrawerToggle=true,resourceFilters=true,leftDragPansWithoutClick=true,shortClickAfterDrag=true,characterCards=true,characterSheetPreservedOnPoll=true,mapSizes},new JsonSerializerOptions{WriteIndented=true}));
             }
             catch(Exception ex){File.WriteAllText(output,JsonSerializer.Serialize(new{passed=false,error=ex.ToString()}));Environment.ExitCode=1;}
             finally{host.Close();}
