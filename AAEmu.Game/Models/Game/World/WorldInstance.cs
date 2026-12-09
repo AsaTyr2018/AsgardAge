@@ -55,6 +55,8 @@ public partial class WorldInstance(WorldTemplate template, uint channelId, bool 
     /// True after <c>SpawnManager.SpawnAll</c> for this dungeon copy (warm pre-spawn or loader).
     /// </summary>
     public bool DungeonContentSpawned { get; set; }
+    /// <summary>MCP-owned developer copy; closed-zone handling is scoped to this copy only.</summary>
+    public bool IsGmTravelPreview { get; set; }
     #endregion InstanceProperties
 
     #region GameWorldInstance

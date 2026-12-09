@@ -3464,7 +3464,7 @@ public partial class Character : Unit, ICharacter
             SingletonContainer.ServiceProvider?.GetService<IFamilyManager>()?.OnCharacterRefresh(this);
         }
 
-        if (newZone is { Closed: false })
+        if (newZone is { Closed: false } || ParentWorld?.IsGmTravelPreview == true)
         {
             if (_unreleasedZoneTransportedOut != null)
             {
