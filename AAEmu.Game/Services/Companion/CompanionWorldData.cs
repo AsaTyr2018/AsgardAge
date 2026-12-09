@@ -12,11 +12,16 @@ public interface ICompanionWorldData
     CompanionMapLive Live(uint accountId);
     string Image(string key);
     CompanionProject Project();
+    CompanionResourceCatalog Resources() => null;
 }
 
 public sealed class CompanionWorldData(IWorldManager world) : ICompanionWorldData
 {
     private static string Root => Path.Combine(FileManager.AppPath, "Data", "Companion");
+    private readonly Lazy<CompanionResourceCatalog> _resources = new(() =>
+        File.Exists(Path.Combine(Root,"resources.json")) ?
+            JsonSerializer.Deserialize<CompanionResourceCatalog>(File.ReadAllText(Path.Combine(Root,"resources.json"))) : null);
+    public CompanionResourceCatalog Resources() => _resources.Value;
     private readonly Lazy<CompanionMapCatalog> _catalog = new(() =>
         JsonSerializer.Deserialize<CompanionMapCatalog>(File.ReadAllText(Path.Combine(Root, "maps.json")))
             ?? throw new IOException("Map catalog missing"));

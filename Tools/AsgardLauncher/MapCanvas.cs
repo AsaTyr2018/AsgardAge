@@ -26,6 +26,14 @@ internal sealed class MapCanvas : Control
     internal bool ShowRoutes { get; set; }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool ShowPlayers { get; set; } = true;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal CompanionResourceNode[] Resources { get; set; } = [];
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal Dictionary<uint,CompanionResourceType> ResourceTypes { get; set; } = [];
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal uint SelectedResource { get; set; }
+    public event Action<CompanionResourceNode>? ResourcePicked;
+    private readonly List<(RectangleF Bounds,CompanionResourceNode Node,int Count)> _resourceHits=[];
     public event Action<CompanionPoint>? PointPicked;
     public event Action<CompanionPoint>? DetailRequested;
     public event Action<CompanionPoint>? HoverPoint;
@@ -34,6 +42,8 @@ internal sealed class MapCanvas : Control
     private float _zoom = 1;
     private PointF _pan;
     private Point? _drag;
+    private Point? _press;
+    private bool _panning,_suppressClick;
     private readonly ToolTip _tip = new();
     private readonly System.Windows.Forms.Timer _singleClick = new() { Interval = SystemInformation.DoubleClickTime };
     private CompanionPoint? _pendingClick;
@@ -63,24 +73,62 @@ internal sealed class MapCanvas : Control
         if(multiplier>1 && _zoom>=1.9f && before is not null)ZoomDetailRequested?.Invoke(before);
     }
     protected override void OnMouseWheel(MouseEventArgs e) { ZoomAt(e.Delta > 0 ? 1.25f : 0.8f, e.Location);base.OnMouseWheel(e); }
-    protected override void OnMouseDown(MouseEventArgs e) { Focus();if (e.Button == MouseButtons.Right) { _drag = e.Location;Capture = true; }base.OnMouseDown(e); }
-    protected override void OnMouseUp(MouseEventArgs e) { if (e.Button == MouseButtons.Right) { _drag = null;Capture = false; }base.OnMouseUp(e); }
-    protected override void OnMouseClick(MouseEventArgs e) { if (e.Button == MouseButtons.Left && World(e.Location) is { } p) { _pendingClick=p;_singleClick.Start(); }base.OnMouseClick(e); }
-    protected override void OnMouseDoubleClick(MouseEventArgs e) { _singleClick.Stop();_pendingClick=null;if (World(e.Location) is { } p) DetailRequested?.Invoke(p);base.OnMouseDoubleClick(e); }
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        Focus();
+        if(e.Button is MouseButtons.Left or MouseButtons.Right)
+        {_press=_drag=e.Location;_panning=e.Button==MouseButtons.Right;_suppressClick=false;Capture=true;}
+        base.OnMouseDown(e);
+    }
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        if(e.Button is MouseButtons.Left or MouseButtons.Right){_drag=_press=null;_panning=false;Capture=false;Cursor=Cursors.Cross;}
+        base.OnMouseUp(e);
+    }
+    protected override void OnMouseCaptureChanged(EventArgs e)
+    {
+        if(!Capture){_drag=_press=null;_panning=false;Cursor=Cursors.Cross;}
+        base.OnMouseCaptureChanged(e);
+    }
+    protected override void OnMouseClick(MouseEventArgs e)
+    {
+        if(_suppressClick){_suppressClick=false;return;}
+        if(e.Button==MouseButtons.Left&&_resourceHits.FirstOrDefault(h=>h.Bounds.Contains(e.Location)) is var hit&&hit.Node is not null)
+        {
+            _singleClick.Stop();_pendingClick=null;
+            if(hit.Count>1&&_zoom<7.9f)ZoomAt(1.6f,e.Location);
+            else{SelectedResource=hit.Node.Id;ResourcePicked?.Invoke(hit.Node);Invalidate();}
+            return;
+        }
+        if (e.Button == MouseButtons.Left && World(e.Location) is { } p) { _pendingClick=p;_singleClick.Start(); }base.OnMouseClick(e);
+    }
+    protected override void OnMouseDoubleClick(MouseEventArgs e) { if(_suppressClick||_panning)return;_singleClick.Stop();_pendingClick=null;if (World(e.Location) is { } p) DetailRequested?.Invoke(p);base.OnMouseDoubleClick(e); }
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        if (_drag is { } old) { _pan = new(_pan.X + e.X - old.X, _pan.Y + e.Y - old.Y);_drag = e.Location;Invalidate(); }
+        if(_drag is {} old&&_press is {} press)
+        {
+            if(!_panning&&(Math.Abs(e.X-press.X)>Math.Max(4,SystemInformation.DragSize.Width/2)||Math.Abs(e.Y-press.Y)>Math.Max(4,SystemInformation.DragSize.Height/2)))_panning=true;
+            if(_panning)
+            {
+                _suppressClick=true;_singleClick.Stop();_pendingClick=null;_hoverArea=null;_tip.Hide(this);_lastTip="";
+                _pan=new(_pan.X+e.X-old.X,_pan.Y+e.Y-old.Y);_drag=e.Location;Cursor=Cursors.SizeAll;Invalidate();
+                base.OnMouseMove(e);return;
+            }
+        }
         if (Map is null) return;
         if (World(e.Location) is { } p) { HoverPoint?.Invoke(p);var area=CompanionMapNavigation.Detail(AtlasMaps,Map,p);if(area?.Key!=_hoverArea?.Key){_hoverArea=area;Invalidate();} }
         var marker = Markers.Where(m => m.World == Map.World && (ShowPlayers || m.Kind != "Spieler"))
             .FirstOrDefault(m => { var q = Pixel(new(m.X, m.Y));return Math.Abs(q.X-e.X) < 10 && Math.Abs(q.Y-e.Y) < 10; });
-        var text = marker is null ? _hoverArea is null ? "" : $"{_hoverArea.Name}\nClick or zoom in to open the original detail map" : $"{marker.Name} · {UiText.T(marker.Kind)}\nX {marker.X:N1} · Y {marker.Y:N1} · Z {marker.Z:N1}\n{UiText.F($"Instance {marker.Instance}")}";
+        var resource=_resourceHits.FirstOrDefault(h=>h.Bounds.Contains(e.Location));
+        var text = resource.Node is not null ? resource.Count>1 ? UiText.F($"{resource.Count} resource locations · Click to zoom") :
+            $"{ResourceTypes.GetValueOrDefault(resource.Node.TemplateId)?.Name}\n{UiText.T("Potential location · Harvest readiness unknown")}\nX {resource.Node.X:N1} · Y {resource.Node.Y:N1}" :
+            marker is null ? _hoverArea is null ? "" : $"{_hoverArea.Name}\nClick or zoom in to open the original detail map" : $"{marker.Name} · {UiText.T(marker.Kind)}\nX {marker.X:N1} · Y {marker.Y:N1} · Z {marker.Z:N1}\n{UiText.F($"Instance {marker.Instance}")}";
         if (text != _lastTip) { _tip.SetToolTip(this, UiText.T(text));_lastTip = text; }
         base.OnMouseMove(e);
     }
     protected override void OnPaint(PaintEventArgs e)
     {
-        base.OnPaint(e);var g = e.Graphics;g.SmoothingMode = SmoothingMode.AntiAlias;g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+        base.OnPaint(e);_resourceHits.Clear();var g = e.Graphics;g.SmoothingMode = SmoothingMode.AntiAlias;g.InterpolationMode=InterpolationMode.HighQualityBicubic;
         if (Map is null || Texture is null) { g.DrawString(UiText.T("Loading map …"), Font, Brushes.Wheat, 24, 24);return; }
         var rect = ImageRect();g.DrawImage(Texture, rect);g.SetClip(rect);
         void Line(CompanionPoint[] points, Color color, float width, bool dash = false)
@@ -88,7 +136,11 @@ internal sealed class MapCanvas : Control
         if (ShowRoutes)
         foreach (var route in Routes.Where(r => r.World == Map.World))
         {
-            foreach (var segment in route.Segments) Line(segment, route.Kind == "Luftschiff" ? Color.FromArgb(70, 35, 155, 210) : Color.FromArgb(65, 110, 75, 30), 1);
+            foreach (var segment in route.Segments)
+            {
+                Line(segment,Color.FromArgb(235,12,30,37),5);
+                Line(segment,route.Kind=="Luftschiff"?Color.FromArgb(255,60,207,255):Color.FromArgb(255,255,177,70),2.6f);
+            }
         }
         if(_hoverArea is not null)
         {
@@ -99,6 +151,25 @@ internal sealed class MapCanvas : Control
         {
             Line(leg.Points,Color.FromArgb(180,30,39,40),8);
             Line(leg.Points,leg.Mode.StartsWith("Zu Fuß")||leg.Mode.StartsWith("Zugang")?Color.FromArgb(255,255,215,75):Color.FromArgb(255,40,190,245),4,leg.Mode.StartsWith("Zugang"));
+        }
+        // Fixed screen-space bins keep the world overview readable without loading any zones.
+        foreach(var cluster in Resources.Where(n=>n.World==Map.World)
+            .Select(n=>(Node:n,Pixel:Pixel(new(n.X,n.Y))))
+            .Where(n=>ClientRectangle.Contains(Point.Round(n.Pixel))&&rect.Contains(n.Pixel))
+            .GroupBy(n=>((int)(n.Pixel.X/26),(int)(n.Pixel.Y/26))))
+        {
+            var count=cluster.Count();var node=cluster.First().Node;
+            var p=new PointF(cluster.Average(n=>n.Pixel.X),cluster.Average(n=>n.Pixel.Y));
+            var category=ResourceTypes.GetValueOrDefault(node.TemplateId)?.Category;
+            using var brush=new SolidBrush(category=="Mining"?Color.FromArgb(245,179,211,240):category=="Trees"?Color.FromArgb(245,70,181,99):Color.FromArgb(245,217,177,247));
+            var size=count>1?18:12;var bounds=new RectangleF(p.X-size/2f,p.Y-size/2f,size,size);
+            g.FillEllipse(Brushes.Black,bounds.X-2,bounds.Y-2,size+4,size+4);
+            if(category=="Mining"&&count==1)g.FillPolygon(brush,new PointF[]{new(p.X,p.Y-7),new(p.X+7,p.Y),new(p.X,p.Y+7),new(p.X-7,p.Y)});
+            else if(category=="Trees"&&count==1)g.FillPolygon(brush,new PointF[]{new(p.X,p.Y-8),new(p.X+7,p.Y+6),new(p.X-7,p.Y+6)});
+            else g.FillEllipse(brush,bounds);
+            if(count>1)TextRenderer.DrawText(g,count.ToString(),Font,Rectangle.Round(bounds),Color.Black,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPadding|TextFormatFlags.PreserveGraphicsClipping);
+            if(node.Id==SelectedResource){using var selected=new Pen(Color.White,2);g.DrawEllipse(selected,p.X-11,p.Y-11,22,22);}
+            _resourceHits.Add((new(bounds.X-4,bounds.Y-4,bounds.Width+8,bounds.Height+8),node,count));
         }
         // Transport names belong in hover details. Cluster nearby motors instead
         // of painting dozens of overlapping IDs over the underlying map labels.

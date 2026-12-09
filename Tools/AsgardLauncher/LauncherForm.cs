@@ -35,6 +35,7 @@ internal sealed class LauncherForm : Form
     private AuctionPane? _auctionPane;
     private ProjectPane? _projectPane;
     private JournalPane? _journal;
+    private CharactersPane? _charactersPane;
     private bool _journalLoaded;
     private Label[] _overviewValues=[];
     private Label? _wallet;
@@ -81,7 +82,7 @@ internal sealed class LauncherForm : Form
                     _settings=_settings with{Language=picker.SelectedIndex==1?"de":"en"};_settings.Save();
                     _generation++;UiText.SetLanguage(_settings.Language);
                     foreach(var other in _languagePickers.ToArray())if(!other.IsDisposed)other.SelectedIndex=UiText.Language=="de"?1:0;
-                    _overviewAt=DateTime.MinValue;_projectPane?.ReloadLanguage();_mapPane?.ReloadLanguage();_auctionPane?.ReloadLanguage();
+                    _overviewAt=DateTime.MinValue;_projectPane?.ReloadLanguage();_mapPane?.ReloadLanguage();_auctionPane?.ReloadLanguage();_charactersPane?.ReloadLanguage();
                     if(_session is not null)
                     {
                         if(_journal is not null&&_page=="items")await _journal.ReloadLanguage();
@@ -170,16 +171,25 @@ internal sealed class LauncherForm : Form
     {
         _generation++;_page=page;_grid=null;_pagination=null;
         _status.Text="Connected · Live updates every 5 seconds";
-        Clear(_body);_mapPane=null;_auctionPane=null;_projectPane=null;_journal=null;_journalLoaded=false;
+        Clear(_body);_mapPane=null;_auctionPane=null;_projectPane=null;_journal=null;_charactersPane=null;_journalLoaded=false;
         _body.Padding=page=="map"?new Padding(12,0,12,4):new Padding(24,0,24,12);
         foreach(var (key,button) in _navigation){button.BackColor=key==page?Gold:PanelColor;button.ForeColor=key==page?Ink:Paper;}
         if(page=="overview"){ShowOverview();return;}
         if(page=="settings"){ShowSettings();return;}
         void Error(Exception ex){if(ex is UnauthorizedAccessException)ShowLogin();if(!IsDisposed)_status.Text=ex.Message;}
         if(page=="auctions"){_auctionPane=new AuctionPane(_api,Error,_preview);_body.Controls.Add(_auctionPane);return;}
-        if(page=="map"){_mapPane=new MapPane(_api);_body.Controls.Add(_mapPane);return;}
+        if(page=="map"){_mapPane=new MapPane(_api,Error);_body.Controls.Add(_mapPane);return;}
         if(page=="items"){_journal=new JournalPane(_api,Error,_preview);_body.Controls.Add(_journal);return;}
         if(page=="project"){_projectPane=new ProjectPane(_api);_body.Controls.Add(_projectPane);return;}
+        if(page=="characters")
+        {
+            _charactersPane=new CharactersPane(_api,Error,id=>_ = Run(async()=>
+            {
+                Navigate("items");var journal=_journal!;await journal.LoadItems();
+                if(journal.IsDisposed)return;_journalLoaded=true;await journal.OpenItem(id);
+            }),_session?.Username??"",_preview);
+            _body.Controls.Add(_charactersPane);if(_overview is not null)_charactersPane.Display(_overview.Characters);return;
+        }
         var layout=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Margin=Padding.Empty};
         layout.ColumnStyles.Add(new(SizeType.Percent,100));layout.RowStyles.Add(new(SizeType.Absolute,68));layout.RowStyles.Add(new(SizeType.Percent,100));layout.RowStyles.Add(new(SizeType.Absolute,36));
         layout.Controls.Add(Label("My characters\nYour characters · Saved values when offline, live when online",13,Gold),0,0);
@@ -282,7 +292,7 @@ internal sealed class LauncherForm : Form
             if (generation != _generation) return;
             if (page == "overview") UpdateOverview();
             else if (page == "characters")
-            { Rows(_overview!.Characters.Select(c => ((object)c.Id, new object[] { c.Name, c.Level, c.Race, c.Abilities, Money(c.Money), Money(c.BankMoney), c.Online ? $"Online · Zone {c.ZoneId}" : "Offline" }, $"Character ID {c.Id}\n{c.Abilities}")));_pagination!.Text = $"{_overview.Characters.Length} owned characters"; }
+            {if(_charactersPane is {} characters){characters.Display(_overview!.Characters);await characters.RefreshLive();if(generation!=_generation)return;}}
             else if (page == "items" && _journal is not null && !_journalLoaded)
             {var journal=_journal;await journal.LoadItems();if(generation!=_generation)return;_journalLoaded=true;}
             else if (page == "map" && _mapPane is not null) await _mapPane.RefreshLive();
@@ -339,6 +349,7 @@ internal sealed class LauncherForm : Form
                 using var data=System.Text.Json.JsonDocument.Parse(File.ReadAllText(dataFile));
                 var atlas=System.Text.Json.JsonSerializer.Deserialize<CompanionAtlas>(data.RootElement.GetProperty("Atlas").GetRawText())!;
                 _mapPane!.Preview(atlas,previewImage,mapKey);
+                if(data.RootElement.TryGetProperty("Resources",out var resourceData))_mapPane.PreviewResources(System.Text.Json.JsonSerializer.Deserialize<CompanionResourceCatalog>(resourceData.GetRawText())!);
             }
             if(page=="project" && dataFile is not null)
                 _projectPane!.Display(CompanionProjectPresentation.Display(System.Text.Json.JsonSerializer.Deserialize<CompanionProject>(File.ReadAllText(dataFile))!,language));
@@ -354,7 +365,7 @@ internal sealed class LauncherForm : Form
                 if(!ReferenceEquals(existing,_body.Controls[0])||existing.IsDisposed)throw new InvalidOperationException("Overview recreated on refresh");
             }
             if (page == "auctions") _auctionPane!.SetPreview(new(Enumerable.Range(1, 15).Select(i => new CompanionAuction((ulong)i, (uint)(1000+i), new[] { "Lumber", "Stone Brick", "Iron Ingot", "Scroll: Farm Freighter", "Stormwraith Kirin" }[(i-1)%5], i%8, 15, "Materials", 100, 15000, 0, 35000, "AsgardMarket", true, DateTimeOffset.Now.AddMinutes(-i), DateTimeOffset.Now.AddHours(20))).ToArray(), 2000, 1, 100, DateTimeOffset.Now),_overview);
-            if (page == "characters") Rows(_overview.Characters.Select(c => ((object)c.Id, new object[] { c.Name, c.Level, c.Race, c.Abilities, Money(c.Money), Money(c.BankMoney), "Offline" }, "Preview")));
+            if (page == "characters" && dataFile is not null)_charactersPane!.PreviewDetail(System.Text.Json.JsonSerializer.Deserialize<CompanionCharacterDetail>(File.ReadAllText(dataFile))!,mapsDirectory);
         }
         StartPosition = FormStartPosition.Manual;Location = new Point(-20000, -20000);Show();Application.DoEvents();PerformLayout();
         using var bitmap = new Bitmap(Width, Height);DrawToBitmap(bitmap, new Rectangle(0, 0, Width, Height));bitmap.Save(path);Close();

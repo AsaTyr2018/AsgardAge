@@ -3,6 +3,7 @@ using System.Text;
 using AAEmu.Game.Core.Managers;
 using AAEmu.Game.Core.Managers.World;
 using AAEmu.Game.Models.Game.Char;
+using AAEmu.Game.Models.Game.Items;
 using AAEmu.Game.Models.Game.Items.Templates;
 using AAEmu.Game.Models.StaticValues;
 using AAEmu.Commons.Utils.DB;
@@ -15,11 +16,67 @@ public interface ICompanionData
     CompanionOverview Overview(uint accountId, string username);
     CompanionPage<CompanionAuction> Auctions(CompanionQuery query);
     CompanionPage<CompanionItem> Items(CompanionQuery query);
+    CompanionCharacterDetail Character(uint accountId, uint characterId, string language) => null;
 }
 
 public sealed class CompanionData(IWorldManager world, IAuctionManager auctions, IItemManager items,
     ILocalizationManager localization, IAccountManager accounts, CompanionItemCatalog catalog = null) : ICompanionData
 {
+    public CompanionCharacterDetail Character(uint accountId, uint characterId, string language)
+    {
+        // Ownership is checked against persistence before looking at live state or equipment.
+        // Never load a Character merely to inspect it: Load has gameplay side effects.
+        using var connection = MySQL.CreateConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT name,level,race,gender,ability1,ability2,ability3,money,money2,zone_id,experience,hp,mp,honor_point,vocation_point FROM characters WHERE id=@id AND account_id=@account AND deleted=0 LIMIT 1";
+        command.Parameters.AddWithValue("@id",characterId);command.Parameters.AddWithValue("@account",accountId);
+        using var reader = command.ExecuteReader();
+        if(!reader.Read())return null;
+        var live=world.GetCharacterById(characterId);
+        if(live?.AccountId!=accountId)live=null;
+        var summary=new CompanionCharacter(characterId,live?.Name??reader.GetString(0),live?.Level??reader.GetInt32(1),
+            live?.Race.ToString()??((Race)reader.GetInt32(2)).ToString(),
+            live is null ? $"{Ability(reader.GetInt32(4))} / {Ability(reader.GetInt32(5))} / {Ability(reader.GetInt32(6))}" :
+                $"{Ability((int)live.Ability1)} / {Ability((int)live.Ability2)} / {Ability((int)live.Ability3)}",
+            live?.Money??reader.GetInt64(7),live?.Money2??reader.GetInt64(8),live is not null,live?.Transform.ZoneId??reader.GetUInt32(9));
+        var stats=new List<CompanionCharacterStat>{new("Health",live?.Hp??reader.GetInt32(11),live is null?"saved":"live"),
+            new("Mana",live?.Mp??reader.GetInt32(12),live is null?"saved":"live")};
+        if(live is not null)
+        {
+            stats.AddRange([new("Maximum health",live.MaxHp,"live"),new("Maximum mana",live.MaxMp,"live"),
+                new("Strength",live.Str,"live"),new("Agility",live.Dex,"live"),new("Stamina",live.Sta,"live"),
+                new("Intelligence",live.Int,"live"),new("Spirit",live.Spi,"live"),new("Physical defense",live.Armor,"live"),
+                new("Magic defense",live.MagicResistance,"live"),new("Equipment score",live.GearScore,"live")]);
+        }
+        var gender=live?.Gender.ToString()??((Gender)reader.GetInt32(3)).ToString();
+        var experience=live?.Experience??reader.GetInt32(10);
+        var honor=live?.HonorPoint??reader.GetInt32(13);var vocation=live?.VocationPoint??reader.GetInt32(14);
+        reader.Close();
+        var gear=new List<CompanionEquipment>();
+        var container=items.FindItemContainerFor(characterId,SlotType.Equipment,0);
+        if(container is not null)
+        {
+            lock(live?.Inventory?.MutationSyncRoot??container)
+                foreach(var item in container.Items.Where(i=>i is not null).OrderBy(i=>i.Slot))
+                    AddGear(item.Slot,item.TemplateId,item.Grade);
+        }
+        else
+        {
+            // Read only; do not create an equipment container for an offline account.
+            using var equipment=connection.CreateCommand();
+            equipment.CommandText="SELECT i.slot,i.template_id,i.grade FROM items i JOIN item_containers c ON c.container_id=i.container_id WHERE c.owner_id=@owner AND c.mate_id=0 AND c.slot_type=1 AND i.slot_type=1 ORDER BY i.slot LIMIT 28";
+            equipment.Parameters.AddWithValue("@owner",characterId);
+            using var rows=equipment.ExecuteReader();
+            while(rows.Read())AddGear(rows.GetInt32(0),rows.GetUInt32(1),rows.GetInt32(2));
+        }
+        return new(summary,gender,experience,honor,vocation,stats.ToArray(),gear.ToArray(),DateTimeOffset.UtcNow);
+        void AddGear(int slot,uint templateId,int grade)
+        {
+            var t=items.GetTemplate(templateId);var entry=catalog?.Find(templateId,language);
+            gear.Add(new(slot,((EquipmentItemSlot)slot).ToString(),templateId,entry?.Name??(t is null?$"Item #{templateId}":Name(t,language)),
+                entry?.IconId??0,grade,t?.LevelRequirement??0,t?.Level??0));
+        }
+    }
     public CompanionOverview Overview(uint accountId, string username)
     {
         var online = world.GetAllCharacters();

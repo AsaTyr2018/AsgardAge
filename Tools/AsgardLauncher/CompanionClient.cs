@@ -59,6 +59,8 @@ internal sealed class CompanionClient : IDisposable, ICompanionAuctionClient
         finally { _token = null;_auctionEtag = _auctionUrl = null; }
     }
     public Task<CompanionOverview> Overview(CancellationToken ct = default) => Get<CompanionOverview>("me", ct);
+    public Task<CompanionCharacterDetail> Character(uint id,CancellationToken ct=default) => Get<CompanionCharacterDetail>("characters/"+id+"?lang="+UiText.Language,ct);
+    public Task<CompanionResourceCatalog> Resources(CancellationToken ct=default) => Get<CompanionResourceCatalog>("resources",ct);
     public Task<CompanionAtlas> Atlas() => Get<CompanionAtlas>("maps");
     public Task<CompanionMapLive> MapLive() => Get<CompanionMapLive>("maps/live");
     public Task<CompanionProject> Project() => Get<CompanionProject>("project?lang="+UiText.Language);
