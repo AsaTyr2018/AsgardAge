@@ -80,7 +80,7 @@ public static class CompanionStreetPlanner
         {
             var vehicle=new Dictionary<(long,long),int>();
             int RideNode(CompanionPoint p){var key=((long)Math.Round(p.X*10),(long)Math.Round(p.Y*10));if(!vehicle.TryGetValue(key,out var n))vehicle[key]=n=Plain(p);return n;}
-            foreach(var segment in route.Segments.Where(s=>s.Length>=2))
+            foreach(var segment in route.Segments.Concat(route.Connections??[]).Where(s=>s.Length>=2))
                 Link(RideNode(segment[0]),RideNode(segment[^1]),route.Kind+" · "+route.Name,route.Speed,true,!route.Cyclic,shape:segment);
             foreach(var stop in route.Stops??[])
             {

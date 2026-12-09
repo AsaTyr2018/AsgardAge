@@ -43,14 +43,21 @@ public sealed record CompanionMap(string Key, string Name, string World, string 
 public sealed record CompanionMapCatalog(CompanionMap[] Maps, uint[] TransferIds);
 public sealed record CompanionPoint(double X, double Y);
 public sealed record CompanionRoute(uint Id, string Name, string Kind, string World, double Speed,
-    CompanionPoint[][] Segments, CompanionPoint[] Stops, bool Cyclic = false, double BoardingSeconds = 120);
+    CompanionPoint[][] Segments, CompanionPoint[] Stops, bool Cyclic = false, double BoardingSeconds = 120,
+    CompanionPoint[][] Connections = null);
 public sealed record CompanionMarker(uint Id, string Name, string Kind, string World, uint Instance,
     double X, double Y, double Z, bool Mine);
 public sealed record CompanionMapLive(DateTimeOffset CheckedAt, CompanionMarker[] Markers);
 public sealed record CompanionStreet(uint Id, string World, CompanionPoint[] Points);
 public sealed record CompanionAtlas(CompanionMap[] Maps, CompanionRoute[] Routes, CompanionStreet[] Streets = null);
 public sealed record CompanionResourceType(uint Id, string Name, string Category, string Kind = "Standard", string Note = "");
-public sealed record CompanionResourceNode(uint Id, uint TemplateId, string World, double X, double Y, double Z);
+// MapWorld is the client's cartographic group, not a simulation world. For example,
+// Garden placements physically belong to main_world but use the separate Garden map.
+public sealed record CompanionResourceNode(uint Id, uint TemplateId, string World, double X, double Y, double Z,
+    string MapWorld = "", uint ZoneKey = 0)
+{
+    public string DisplayWorld => string.IsNullOrEmpty(MapWorld) ? World : MapWorld;
+}
 public sealed record CompanionResourceCatalog(CompanionResourceType[] Types, CompanionResourceNode[] Nodes,
     DateTimeOffset GeneratedAt, string Source);
 public sealed record CompanionProjectTask(string Id, string Milestone, string Title, string Status,
