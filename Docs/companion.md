@@ -1,5 +1,31 @@
 ## Companion
 
+### Native map ownership and transport strokes (0.6.2)
+
+Resource nodes keep their physical World and coordinates. MapWorld identifies
+the client's cartographic world group, and ZoneKey records the native zone key.
+Garden of the Gods is stored in the main_world level pack but drawn on its own
+garden_world map. The matching export assigns 499 Garden flowers to that map;
+all 18,923 IDs and physical locations are preserved, including marine resources.
+Old nodes without MapWorld continue to display using World.
+
+The type manifest now includes MapWorldsByZoneKey from the matching gameplay
+database. The placement exporter resolves the explicit 64 m sectors in world.xml,
+including partial cells and their authored order. It does not infer ownership
+from overlapping map rectangles, resource names or coordinates alone. Regenerate
+the manifest before exporting; legacy manifests without assignments are rejected.
+
+Transport overlays draw every dark casing before any colored center, using round
+caps and joins. Closely adjacent return paths no longer erase earlier route
+colors. Native path vertices and segment boundaries are retained. The API also
+exports Connections for the actual cyclic runtime transitions: TransferSpawner
+orders the parts, and Transfer.NextPoint drives to the next part's first vertex,
+including the last-to-first transition. Both rendering and planning use these
+directed links. They are exported only for a complete route in one physical world;
+there is no nearest-neighbor stitching or joining unrelated routes. Old API data
+without Connections remains compatible. Workspace diagnostics check both stroke
+orders and isolate Garden resources without changing their physical world.
+
 ### Standard, special and quest-tagged gathering (0.6.1)
 
 The resource drawer now intersects two independent filters: resource kind

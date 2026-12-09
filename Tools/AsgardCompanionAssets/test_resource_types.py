@@ -3,10 +3,26 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
-from resource_types import classify, export
+from resource_types import classify, export, map_worlds
 
 
 class ResourceClassificationTests(unittest.TestCase):
+    def test_map_worlds_follow_native_zone_keys_and_continent_ancestry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "game.sqlite3"
+            with sqlite3.connect(path) as db:
+                db.executescript("""
+                    CREATE TABLE world_groups(id INTEGER,name TEXT,map_target_id INTEGER,map_target_type TEXT);
+                    CREATE TABLE zone_groups(id INTEGER,target_id INTEGER);
+                    CREATE TABLE zones(id INTEGER,zone_key INTEGER,group_id INTEGER);
+                    INSERT INTO world_groups VALUES(2,'main_world',1,'WorldGroup'),
+                        (4,'east',2,'WorldGroup'),(7,'garden_world',110,'ZoneGroup');
+                    INSERT INTO zone_groups VALUES(9,4),(133,7),(134,7);
+                    INSERT INTO zones VALUES(100,196,9),(294,378,133),(297,382,133),(295,379,134);
+                """)
+            db.close()
+            self.assertEqual(map_worlds(path), {"378":"garden_world","382":"garden_world","379":"garden_world"})
+
     def test_scenery_corpses_and_ambiguous_interactions_are_excluded(self):
         self.assertIsNone(classify(5389, 25, set(), True, True))
         self.assertIsNone(classify(999, 11, {5}, True, True))

@@ -68,7 +68,35 @@ def export(database, names_path):
     return result
 
 
+def map_worlds(database):
+    """Native zone keys belonging to a separate cartographic world group.
+
+    Continents inherit main_world. Garden is a map group within main_world's
+    native level pack; neither rectangles nor item-template guesses identify it.
+    """
+    with closing(sqlite3.connect(Path(database).resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        worlds = {r[0]: r[1:] for r in db.execute(
+            "SELECT id,name,map_target_id,map_target_type FROM world_groups")}
+        result = {}
+        for zone, group in db.execute("""SELECT z.zone_key,g.target_id FROM zones z
+                JOIN zone_groups g ON g.id=z.group_id WHERE z.zone_key IS NOT NULL"""):
+            seen = set()
+            while group in worlds and group not in seen:
+                seen.add(group)
+                name, parent, kind = worlds[group]
+                if name.endswith("_world"):
+                    if name != "main_world":
+                        previous = result.setdefault(str(zone), name)
+                        if previous != name:
+                            raise ValueError(f"Conflicting map groups for zone key {zone}")
+                    break
+                if kind != "WorldGroup":
+                    break
+                group = parent
+        return result
+
+
 if __name__ == "__main__":
     types = export(*sys.argv[1:3])
-    Path(sys.argv[3]).write_text(json.dumps({"Types": types}, ensure_ascii=False), encoding="utf-8")
+    Path(sys.argv[3]).write_text(json.dumps({"Types": types, "MapWorldsByZoneKey": map_worlds(sys.argv[1])}, ensure_ascii=False), encoding="utf-8")
     print(f"Exported {len(types)} resource types.")

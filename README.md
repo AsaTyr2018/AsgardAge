@@ -9,7 +9,7 @@ group of players. The focus is exploring, building and trading together, backed
 by practical server administration. Loyalty and marketplace content are intended
 to be earned without real-money purchases. Player access remains internal.
 
-**Status: December 9, 2026 · Companion 0.6.1 · active playtesting.**
+**Status: December 10, 2026 · Companion 0.6.2 · active playtesting.**
 The project was previously called Asgard. Its name is now **AsgardAge**; visible
 in-game and companion branding will follow the current player test. Technical
 AAEmu names remain in place for compatibility.

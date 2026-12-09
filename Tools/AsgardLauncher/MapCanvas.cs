@@ -137,15 +137,17 @@ internal sealed class MapCanvas : Control
         if (Map is null || Texture is null) { g.DrawString(UiText.T("Loading map …"), Font, Brushes.Wheat, 24, 24);return; }
         var rect = ImageRect();g.DrawImage(Texture, rect);g.SetClip(rect);
         void Line(CompanionPoint[] points, Color color, float width, bool dash = false)
-        { if (points.Length < 2) return;using var pen = new Pen(color, width);if (dash) pen.DashStyle = DashStyle.Dash;g.DrawLines(pen, points.Select(Pixel).ToArray()); }
+        { if (points.Length < 2) return;using var pen = new Pen(color, width){StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round};if (dash) pen.DashStyle = DashStyle.Dash;g.DrawLines(pen, points.Select(Pixel).ToArray()); }
         if (ShowRoutes)
-        foreach (var route in Routes.Where(r => r.World == Map.World))
         {
-            foreach (var segment in route.Segments)
-            {
-                Line(segment,Color.FromArgb(235,12,30,37),5);
-                Line(segment,route.Kind=="Luftschiff"?Color.FromArgb(255,60,207,255):Color.FromArgb(255,255,177,70),2.6f);
-            }
+            // Outline the entire network before painting any centers. A later
+            // return path's casing must never erase the outbound path's color.
+            var routes=Routes.Where(r=>r.World==Map.World).ToArray();
+            foreach(var route in routes)
+                foreach(var segment in route.Segments.Concat(route.Connections??[]))Line(segment,Color.FromArgb(235,12,30,37),5);
+            foreach(var route in routes.OrderBy(r=>r.Kind=="Luftschiff"))
+                foreach(var segment in route.Segments.Concat(route.Connections??[]))
+                    Line(segment,route.Kind=="Luftschiff"?Color.FromArgb(255,60,207,255):Color.FromArgb(255,255,177,70),2.6f);
         }
         if(_hoverArea is not null)
         {
@@ -158,7 +160,7 @@ internal sealed class MapCanvas : Control
             Line(leg.Points,leg.Mode.StartsWith("Zu Fuß")||leg.Mode.StartsWith("Zugang")?Color.FromArgb(255,255,215,75):Color.FromArgb(255,40,190,245),4,leg.Mode.StartsWith("Zugang"));
         }
         // Fixed screen-space bins keep the world overview readable without loading any zones.
-        foreach(var cluster in Resources.Where(n=>n.World==Map.World)
+        foreach(var cluster in Resources.Where(n=>n.DisplayWorld==Map.World)
             .Select(n=>(Node:n,Pixel:Pixel(new(n.X,n.Y))))
             .Where(n=>ClientRectangle.Contains(Point.Round(n.Pixel))&&rect.Contains(n.Pixel))
             .GroupBy(n=>((int)(n.Pixel.X/26),(int)(n.Pixel.Y/26))))

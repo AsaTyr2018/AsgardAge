@@ -76,6 +76,29 @@ internal static class WorkspaceDiagnostics
                 var pending=leaving.RefreshLive();leaving.Dispose();Require(source.LastToken.IsCancellationRequested,"Leaving did not cancel its request");
                 completion.SetResult(Page());await pending;
                 Require(errors.Count==1,"Disposed view tried to apply a late response");
+                // Neighboring return paths used to erase an earlier path's colored
+                // center with their dark casing. Both input orders must stay legible.
+                using(var overlay=new MapCanvas{Size=new Size(1000,600),Map=new("test","Test","main_world","",0,0,1000,600,1000,600),ShowRoutes=true})
+                using(var background=new Bitmap(1000,600))
+                using(var frame=new Bitmap(1000,600))
+                {
+                    overlay.Texture=background;
+                    var outbound=new CompanionRoute(1,"Out","Luftschiff","main_world",10,[[new(100,300),new(900,300)]],[]);
+                    var inbound=outbound with{Id=2,Segments=[[new(900,302),new(100,302)]]};
+                    foreach(var order in new[]{new[]{outbound,inbound},new[]{inbound,outbound}})
+                    {
+                        overlay.Routes=order;overlay.DrawToBitmap(frame,overlay.ClientRectangle);
+                        for(var x=140;x<860;x++)
+                        {var c=frame.GetPixel(x,300);Require(c.B>220&&c.G>150&&c.R<100,"Return-path casing erased a transport route");}
+                    }
+                    overlay.ShowRoutes=false;overlay.ResourceTypes=new(){[1]=new(1,"Flower","Plants")};
+                    overlay.Resources=[new(1,1,"main_world",300,300,0),new(2,1,"main_world",700,300,0,"garden_world",378)];
+                    overlay.DrawToBitmap(frame,overlay.ClientRectangle);
+                    var hits=Field<List<(RectangleF Bounds,CompanionResourceNode Node,int Count)>>(overlay,"_resourceHits");
+                    Require(hits.Count==1&&hits[0].Node.Id==1,"Garden resource leaked onto Erenor");
+                    overlay.Map=overlay.Map with{World="garden_world"};overlay.DrawToBitmap(frame,overlay.ClientRectangle);
+                    Require(hits.Count==1&&hits[0].Node.Id==2&&hits[0].Node.World=="main_world","Garden resource missing or physical world changed");
+                }
                 var atlas=new CompanionAtlas([new("w2","Erenor","main_world","",0,0,4096,4096,928,556),new("z9","Mahadevi","main_world","w2",0,0,4096,4096,928,556)],[],[new(1,"main_world",[new(1200,1600),new(2800,2400)])]);
                 using var texture=new Bitmap(928,556);
                 var mapSizes=new List<object>();
@@ -130,7 +153,7 @@ internal static class WorkspaceDiagnostics
                     Require(ReferenceEquals(sheet,Field<object>(characters,"_sheet")),"Polling recreated the character sheet");
                     UiText.SetLanguage("de");characters.ReloadLanguage();UiText.SetLanguage("en");characters.ReloadLanguage();
                 }
-                File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,firstOpen=true,conditionalPollPreservesRowsAndSelection=true,reopenForcesSnapshot=true,firstLoadFailureRecovers=true,lateFilterResponseRejected=true,disposedViewCancelled=true,virtualRows=100,snapshotUpdates30Ms=updateMs,tradeCalls=0,routeDrawerToggle=true,resourceFilters=true,leftDragPansWithoutClick=true,shortClickAfterDrag=true,characterCards=true,characterSheetPreservedOnPoll=true,mapSizes},new JsonSerializerOptions{WriteIndented=true}));
+                File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,firstOpen=true,conditionalPollPreservesRowsAndSelection=true,reopenForcesSnapshot=true,firstLoadFailureRecovers=true,lateFilterResponseRejected=true,disposedViewCancelled=true,virtualRows=100,snapshotUpdates30Ms=updateMs,tradeCalls=0,routeDrawerToggle=true,resourceFilters=true,returnPathColorPreserved=true,gardenResourcesIsolated=true,physicalResourceWorldPreserved=true,leftDragPansWithoutClick=true,shortClickAfterDrag=true,characterCards=true,characterSheetPreservedOnPoll=true,mapSizes},new JsonSerializerOptions{WriteIndented=true}));
             }
             catch(Exception ex){File.WriteAllText(output,JsonSerializer.Serialize(new{passed=false,error=ex.ToString()}));Environment.ExitCode=1;}
             finally{host.Close();}
