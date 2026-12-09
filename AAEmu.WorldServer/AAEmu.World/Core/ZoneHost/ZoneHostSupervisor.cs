@@ -200,7 +200,11 @@ public sealed class ZoneHostSupervisor : IDisposable
         return false;
     }
 
-    public bool TryStart(WorldInstance world)
+    public bool TryStart(WorldInstance world) => TryStartCore(world, null);
+
+    public bool TryStartPreview(WorldInstance world, uint zoneKey) => TryStartCore(world, zoneKey);
+
+    private bool TryStartCore(WorldInstance world, uint? zoneKey)
     {
         if (world == null)
             return false;
@@ -211,6 +215,12 @@ public sealed class ZoneHostSupervisor : IDisposable
         }
 
         var zoneName = world.Template?.Name;
+        if (zoneKey.HasValue)
+        {
+            if (world.Template?.XmlWorldZones == null || !world.Template.XmlWorldZones.TryGetValue(zoneKey.Value, out var zone))
+                return false;
+            zoneName = zone.Name;
+        }
         if (string.IsNullOrWhiteSpace(zoneName))
         {
             Logger.Error("ZoneHost start refused — world {0} has no template name", world.Id);

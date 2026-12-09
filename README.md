@@ -25,7 +25,7 @@ explicitly; this repository does not claim every game string has been translated
 | --- | --- |
 | Server | .NET 10, MySQL and native Windows zone hosts for ArcheAge 10.x |
 | Worlds | 133 regular main-world zones available on demand; Mirage Isle as a separate shopping world |
-| Administration | Direct HTTPS GM MCP with 22 tools for status, characters, inventory, teleports, Loyalty and the roadmap |
+| Administration | Direct HTTPS GM MCP for status, characters, inventory, Loyalty, the roadmap and [cross-world developer-map travel](Docs/gm-travel.md) with persisted return points |
 | Auction house | A bot target of 2,000 listings, replenishment and limited buying of suitable player offers |
 | Marketplace | Curated useful and decorative products, Loyalty variants and free timed rewards |
 | Companion | English/German interface, login, Windows password storage, character/account data, game launch and project monitor |
