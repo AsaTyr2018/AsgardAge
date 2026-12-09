@@ -61,6 +61,8 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
                 config.Companion.LoginHost, config.Companion.LoginPort, config.Id));
         }).RequireRateLimiting("companion-auth");
         app.MapGet("/companion/me", (HttpContext ctx) => Results.Ok(data.Overview(Identity(ctx).AccountId, Identity(ctx).Username)));
+        app.MapGet("/companion/characters/{id}", (uint id,HttpContext ctx) => Language(ctx) is not { } language ? Results.BadRequest() :
+            data.Character(Identity(ctx).AccountId,id,language) is { } character ? Results.Ok(character) : Results.NotFound());
         app.MapGet("/companion/auctions", (HttpContext ctx) =>
         {
             var query = Query(ctx);if (query is null) return Results.BadRequest();
@@ -75,6 +77,7 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
             catalog?.Detail(id,language) is { } detail ? Results.Ok(detail) : Results.NotFound());
         app.MapGet("/companion/icons/{id}", (uint id) => catalog?.Icon(id) is { } file ? Results.File(file,"image/png") : Results.NotFound());
         app.MapGet("/companion/maps", () => atlas is null ? Results.NotFound() : Results.Ok(atlas.Atlas()));
+        app.MapGet("/companion/resources", () => atlas?.Resources() is { } resources ? Results.Ok(resources) : Results.NotFound());
         app.MapGet("/companion/maps/live", (HttpContext ctx) => atlas is null ? Results.NotFound() : Results.Ok(atlas.Live(Identity(ctx).AccountId)));
         app.MapGet("/companion/maps/{key}/image", (string key) => atlas?.Image(key) is { } file ? Results.File(file, "image/png") : Results.NotFound());
         app.MapGet("/companion/project", (HttpContext ctx) => Language(ctx) is not { } language ? Results.BadRequest() :

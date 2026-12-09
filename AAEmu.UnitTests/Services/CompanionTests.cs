@@ -46,7 +46,7 @@ public sealed class CompanionTests
         await app.StartAsync();
         using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
         await Assert.That((await client.GetAsync("/companion/auctions")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
-        foreach (var endpoint in new[] { "maps", "maps/live", "maps/z9/image", "project", "items/8337", "icons/1107" })
+        foreach (var endpoint in new[] { "maps", "maps/live", "maps/z9/image", "project", "items/8337", "icons/1107", "resources", "characters/3" })
             await Assert.That((await client.GetAsync("/companion/" + endpoint)).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new string('a', 64));
         await Assert.That((await client.GetAsync("/companion/me")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
@@ -58,6 +58,13 @@ public sealed class CompanionTests
         var overview = await client.GetFromJsonAsync<CompanionOverview>("/companion/me?accountId=999");
         await Assert.That(data.LastAccount).IsEqualTo(42u);
         await Assert.That(overview!.Username).IsEqualTo("Player");
+        var character=await client.GetFromJsonAsync<CompanionCharacterDetail>("/companion/characters/3?accountId=999");
+        await Assert.That(data.LastAccount).IsEqualTo(42u);
+        await Assert.That(character!.Character.Id).IsEqualTo(3u);
+        await Assert.That((await client.GetAsync("/companion/characters/999")).StatusCode).IsEqualTo(HttpStatusCode.NotFound);
+        await Assert.That((await client.GetAsync("/companion/characters/3?lang=cn")).StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        var resources=await client.GetFromJsonAsync<CompanionResourceCatalog>("/companion/resources");
+        await Assert.That(resources!.Nodes.Length).IsEqualTo(1);
         await Assert.That((await client.GetAsync("/companion/maps")).StatusCode).IsEqualTo(HttpStatusCode.OK);
         await Assert.That((await client.GetAsync("/companion/project")).StatusCode).IsEqualTo(HttpStatusCode.OK);
         await client.GetAsync("/companion/maps/live?accountId=999");
@@ -101,6 +108,7 @@ public sealed class CompanionTests
         public CompanionMapLive Live(uint accountId) { Account=accountId;return new(DateTimeOffset.UtcNow,[]); }
         public string Image(string key) => null;
         public CompanionProject Project() => new(DateTimeOffset.UtcNow,"test",[]);
+        public CompanionResourceCatalog Resources()=>new([new(1671,"Iron Vein","Mining")],[new(1,1671,"main_world",10,20,30)],DateTimeOffset.UtcNow,"test");
     }
     private sealed class Login : ICompanionLoginGateway
     {
@@ -111,6 +119,11 @@ public sealed class CompanionTests
     private sealed class Data : ICompanionData
     {
         public uint LastAccount;public int Count = 1;
+        public CompanionCharacterDetail Character(uint accountId,uint characterId,string language)
+        {
+            LastAccount=accountId;
+            return accountId==42&&characterId==3?new(new(3,"Player",15,"Firran","Archery",0,0,false,196),"Female",0,0,0,[],[],DateTimeOffset.UtcNow):null;
+        }
         public CompanionOverview Overview(uint accountId, string username) { LastAccount = accountId;return new(username, 0, 4, 133, 2000, 0, 0, 0, 0, []); }
         public CompanionPage<CompanionAuction> Auctions(CompanionQuery query) => new([], Count, 1, 100, DateTimeOffset.UtcNow);
         public CompanionPage<CompanionItem> Items(CompanionQuery query) => new([], 0, 1, 100, DateTimeOffset.UtcNow);

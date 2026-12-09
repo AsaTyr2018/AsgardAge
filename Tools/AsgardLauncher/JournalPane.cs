@@ -75,6 +75,7 @@ internal sealed class JournalPane : UserControl
         _ready=true;ShowHint("Choose an item", "Select any item to see its recipes, ingredients and crafting uses.");
     }
     public Task LoadItems()=>Search();
+    internal Task OpenItem(uint id)=>Open(id);
     internal async Task ReloadLanguage()
     {
         var id=_current?.Item.Id;var history=_history.Reverse().ToArray();

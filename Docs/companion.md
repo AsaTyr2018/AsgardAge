@@ -1,5 +1,62 @@
 ## Companion
 
+### Resource atlas and character sheets (0.6.0)
+
+My characters opens a keyboard-accessible card roster. Select a character for its
+paper-doll equipment slots, skillsets, money, honor, vocation and experience. Hover
+equipment for its name, grade and level requirement; click it to open the existing
+item journal and recipes. Internal face/hair/body records are not presented as gear.
+Equipment and the sheet are retained across polling, preserving scroll position.
+Online sheets additionally show server-calculated attributes, defenses and equipment
+score. Offline sheets explicitly show saved health/mana and equipment; combat
+attributes are not estimated or obtained by loading an offline gameplay character.
+
+The authenticated `characters/{id}?lang=en|de` endpoint always checks the session's
+account against the non-deleted persisted owner. Client account parameters cannot
+choose another owner. Inspection never calls Character.Load or creates a container.
+Live equipment reads use the existing inventory mutation guard; a read-only SQL
+fallback handles unloaded equipment. Unknown/non-owned characters return 404.
+
+The center portrait can use a screenshot chosen by the owner. It is resized to at
+most 1200 pixels and stored locally under an account-scoped Portraits directory.
+No image is uploaded. The picture is labeled as a personal screenshot, not a live
+render; automatic rendering of the character's current armor is not implemented.
+
+Map & travel → Layers → Resources opens a type/category filter for Trees, Mining
+and Plants. Markers cluster at overview scales and expand with zoom. Hover shows
+the resource type and coordinates; select a single marker for Route here. An online
+owned character in the same world supplies the starting point; otherwise select it
+on the map. Existing detail hierarchy and street/transport routing remain in use.
+Transport overlays use opaque cyan/amber strokes with a dark outline.
+
+The authenticated `resources` endpoint supplies a cached metadata catalog, loaded
+on demand by the desktop. Map drawing filters the visible area and clusters in
+screen space. It does not start native zones or enumerate private player plants.
+All markers are **potential authored locations**, not proof of a present, grown or
+harvestable object. Depletion, respawn and live readiness are not monitored.
+Resource names currently use matching English text; the filter/interface supports
+English and German. Harvest loot relationships are not inferred from resource names.
+
+Generate the type manifest read-only with
+`python Tools/AsgardCompanionAssets/resource_types.py <gameplay.sqlite3> <english-names.json> <types.json>`.
+Then run `Deploy/Asgard10/Export-CompanionResources.ps1` with ClientGamePath,
+TypesPath and a fresh OutputPath. WorldNames defaults to main_world; only worlds
+with matching extracted cells may be requested. Cell offsets use 1024 world units,
+and the server's ignored/event-only template lists are excluded. Copy the result
+to Data/Companion/resources.json and restart World. Extracted game data stays out
+of Git. Resource location exports must match the installed gameplay/client build.
+
+`Deploy-CompanionExplorer.ps1` installs a four-file allowlisted runtime/catalog
+delta, verifies expected previous/runtime hashes, refuses connected players and
+retains a bounded rollback. It preserves profiles, player databases and the live
+project plan. Save the world before maintenance. Restore only replaced runtime
+files/catalog to roll back; do not restore an older player database.
+
+Workspace diagnostics cover resource filters, character cards and preserving the
+sheet across updates. Authenticated browse diagnostics additionally verify resource
+references, own-character equipment and the saved/live attribute distinction.
+Diagnostic screenshots/reports contain private character data and stay outside Git.
+
 ### Workspace refresh and map layout (0.5.0)
 
 The auction view owns its request lifecycle independently of other pages. Each new view

@@ -5,6 +5,7 @@ namespace AsgardLauncher;
 internal sealed class MapPane : UserControl
 {
     private readonly CompanionClient _api;
+    private readonly Action<Exception>? _error;
     private CompanionAtlas? _atlas;
     private readonly MapCanvas _map = new();
     private readonly ComboBox _selector = new() { DropDownStyle=ComboBoxStyle.DropDownList,Width=250 };
@@ -21,13 +22,24 @@ internal sealed class MapPane : UserControl
     private readonly List<(Control Control,string Source)> _zoomTips=[];
     private ToolStripButton _planner=null!;
     private readonly ToolTip _tips=new();
+    private CompanionResourceCatalog? _resources;
+    private bool _resourcesLoading;
+    private bool _showResources;
+    private readonly CancellationTokenSource _lifetime=new();
+    private readonly SmoothPanel _resourcePanel=new(){Size=new Size(270,286),BackColor=Color.FromArgb(21,45,52),Padding=new Padding(12),Visible=false};
+    private readonly ComboBox _resourceCategory=new(){DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill};
+    private readonly ComboBox _resourceType=new(){DropDownStyle=ComboBoxStyle.DropDownList,Dock=DockStyle.Fill};
+    private readonly Label _resourceInfo=new(){Dock=DockStyle.Fill,ForeColor=Color.Wheat,AutoEllipsis=true};
+    private readonly Button _resourceDestination=new(){Text="Route here",Dock=DockStyle.Fill,FlatStyle=FlatStyle.Flat,ForeColor=Color.Wheat,Enabled=false};
+    private CompanionResourceNode? _selectedResource;
+    private sealed record ResourceChoice(uint Id,string Name){public override string ToString()=>Name;}
     private sealed record Choice(CompanionMap Map)
     {
         public override string ToString() => (Map.Key.StartsWith('w')?"World · ":Map.Key.StartsWith('z')?"Region · ":"Detail · ")+Map.Name;
     }
-    public MapPane(CompanionClient api)
+    public MapPane(CompanionClient api,Action<Exception>? error=null)
     {
-        _api=api;Dock=DockStyle.Fill;BackColor=Color.FromArgb(12,27,34);
+        _api=api;_error=error;Dock=DockStyle.Fill;BackColor=Color.FromArgb(12,27,34);
         _toolbar.Renderer=new ToolStripProfessionalRenderer(new CompanionStripColors());
         var layout=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,Margin=Padding.Empty};
         layout.ColumnStyles.Add(new(SizeType.Percent,100));
@@ -43,6 +55,8 @@ internal sealed class MapPane : UserControl
         var players=new ToolStripMenuItem{CheckOnClick=true,Checked=true};Caption(players,"Players");
         players.CheckedChanged+=(_,_)=>{_map.ShowPlayers=players.Checked;_map.Invalidate();};
         layers.DropDownItems.AddRange([routes,players]);layers.DropDown.BackColor=Color.FromArgb(21,45,52);_toolbar.Items.Add(layers);
+        var resources=new ToolStripMenuItem{CheckOnClick=true};Caption(resources,"Resources");layers.DropDownItems.Add(resources);
+        resources.CheckedChanged+=async(_,_)=>{_showResources=resources.Checked;_resourcePanel.Visible=resources.Checked;if(resources.Checked)await LoadResources();ApplyResources();};
         layout.Controls.Add(_toolbar,0,0);_breadcrumb.Margin=Padding.Empty;layout.Controls.Add(_breadcrumb,0,1);
         _workspace.Margin=Padding.Empty;_workspace.Panel2.BackColor=Color.FromArgb(21,45,52);_workspace.Panel1.Controls.Add(_map);
         layout.Controls.Add(_workspace,0,2);_hint.Margin=new Padding(0,4,0,0);_hint.Font=new Font("Segoe UI",9);layout.Controls.Add(_hint,0,3);
@@ -60,6 +74,30 @@ internal sealed class MapPane : UserControl
         foreach(var (glyph,tip,action) in new (string,string,Action)[]{("+","Zoom in",()=>_map.Zoom(1.25f)),("−","Zoom out",()=>_map.Zoom(.8f)),("□","Fit map",()=>_map.ResetView())})
         {var button=Add(zoom,glyph,action);button.AutoSize=false;button.Size=new Size(32,32);button.Margin=new Padding(0,0,0,4);_zoomTips.Add((button,tip));_tips.SetToolTip(button,UiText.T(tip));}
         _map.Controls.Add(zoom);_map.Resize+=(_,_)=>zoom.Location=new Point(Math.Max(0,_map.Width-zoom.Width-12),12);
+        var resourceLayout=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=6};
+        resourceLayout.ColumnStyles.Add(new(SizeType.Percent,100));
+        foreach(var h in new[]{26,32,32,32,88,36})resourceLayout.RowStyles.Add(new(SizeType.Absolute,h));
+        resourceLayout.Controls.Add(new Label{Text="RESOURCE ATLAS",ForeColor=Color.Wheat,AutoSize=true},0,0);
+        resourceLayout.Controls.Add(_resourceCategory,0,1);resourceLayout.Controls.Add(_resourceType,0,2);
+        resourceLayout.Controls.Add(new Label{Text="▲ Trees   ◆ Mining   ● Plants",ForeColor=Color.White,Dock=DockStyle.Fill},0,3);
+        resourceLayout.Controls.Add(_resourceInfo,0,4);resourceLayout.Controls.Add(_resourceDestination,0,5);
+        _resourcePanel.Controls.Add(resourceLayout);_map.Controls.Add(_resourcePanel);_resourcePanel.Location=new Point(12,12);
+        _resourceCategory.Items.AddRange(new[]{"All resources","Trees","Mining","Plants"});_resourceCategory.SelectedIndex=0;
+        _resourceCategory.SelectedIndexChanged+=(_,_)=>PopulateTypes();_resourceType.SelectedIndexChanged+=(_,_)=>ApplyResources();
+        _resourceDestination.Click+=async(_,_)=>
+        {
+            if(_selectedResource is not {} resource)return;
+            _map.Finish=new(resource.X,resource.Y);
+            var me=_map.Markers.FirstOrDefault(m=>m.Mine&&m.World==resource.World);
+            if(me is not null)_map.Start=new(me.X,me.Y);
+            ShowPlanner(true);if(_map.Start is null){_pickMode=1;_hint.Text=UiText.T("Click the starting point on the map.");}
+            await Recalculate();
+        };
+        _map.ResourcePicked+=resource=>
+        {
+            _selectedResource=resource;_resourceDestination.Enabled=true;
+            _resourceInfo.Text=$"{_map.ResourceTypes.GetValueOrDefault(resource.TemplateId)?.Name}\nX {resource.X:N0} · Y {resource.Y:N0}\n{UiText.T("Potential location · Harvest readiness unknown")}";
+        };
         Controls.Add(layout);
         _selector.SelectedIndexChanged+=async(_,_)=>{if(!_preview&&_selector.SelectedItem is Choice c)await LoadMap(c.Map);};
         _map.PointPicked+=point=>{if(_pickMode==0){Detail(point);return;}if(_pickMode==1)_map.Start=point;else _map.Finish=point;_pickMode=0;_ = Recalculate();};
@@ -83,6 +121,43 @@ internal sealed class MapPane : UserControl
     private void ClearRoute()
     {_planGeneration++;_map.Start=_map.Finish=null;_map.Plan=null;_directions.Items.Clear();_pickMode=0;_map.Invalidate();}
     internal void ReloadLanguage(){foreach(var (item,source) in _captions)item.Text=UiText.T(source);foreach(var (control,source) in _zoomTips)_tips.SetToolTip(control,UiText.T(source));}
+    private async Task LoadResources()
+    {
+        if(_resources is not null||_resourcesLoading||_preview)return;
+        _resourcesLoading=true;_resourceInfo.Text=UiText.T("Loading resource locations …");
+        try
+        {
+            var result=await _api.Resources(_lifetime.Token);if(IsDisposed)return;
+            _resources=result;_map.ResourceTypes=result.Types.ToDictionary(t=>t.Id);PopulateTypes();
+            _resourceInfo.Text=UiText.F($"{result.Nodes.Length:N0} potential locations\nHarvest readiness is not monitored.");
+        }
+        catch(Exception ex) when(ex is HttpRequestException or TaskCanceledException or InvalidOperationException or UnauthorizedAccessException)
+        {if(!IsDisposed){_resourceInfo.Text=UiText.T("Resource atlas unavailable. Toggle the layer to retry.");if(ex is UnauthorizedAccessException)_error?.Invoke(ex);}}
+        finally{_resourcesLoading=false;}
+    }
+    private void PopulateTypes()
+    {
+        var selected=(_resourceType.SelectedItem as ResourceChoice)?.Id??0;
+        _resourceType.BeginUpdate();_resourceType.Items.Clear();_resourceType.Items.Add(new ResourceChoice(0,"All types"));
+        var category=_resourceCategory.SelectedIndex==0?null:_resourceCategory.SelectedItem?.ToString();
+        foreach(var type in (_resources?.Types??[]).Where(t=>category is null||t.Category==category).OrderBy(t=>t.Name))_resourceType.Items.Add(new ResourceChoice(type.Id,type.Name));
+        _resourceType.SelectedIndex=Math.Max(0,_resourceType.Items.Cast<ResourceChoice>().ToList().FindIndex(c=>c.Id==selected));
+        _resourceType.EndUpdate();ApplyResources();
+    }
+    internal void PreviewResources(CompanionResourceCatalog catalog)
+    {
+        _resources=catalog;_map.ResourceTypes=catalog.Types.ToDictionary(t=>t.Id);_showResources=true;_resourcePanel.Visible=true;
+        PopulateTypes();_resourceInfo.Text=UiText.T("Potential location · Harvest readiness unknown");
+    }
+    private void ApplyResources()
+    {
+        if(IsDisposed)return;
+        var id=(_resourceType.SelectedItem as ResourceChoice)?.Id??0;
+        var category=_resourceCategory.SelectedIndex==0?null:_resourceCategory.SelectedItem?.ToString();
+        var ids=(_resources?.Types??[]).Where(t=>(id==0||t.Id==id)&&(category is null||t.Category==category)).Select(t=>t.Id).ToHashSet();
+        _map.Resources=_showResources?(_resources?.Nodes??[]).Where(n=>ids.Contains(n.TemplateId)).ToArray():[];
+        _selectedResource=null;_resourceDestination.Enabled=false;_map.SelectedResource=0;_map.Invalidate();
+    }
     private void ParentMap()
     {
         if(_map.Map is null)return;
@@ -129,6 +204,7 @@ internal sealed class MapPane : UserControl
             }
             if(generation!=_imageGeneration||IsDisposed)return;
             if(_map.Map?.World!=map.World){_planGeneration++;_map.Start=_map.Finish=null;_map.Plan=null;_directions.Items.Clear();}
+            _selectedResource=null;_resourceDestination.Enabled=false;_map.SelectedResource=0;
             _map.Map=map;_map.Texture=image;_map.ResetView();Breadcrumb();
         }
         catch(Exception ex) when(ex is HttpRequestException or UnauthorizedAccessException or TaskCanceledException)
@@ -172,7 +248,7 @@ internal sealed class MapPane : UserControl
     }
     internal void Preview(CompanionAtlas atlas,Image image,string mapKey="z9")
     {
-        _preview=true;_atlas=atlas;_map.Map=atlas.Maps.Single(m=>m.Key==mapKey);_map.Texture=image;_map.Routes=atlas.Routes;_map.AtlasMaps=atlas.Maps;
+        _preview=true;_atlas=atlas;_map.Map=atlas.Maps.Single(m=>m.Key==mapKey);_map.Texture=image;_map.Routes=atlas.Routes;_map.AtlasMaps=atlas.Maps;_map.ShowRoutes=true;
         foreach(var m in atlas.Maps)_selector.Items.Add(new Choice(m));_selector.SelectedItem=_selector.Items.Cast<Choice>().Single(c=>c.Map.Key==mapKey);
         if(mapKey!="z9"){Breadcrumb();return;}
         Breadcrumb();var candidates=(atlas.Streets??[]).Where(s=>s.World==_map.Map.World).SelectMany(s=>s.Points).Where(p=>CompanionMapNavigation.Contains(_map.Map,p)).ToArray();
@@ -182,5 +258,5 @@ internal sealed class MapPane : UserControl
         foreach(var leg in _map.Plan.Legs)_directions.Items.Add($"{leg.Mode} · {leg.Meters:N0} m");
         _directions.Items.Add(_map.Plan.Message);
     }
-    protected override void Dispose(bool disposing){if(disposing){_tips.Dispose();foreach(var image in _images.Values)image.Dispose();}base.Dispose(disposing);}
+    protected override void Dispose(bool disposing){if(disposing){_lifetime.Cancel();_tips.Dispose();foreach(var image in _images.Values)image.Dispose();}base.Dispose(disposing);}
 }

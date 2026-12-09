@@ -93,8 +93,24 @@ internal static class WorkspaceDiagnostics
                     var workspace=Field<SplitContainer>(pane,"_workspace");
                     Field<ToolStripButton>(pane,"_planner").PerformClick();Require(!workspace.Panel2Collapsed,"Route drawer does not open");
                     Field<ToolStripButton>(pane,"_planner").PerformClick();Require(workspace.Panel2Collapsed,"Route drawer does not close");
+                    pane.PreviewResources(new([new(1,"Oak Tree","Trees"),new(2,"Iron Vein","Mining")],
+                        [new(1,1,"main_world",100,100,10),new(2,2,"main_world",200,200,10)],DateTimeOffset.UtcNow,"diagnostic"));
+                    var resourceCanvas=Field<MapCanvas>(pane,"_map");Require(resourceCanvas.Resources.Length==2,"Resource layer missing");
+                    Field<ComboBox>(pane,"_resourceCategory").SelectedIndex=2;
+                    Require(resourceCanvas.Resources.Length==1&&resourceCanvas.Resources[0].TemplateId==2,"Resource category filter failed");
                 }
-                File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,firstOpen=true,conditionalPollPreservesRowsAndSelection=true,reopenForcesSnapshot=true,firstLoadFailureRecovers=true,lateFilterResponseRejected=true,disposedViewCancelled=true,virtualRows=100,snapshotUpdates30Ms=updateMs,tradeCalls=0,routeDrawerToggle=true,mapSizes},new JsonSerializerOptions{WriteIndented=true}));
+                using(var characters=new CharactersPane(null!,errors.Add,_=>{},"Preview",true))
+                {
+                    host.Controls.Add(characters);characters.Display(Account().Characters);
+                    var content=Field<SmoothPanel>(characters,"_content");
+                    Require(content.Controls[0] is FlowLayoutPanel roster&&roster.Controls.Count==1,"Roster must contain clickable cards");
+                    var detail=new CompanionCharacterDetail(Account().Characters[0],"Female",1000,25,30,[new("Health",2500,"live")],[],DateTimeOffset.UtcNow);
+                    characters.PreviewDetail(detail);var sheet=Field<object>(characters,"_sheet");
+                    characters.PreviewDetail(detail with{Stats=[new("Health",2400,"live")]});
+                    Require(ReferenceEquals(sheet,Field<object>(characters,"_sheet")),"Polling recreated the character sheet");
+                    UiText.SetLanguage("de");characters.ReloadLanguage();UiText.SetLanguage("en");characters.ReloadLanguage();
+                }
+                File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,firstOpen=true,conditionalPollPreservesRowsAndSelection=true,reopenForcesSnapshot=true,firstLoadFailureRecovers=true,lateFilterResponseRejected=true,disposedViewCancelled=true,virtualRows=100,snapshotUpdates30Ms=updateMs,tradeCalls=0,routeDrawerToggle=true,resourceFilters=true,characterCards=true,characterSheetPreservedOnPoll=true,mapSizes},new JsonSerializerOptions{WriteIndented=true}));
             }
             catch(Exception ex){File.WriteAllText(output,JsonSerializer.Serialize(new{passed=false,error=ex.ToString()}));Environment.ExitCode=1;}
             finally{host.Close();}
@@ -114,9 +130,24 @@ internal static class WorkspaceDiagnostics
             Require(reopened?.Entries.Length>0,"Forced reopened snapshot is empty");
             var filtered=await api.Auctions(new("Stone"),true);Require(filtered is not null,"Filtered snapshot missing");
             var atlas=await api.Atlas();var live=await api.MapLive();var directory=Path.GetDirectoryName(Path.GetFullPath(output))!;
+            var resources=await api.Resources();
+            Require(resources.Nodes.Length>0&&resources.Types.Length>0,"Resource catalog is empty");
+            var resourceTypes=resources.Types.Select(t=>t.Id).ToHashSet();
+            Require(resources.Nodes.All(n=>resourceTypes.Contains(n.TemplateId)&&double.IsFinite(n.X)&&double.IsFinite(n.Y)),"Invalid resource location");
+            var overview=await api.Overview();var characterCount=0;var gearCount=0;
+            foreach(var owned in overview.Characters.Take(3))
+            {
+                var character=await api.Character(owned.Id);Require(character.Character.Id==owned.Id,"Character ID mismatch");
+                Require(character.Character.Online||character.Stats.All(s=>s.Source=="saved"),"Offline attributes incorrectly presented as live");
+                File.WriteAllText(Path.Combine(directory,"character-"+owned.Id+".json"),JsonSerializer.Serialize(character));
+                var icons=Path.Combine(directory,"Icons");Directory.CreateDirectory(icons);
+                foreach(var iconId in character.Equipment.Select(e=>e.IconId).Where(i=>i>0).Distinct())
+                {using var icon=await api.Icon(iconId);icon?.Save(Path.Combine(icons,iconId+".png"));}
+                characterCount++;gearCount+=character.Equipment.Length;
+            }
             foreach(var key in new[]{"w2","z9"}){using var image=await api.MapImage(key);image.Save(Path.Combine(directory,key+".png"));}
-            File.WriteAllText(Path.ChangeExtension(output,"atlas.json"),JsonSerializer.Serialize(new{Atlas=atlas,Live=live}));
-            File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,total=page!.Total,rows=page.Entries.Length,firstRequestMs=firstMs,reopenRequestMs=reopenMs,conditional304=true,reopenedRows=reopened!.Entries.Length,filteredTotal=filtered!.Total,maps=atlas.Maps.Length,tradeCalls=0},new JsonSerializerOptions{WriteIndented=true}));
+            File.WriteAllText(Path.ChangeExtension(output,"atlas.json"),JsonSerializer.Serialize(new{Atlas=atlas,Live=live,Resources=resources}));
+            File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,total=page!.Total,rows=page.Entries.Length,firstRequestMs=firstMs,reopenRequestMs=reopenMs,conditional304=true,reopenedRows=reopened!.Entries.Length,filteredTotal=filtered!.Total,maps=atlas.Maps.Length,resourceLocations=resources.Nodes.Length,resourceTypes=resources.Types.Length,ownedCharacters=characterCount,equippedItems=gearCount,tradeCalls=0},new JsonSerializerOptions{WriteIndented=true}));
         }
         finally{await api.Logout();}
         Require(await api.SessionDenied(session.Token),"Diagnostic logout failed");
