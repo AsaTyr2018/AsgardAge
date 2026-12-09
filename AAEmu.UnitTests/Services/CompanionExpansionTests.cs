@@ -7,6 +7,33 @@ namespace AAEmu.UnitTests.Services;
 public class CompanionExpansionTests
 {
     [Test]
+    public async Task RuntimeConnections_FollowPartOrderAndCloseTheCycle()
+    {
+        CompanionPoint[][] parts=[[new(0,0),new(2000,0)],[new(4000,0),new(8000,0)]];
+        var connections=CompanionRoutePlanner.CyclicConnections(parts);
+        await Assert.That(connections.Length).IsEqualTo(2);
+        await Assert.That(connections[0][0]).IsEqualTo(parts[0][^1]);
+        await Assert.That(connections[0][1]).IsEqualTo(parts[1][0]);
+        await Assert.That(connections[1][1]).IsEqualTo(parts[0][0]);
+        await Assert.That(CompanionRoutePlanner.CyclicConnections([]).Length).IsEqualTo(0);
+        await Assert.That(CompanionRoutePlanner.CyclicConnections([[]]).Length).IsEqualTo(0);
+    }
+    [Test]
+    public async Task Planner_UsesExplicitRuntimeConnectionsWithoutGuessingAcrossGaps()
+    {
+        CompanionPoint[][] parts=[[new(0,0),new(2000,0)],[new(4000,0),new(8000,0)]];
+        var route=new CompanionRoute(1,"Cyclic","Luftschiff","main_world",20,parts,[parts[0][0],parts[1][^1]],true);
+        var missing=CompanionRoutePlanner.Plan("main_world",parts[0][0],parts[1][^1],[route],true);
+        await Assert.That(missing.Legs.Length).IsEqualTo(0);
+        var connected=route with{Connections=CompanionRoutePlanner.CyclicConnections(parts)};
+        var plan=CompanionRoutePlanner.Plan("main_world",parts[0][0],parts[1][^1],[connected],true);
+        await Assert.That(plan.Meters).IsEqualTo(8000d);
+        await Assert.That(plan.Legs.Single(l=>l.Mode.StartsWith("Luftschiff")).Points)
+            .IsEquivalentTo(new CompanionPoint[]{new(0,0),new(2000,0),new(4000,0),new(8000,0)});
+        var foreign=CompanionRoutePlanner.Plan("arche_mall_world",parts[0][0],parts[1][^1],[connected],true);
+        await Assert.That(foreign.Legs.Length).IsEqualTo(0);
+    }
+    [Test]
     public async Task MahadeviProjection_UsesNativeBoundsAndInvertedY()
     {
         var m = new CompanionMap("z9","Mahadevi","main_world","w4",17014.15385,7378.051282,4642.461538,2784.820513,928,556);

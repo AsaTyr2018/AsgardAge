@@ -53,7 +53,11 @@ public sealed class CompanionWorldData(IWorldManager world) : ICompanionWorldDat
                     if (path?.WaitTimeEnd > 0 || t.WaitTime>0 || t.TransferAllPaths.Count == 1) result.Add(new(r.Pos[^1].X, r.Pos[^1].Y));
                     return result;
                 }).Distinct().ToArray();
-                routes.Add(new(id, $"{Area(first)} → {Area(last)}", kind, name, Math.Max(0.1, t.Velocity), segments, stops,t.Cyclic,Math.Max(120,t.WaitTime)));
+                // Match TransferSpawner's part order and Transfer.NextPoint's
+                // cyclic transitions. Never join separate physical worlds.
+                var connections=t.Cyclic&&group.Count()==t.TransferRoads.Count
+                    ? CompanionRoutePlanner.CyclicConnections(segments) : [];
+                routes.Add(new(id, $"{Area(first)} → {Area(last)}", kind, name, Math.Max(0.1, t.Velocity), segments, stops,t.Cyclic,Math.Max(120,t.WaitTime),connections));
             }
         }
         return new(_catalog.Value.Maps, routes.ToArray(),_streets.Value);

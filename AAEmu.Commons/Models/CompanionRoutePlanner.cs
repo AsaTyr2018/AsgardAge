@@ -16,6 +16,19 @@ public static class CompanionRoutePlanner
     public static CompanionPoint Unproject(CompanionMap m, double x, double y) =>
         new(m.X + x * m.Width, m.Y + (1 - y) * m.Height);
 
+    /// <summary>
+    /// Transfer.NextPoint targets the first vertex of the next native part,
+    /// wrapping the last part to the first on cyclic transfers. These are
+    /// explicit runtime transitions, not nearest-neighbor repairs to map data.
+    /// Call only for a complete ordered transfer within a single physical world.
+    /// </summary>
+    public static CompanionPoint[][] CyclicConnections(CompanionPoint[][] segments)
+    {
+        if(segments.Length==0||segments.Any(s=>s.Length==0))return [];
+        return segments.Select((s,i)=>new[]{s[^1],segments[(i+1)%segments.Length][0]})
+            .Where(s=>Distance(s[0],s[1])>.001).ToArray();
+    }
+
     public static CompanionRoutePlan Plan(string world, CompanionPoint start, CompanionPoint finish,
         IEnumerable<CompanionRoute> routes, bool useTransport, IEnumerable<CompanionStreet> streets = null) =>
         CompanionStreetPlanner.Plan(world,start,finish,streets ?? [],routes,useTransport);

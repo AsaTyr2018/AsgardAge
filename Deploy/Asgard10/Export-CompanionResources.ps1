@@ -7,7 +7,9 @@ param(
 # Export authored gathering locations. This never loads zones or changes doodads.
 # Ignored/event-only placements are excluded; presence and harvest readiness are unknown.
 $ErrorActionPreference='Stop'
-$types=(Get-Content -LiteralPath $TypesPath -Raw -Encoding UTF8 | ConvertFrom-Json).Types
+$manifest=Get-Content -LiteralPath $TypesPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$types=$manifest.Types
+if(-not $manifest.MapWorldsByZoneKey){throw 'Regenerate the resource manifest with resource_types.py: native map assignments are required'}
 $lookup=@{};foreach($type in $types){$lookup[[string]$type.Id]=$true}
 $nodes=New-Object 'System.Collections.Generic.List[object]'
 $used=@{};$nextId=0
@@ -18,6 +20,21 @@ foreach($world in $WorldNames){
  if($world -notmatch '^[a-zA-Z0-9_]+$'){throw 'Invalid world name'}
  $cells=Join-Path $ClientGamePath ('worlds/'+$world+'/level_design/cells')
  if(-not(Test-Path -LiteralPath $cells)){throw ('Missing cells for '+$world)}
+ # Match the game's explicit 64 m sector ownership, including partial cells.
+ # Cell rectangles overlap across zones and cannot safely assign a map group.
+ $xml=New-Object Xml.XmlDocument
+ $xml.Load((Join-Path $ClientGamePath ('worlds/'+$world+'/world.xml')))
+ $sectors=@{}
+ foreach($zone in $xml.SelectNodes('//Zone')){
+  $property=$manifest.MapWorldsByZoneKey.PSObject.Properties[[string]$zone.id]
+  $mapWorld=if($property){[string]$property.Value}else{$world}
+  foreach($cellNode in $zone.SelectNodes('cellList/cell')){
+   foreach($sector in $cellNode.SelectNodes('sectorList/sector')){
+    $sx=[int]$cellNode.x*16+[int]$sector.x;$sy=[int]$cellNode.y*16+[int]$sector.y
+    $sectors[($sx.ToString()+','+$sy.ToString())]=@([uint32]$zone.id,$mapWorld)
+   }
+  }
+ }
  foreach($cell in Get-ChildItem -LiteralPath $cells -Directory | Sort-Object Name){
   if($cell.Name -notmatch '^(\d+)_(\d+)$'){continue}
   $cx=[int]$Matches[1];$cy=[int]$Matches[2];$path=Join-Path $cell.FullName 'doodad.g'
@@ -33,7 +50,10 @@ foreach($world in $WorldNames){
    $x=$cx*1024+[double]::Parse($p.Groups[1].Value,$culture);$y=$cy*1024+[double]::Parse($p.Groups[2].Value,$culture);$z=[double]::Parse($p.Groups[3].Value,$culture)
    if([double]::IsNaN($x) -or [double]::IsInfinity($x) -or [double]::IsNaN($y) -or [double]::IsInfinity($y) -or [double]::IsNaN($z) -or [double]::IsInfinity($z)){throw 'Invalid resource coordinate'}
    $nextId++;$used[$type]=$true
-   $nodes.Add([pscustomobject]@{Id=$nextId;TemplateId=[uint32]$type;World=$world;X=$x;Y=$y;Z=$z})
+   $owner=$sectors[(([Math]::Floor($x/64)).ToString($culture)+','+([Math]::Floor($y/64)).ToString($culture))]
+   $zoneKey=0;$mapWorld=$world
+   if($owner){$zoneKey=$owner[0];$mapWorld=$owner[1]}
+   $nodes.Add([pscustomobject]@{Id=$nextId;TemplateId=[uint32]$type;World=$world;X=$x;Y=$y;Z=$z;ZoneKey=$zoneKey;MapWorld=$mapWorld})
   }
  }
 }
