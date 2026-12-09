@@ -1,0 +1,124 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Text.Json;
+using Asgard.Companion;
+
+namespace AsgardLauncher;
+
+internal static class WorkspaceDiagnostics
+{
+    private static T Field<T>(object instance,string name)=>(T)instance.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(instance)!;
+    private static void Require(bool condition,string message){if(!condition)throw new InvalidOperationException(message);}
+    private sealed class AuctionSource : ICompanionAuctionClient
+    {
+        public readonly List<(string Search,bool Force)> Calls=[];
+        public TaskCompletionSource<CompanionPage<CompanionAuction>?>? Delayed;
+        public bool FailNext;
+        public CancellationToken LastToken;
+        public Task<CompanionPage<CompanionAuction>?> Auctions(CompanionQuery q,bool force=false,CancellationToken ct=default)
+        {
+            Calls.Add((q.Search,force));
+            LastToken=ct;
+            if(FailNext){FailNext=false;throw new HttpRequestException("Diagnostic transient failure");}
+            if(Delayed is {} delayed){Delayed=null;return delayed.Task;}
+            return Task.FromResult<CompanionPage<CompanionAuction>?>(force?Page(q.Search):null);
+        }
+        public Task<CompanionOverview> Overview(CancellationToken ct=default)=>Task.FromResult(Account());
+        public Task<CompanionTradeReceipt> Trade(CompanionTradeRequest request)=>throw new InvalidOperationException("UI diagnostics must never trade");
+    }
+    private static CompanionOverview Account()=>new("Preview",1,3,133,2000,1000,0,500,0,[new(1,"Player",55,"Firran","Gunslinger",100000,0,true,196)]);
+    private static CompanionPage<CompanionAuction> Page(string search="")=>new(Enumerable.Range(1,100).Select(i=>new CompanionAuction((ulong)i,(uint)i,(search.Length>0?search:"Lumber")+" "+i,4,15,"Materials",100,100,0,1000,"Market",true,DateTimeOffset.UtcNow,DateTimeOffset.UtcNow.AddHours(1),(ulong)(1000+i))).ToArray(),2000,1,100,DateTimeOffset.UtcNow);
+
+    public static void Run(string output)
+    {
+        using var host=new Form{StartPosition=FormStartPosition.Manual,Location=new Point(-20000,-20000),ClientSize=new Size(1100,700),ShowInTaskbar=false};
+        host.Shown+=async(_,_)=>
+        {
+            try
+            {
+                var source=new AuctionSource();var errors=new List<Exception>();long updateMs=0;
+                using(var first=new AuctionPane(source,errors.Add))
+                {
+                    host.Controls.Add(first);await first.RefreshLive();
+                    Require(Field<CompanionAuction[]>(first,"_rows").Length==100,"First opening is empty");
+                    foreach(var name in new[]{"_category","_seller","_sort","_character"})
+                    {var combo=Field<ComboBox>(first,name);Require(!string.IsNullOrWhiteSpace(combo.GetItemText(combo.SelectedItem)),"Empty filter/character selection");}
+                    var grid=Field<SmoothGrid>(first,"_grid");Require(grid.VirtualMode,"Auction grid must be virtual");
+                    grid.CurrentCell=grid.Rows[8].Cells[0];await first.RefreshLive();
+                    Require(grid.CurrentCell?.RowIndex==8&&grid.RowCount==100,"304 polling lost rows or selection");
+                    host.Controls.Remove(first);
+                }
+                using(var second=new AuctionPane(source,errors.Add))
+                {
+                    host.Controls.Add(second);await second.RefreshLive();
+                    Require(source.Calls.Count(c=>c.Force)==2&&Field<CompanionAuction[]>(second,"_rows").Length==100,"Reopening reused an ETag without a grid snapshot");
+                    var delayed=new TaskCompletionSource<CompanionPage<CompanionAuction>?>(TaskCreationOptions.RunContinuationsAsynchronously);source.Delayed=delayed;
+                    var old=second.RefreshLive(true);Field<TextBox>(second,"_search").Text="Iron";var latest=second.RefreshLive(true);
+                    delayed.SetResult(Page("obsolete"));await latest;await old;
+                    Require(Field<CompanionAuction[]>(second,"_rows").All(r=>r.Name.StartsWith("Iron")),"Late response replaced the latest filter");
+                    var grid=Field<SmoothGrid>(second,"_grid");grid.CurrentCell=grid.Rows[9].Cells[0];
+                    var watch=Stopwatch.StartNew();for(var i=0;i<30;i++)second.Display(Page("Iron"));watch.Stop();
+                    updateMs=watch.ElapsedMilliseconds;
+                    Require(grid.CurrentCell?.RowIndex==9,"Snapshot replacement lost lot selection");
+                    Require(watch.ElapsedMilliseconds<2500,"Auction page replacement blocks the UI");
+                    foreach(var language in new[]{"de","en"}){UiText.SetLanguage(language);UiText.Attach(second);second.PerformLayout();Require(!grid.Bounds.IsEmpty,"Auction layout collapsed");}
+                    host.Controls.Remove(second);
+                }
+                Require(errors.Count==0,"Auction refresh emitted an error");
+                using(var recovering=new AuctionPane(source,errors.Add))
+                {
+                    source.FailNext=true;await recovering.RefreshLive();await recovering.RefreshLive();
+                    Require(Field<CompanionAuction[]>(recovering,"_rows").Length==100&&source.Calls[^1].Force,"Failed first load left subsequent polls stuck on 304");
+                }
+                Require(errors.Count==1,"Transient failure was not reported exactly once");
+                var leaving=new AuctionPane(source,errors.Add);
+                source.Delayed=new(TaskCreationOptions.RunContinuationsAsynchronously);var completion=source.Delayed;
+                var pending=leaving.RefreshLive();leaving.Dispose();Require(source.LastToken.IsCancellationRequested,"Leaving did not cancel its request");
+                completion.SetResult(Page());await pending;
+                Require(errors.Count==1,"Disposed view tried to apply a late response");
+                var atlas=new CompanionAtlas([new("w2","Erenor","main_world","",0,0,4096,4096,928,556),new("z9","Mahadevi","main_world","w2",0,0,4096,4096,928,556)],[],[new(1,"main_world",[new(1200,1600),new(2800,2400)])]);
+                using var texture=new Bitmap(928,556);
+                var mapSizes=new List<object>();
+                using(var pane=new MapPane(null!))
+                {
+                    host.Controls.Add(pane);pane.Preview(atlas,texture);UiText.Attach(pane);
+                    foreach(var size in new[]{new Size(800,550),new Size(1100,700),new Size(1500,900)})
+                    {
+                        host.ClientSize=size;host.PerformLayout();pane.PerformLayout();Application.DoEvents();
+                        var canvas=Field<MapCanvas>(pane,"_map");var split=Field<SplitContainer>(pane,"_workspace");
+                        Require(split.Panel2Collapsed,"Empty route panel consumes map space");
+                        Require(canvas.Width>=size.Width-12&&canvas.Height>=size.Height-(int)Math.Ceiling(105*pane.DeviceDpi/96d),"Map fails to use available workspace");
+                        mapSizes.Add(new{width=size.Width,height=size.Height,mapWidth=canvas.Width,mapHeight=canvas.Height});
+                    }
+                    var workspace=Field<SplitContainer>(pane,"_workspace");
+                    Field<ToolStripButton>(pane,"_planner").PerformClick();Require(!workspace.Panel2Collapsed,"Route drawer does not open");
+                    Field<ToolStripButton>(pane,"_planner").PerformClick();Require(workspace.Panel2Collapsed,"Route drawer does not close");
+                }
+                File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,firstOpen=true,conditionalPollPreservesRowsAndSelection=true,reopenForcesSnapshot=true,firstLoadFailureRecovers=true,lateFilterResponseRejected=true,disposedViewCancelled=true,virtualRows=100,snapshotUpdates30Ms=updateMs,tradeCalls=0,routeDrawerToggle=true,mapSizes},new JsonSerializerOptions{WriteIndented=true}));
+            }
+            catch(Exception ex){File.WriteAllText(output,JsonSerializer.Serialize(new{passed=false,error=ex.ToString()}));Environment.ExitCode=1;}
+            finally{host.Close();}
+        };
+        Application.Run(host);
+    }
+
+    public static async Task BrowseLive(string output)
+    {
+        using var input=JsonDocument.Parse(await Console.In.ReadToEndAsync());
+        using var api=new CompanionClient();var session=await api.Login(input.RootElement.GetProperty("username").GetString()!,input.RootElement.GetProperty("password").GetString()!);
+        try
+        {
+            var watch=Stopwatch.StartNew();var page=await api.Auctions(new(),true);var firstMs=watch.ElapsedMilliseconds;
+            Require(page?.Entries.Length>0,"Live auction page is empty");Require(await api.Auctions(new()) is null,"Conditional auction poll did not return 304");
+            watch.Restart();var reopened=await api.Auctions(new(),true);var reopenMs=watch.ElapsedMilliseconds;
+            Require(reopened?.Entries.Length>0,"Forced reopened snapshot is empty");
+            var filtered=await api.Auctions(new("Stone"),true);Require(filtered is not null,"Filtered snapshot missing");
+            var atlas=await api.Atlas();var live=await api.MapLive();var directory=Path.GetDirectoryName(Path.GetFullPath(output))!;
+            foreach(var key in new[]{"w2","z9"}){using var image=await api.MapImage(key);image.Save(Path.Combine(directory,key+".png"));}
+            File.WriteAllText(Path.ChangeExtension(output,"atlas.json"),JsonSerializer.Serialize(new{Atlas=atlas,Live=live}));
+            File.WriteAllText(output,JsonSerializer.Serialize(new{passed=true,total=page!.Total,rows=page.Entries.Length,firstRequestMs=firstMs,reopenRequestMs=reopenMs,conditional304=true,reopenedRows=reopened!.Entries.Length,filteredTotal=filtered!.Total,maps=atlas.Maps.Length,tradeCalls=0},new JsonSerializerOptions{WriteIndented=true}));
+        }
+        finally{await api.Logout();}
+        Require(await api.SessionDenied(session.Token),"Diagnostic logout failed");
+    }
+}

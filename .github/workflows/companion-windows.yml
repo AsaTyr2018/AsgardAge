@@ -1,0 +1,38 @@
+name: Companion Windows
+
+on:
+  pull_request:
+    paths:
+      - 'Tools/AsgardLauncher/**'
+      - 'AAEmu.Commons/Models/Companion*.cs'
+      - '.github/workflows/companion-windows.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/AsgardLauncher/**'
+      - 'AAEmu.Commons/Models/Companion*.cs'
+      - '.github/workflows/companion-windows.yml'
+
+jobs:
+  desktop-checks:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build companion
+        run: dotnet build Tools/AsgardLauncher/AsgardLauncher.csproj -c Release -m:1
+      - name: Check browsing lifecycle and map layout
+        shell: pwsh
+        run: |
+          $app = Resolve-Path 'Tools/AsgardLauncher/bin/Release/net10.0-windows/AsgardLauncher.exe'
+          foreach ($check in @('workspace', 'language')) {
+            $report = Join-Path $env:RUNNER_TEMP "$check.json"
+            $process = Start-Process -FilePath $app -ArgumentList "--$check-test", $report -Wait -PassThru -WindowStyle Hidden
+            if ($process.ExitCode -ne 0) { throw "$check failed" }
+            $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+            if (-not $result.passed) { throw "$check report failed" }
+            Get-Content -LiteralPath $report
+          }

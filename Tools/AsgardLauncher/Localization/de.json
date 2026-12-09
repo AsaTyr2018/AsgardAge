@@ -166,7 +166,7 @@
   "Dependencies": "Abhängigkeiten",
   "Validation": "Validierung",
   "World · {0}": "Welt · {0}",
-  "Region · {0}": "Gebiet · {0}",
+  "Region · {0}": "Region · {0}",
   "Detail · {0}": "Detail · {0}",
   "Use transport": "Mit Verkehrsmitteln",
   "Fit map": "Gesamt",
@@ -219,5 +219,18 @@
   "Airship · {0}": "Luftschiff · {0}",
   "Carriage · {0}": "Kutsche · {0}",
   "No continuous road connection. Move the start/destination closer to a road or stop.": "Keine durchgängige Straßenverbindung. Start/Ziel näher an eine Straße oder Haltestelle setzen.",
-  "Cartographic road route; short access links have no terrain check. Boarding includes an estimated wait, not a live timetable.": "Kartografische Straßenroute; kurze Zugänge ohne Geländeprüfung. Einstieg enthält geschätzte Wartezeit, keinen Live-Fahrplan."
+  "Cartographic road route; short access links have no terrain check. Boarding includes an estimated wait, not a live timetable.": "Kartografische Straßenroute; kurze Zugänge ohne Geländeprüfung. Einstieg enthält geschätzte Wartezeit, keinen Live-Fahrplan.",
+  "Refresh": "Aktualisieren",
+  "Live · {0:HH:mm:ss}": "Live · {0:HH:mm:ss}",
+  "Live listings": "Live-Angebote",
+  "Refresh failed · retry available": "Aktualisierung fehlgeschlagen · erneut versuchen",
+  "Select a listing to review its price and trade.": "Angebot auswählen, um Preis und Handel zu prüfen.",
+  "{0:N0} listings · Page {1} / {2}": "{0:N0} Angebote · Seite {1} / {2}",
+  "Bid in gold (4 decimal places = copper)": "Gebot in Gold (4 Nachkommastellen = Kupfer)",
+  "Route planner": "Routenplaner",
+  "Layers": "Ebenen",
+  "Zoom in": "Vergrößern",
+  "Zoom out": "Verkleinern",
+  "Qty": "Menge",
+  "Market bot": "Marktbot"
 }

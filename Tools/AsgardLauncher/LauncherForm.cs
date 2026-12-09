@@ -28,18 +28,11 @@ internal sealed class LauncherForm : Form
     private Button _start = new();
     private string _page = "overview";
     private DataGridView? _grid;
-    private TextBox? _search;
-    private ComboBox? _seller, _sort, _category;
     private Label? _pagination;
-    private Button? _previous, _next;
-    private int _pageIndex = 1, _total, _generation;
+    private int _generation;
     private bool _refreshing, _signingIn;
-    private string? _lastItemQuery;
-    private ComboBox? _tradeCharacter;
-    private Button? _bidButton, _buyButton;
-    private readonly Dictionary<ulong, CompanionAuction> _auctionRows = new();
-    private bool _trading;
     private MapPane? _mapPane;
+    private AuctionPane? _auctionPane;
     private ProjectPane? _projectPane;
     private JournalPane? _journal;
     private bool _journalLoaded;
@@ -48,7 +41,6 @@ internal sealed class LauncherForm : Form
     private readonly List<ComboBox> _languagePickers=[];
     private bool _changingLanguage;
     private readonly Dictionary<string, Button> _navigation = new();
-    private static readonly string[] Categories = ["All categories", "Weapons", "Armor", "Accessories", "Ships & vehicles", "Mounts & pets", "Housing & decor", "Materials", "Designs", "Other"];
 
     public LauncherForm(bool preview = false)
     {
@@ -89,7 +81,7 @@ internal sealed class LauncherForm : Form
                     _settings=_settings with{Language=picker.SelectedIndex==1?"de":"en"};_settings.Save();
                     _generation++;UiText.SetLanguage(_settings.Language);
                     foreach(var other in _languagePickers.ToArray())if(!other.IsDisposed)other.SelectedIndex=UiText.Language=="de"?1:0;
-                    _overviewAt=DateTime.MinValue;_lastItemQuery=null;_projectPane?.ReloadLanguage();
+                    _overviewAt=DateTime.MinValue;_projectPane?.ReloadLanguage();_mapPane?.ReloadLanguage();_auctionPane?.ReloadLanguage();
                     if(_session is not null)
                     {
                         if(_journal is not null&&_page=="items")await _journal.ReloadLanguage();
@@ -176,56 +168,24 @@ internal sealed class LauncherForm : Form
     }
     private void Navigate(string page)
     {
-        _generation++;_page = page;_pageIndex = 1;_grid = null;_search = null;_seller = _sort = _category = null;_lastItemQuery = null;
-        Clear(_body);foreach (var (key, button) in _navigation) { button.BackColor = key == page ? Gold : PanelColor;button.ForeColor = key == page ? Ink : Paper; }
-        if (page == "overview") { ShowOverview();return; }
-        if (page == "settings") { ShowSettings();return; }
-        _mapPane = null;_projectPane = null;_journal=null;_journalLoaded=false;
-        if (page == "map") { _mapPane=new MapPane(_api);_body.Controls.Add(_mapPane);return; }
-        if (page == "items") { _journal=new JournalPane(_api,ex=>{if(ex is UnauthorizedAccessException)ShowLogin();_status.Text=ex.Message;},_preview);_body.Controls.Add(_journal);return; }
-        if (page == "project") { _projectPane=new ProjectPane(_api);_body.Controls.Add(_projectPane);return; }
-        var layout = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Margin = Padding.Empty };
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));layout.RowStyles.Add(new RowStyle(SizeType.Absolute, page == "characters" ? 0 : 54));layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));layout.RowStyles.Add(new RowStyle(SizeType.Absolute, page == "auctions" ? 90 : 44));
-        layout.Controls.Add(Label(page == "auctions" ? "Auction house\nCurrent listings · Browse without a search · Live updates" : page == "items" ? "Itemsdatenbank\nDurchstöbere den tatsächlichen Asgard-Spielbestand" : "My characters\nYour characters · Saved values when offline, live when online", 13, Gold), 0, 0);
-        _grid = Grid();layout.Controls.Add(_grid, 0, 2);
-        var filters = new SmoothFlow { Dock = DockStyle.Fill, WrapContents = false };
-        if (page != "characters")
-        {
-            _search = new TextBox { Width = 220, PlaceholderText = "Name or item ID …", Font = new Font("Segoe UI", 11) };filters.Controls.Add(_search);
-            _category = Combo(Categories);_category.Width = 185;filters.Controls.Add(_category);
-            if (page == "auctions") { _seller = Combo(["All sellers", "Player listings", "Bot listings"]);_seller.Width = 150;filters.Controls.Add(_seller);_sort = Combo(["Newest listings", "Unit price", "Ending soon", "Name"]);_sort.Width = 145;filters.Controls.Add(_sort); }
-            var apply = Button("Apply");apply.Width = 105;apply.Height = 31;filters.Controls.Add(apply);apply.Click += async (_, _) => await Run(async () => { _pageIndex = 1;_lastItemQuery = null;await RefreshPage(); });
-            _search.KeyDown += async (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true;_pageIndex = 1;_lastItemQuery = null;await Run(() => RefreshPage()); } };
-            foreach (var combo in new[] { _category, _seller, _sort }.OfType<ComboBox>()) combo.SelectedIndexChanged += async (_, _) => await Run(async () => { _pageIndex = 1;_lastItemQuery = null;await RefreshPage(); });
-            layout.Controls.Add(filters, 0, 1);
-        }
-        var pager = new SmoothFlow { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 6, 0, 0) };
-        _previous = Button("‹ Previous");_previous.Width = 100;_previous.Height = 32;_next = Button("Next ›");_next.Width = 100;_next.Height = 32;
-        _pagination = Label("Loading …", 10, Muted);_pagination.Padding = new Padding(8, 7, 0, 0);
-        if (page != "characters") { pager.Controls.Add(_previous);pager.Controls.Add(_next); }
-        pager.Controls.Add(_pagination);layout.Controls.Add(pager, 0, 3);_body.Controls.Add(layout);
-        if (page == "auctions")
-        {
-            layout.Controls.Remove(pager);
-            var bottom = new SmoothTable { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 };
-            bottom.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));bottom.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));bottom.Controls.Add(pager, 0, 0);
-            var trade = new SmoothFlow { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 5, 0, 0) };
-            _tradeCharacter = new ComboBox { Width = 235, DropDownStyle = ComboBoxStyle.DropDownList };
-            trade.Controls.Add(_tradeCharacter);
-            var bid = Button("Place bid");_bidButton = bid;bid.Width = 105;bid.Height = 32;bid.Click += async (_, _) => await Run(() => Trade(false));trade.Controls.Add(bid);
-            var buy = Button("Buy now", true);_buyButton = buy;buy.Width = 150;buy.Height = 32;buy.Click += async (_, _) => await Run(() => Trade(true));trade.Controls.Add(buy);
-            _tradeCharacter.SelectedIndexChanged += (_, _) => UpdateTradeButtons();RefreshTradeCharacters();
-            var note = Label("Trade with your own online character · Delivery by game mail", 9, Muted);note.Padding = new Padding(4, 7, 0, 0);trade.Controls.Add(note);
-            bottom.Controls.Add(trade, 0, 1);layout.Controls.Add(bottom, 0, 3);
-        }
-        _previous.Click += async (_, _) => await Run(async () => { if (_pageIndex > 1) _pageIndex--;_lastItemQuery = null;await RefreshPage(); });
-        _next.Click += async (_, _) => await Run(async () => { if (_pageIndex * 100 < _total) _pageIndex++;_lastItemQuery = null;await RefreshPage(); });
-        if (page == "auctions") Columns("Item", "Grade", "Quantity", "Buyout", "Unit price", "Bid", "Seller", "Time left");
-        else if (page == "items") Columns("ID", "Item", "Category", "Level", "Required", "Stack", "Binding");
-        else Columns("Name", "Level", "Race", "Skillsets", "Gold", "Bank", "Status");
+        _generation++;_page=page;_grid=null;_pagination=null;
+        _status.Text="Connected · Live updates every 5 seconds";
+        Clear(_body);_mapPane=null;_auctionPane=null;_projectPane=null;_journal=null;_journalLoaded=false;
+        _body.Padding=page=="map"?new Padding(12,0,12,4):new Padding(24,0,24,12);
+        foreach(var (key,button) in _navigation){button.BackColor=key==page?Gold:PanelColor;button.ForeColor=key==page?Ink:Paper;}
+        if(page=="overview"){ShowOverview();return;}
+        if(page=="settings"){ShowSettings();return;}
+        void Error(Exception ex){if(ex is UnauthorizedAccessException)ShowLogin();if(!IsDisposed)_status.Text=ex.Message;}
+        if(page=="auctions"){_auctionPane=new AuctionPane(_api,Error,_preview);_body.Controls.Add(_auctionPane);return;}
+        if(page=="map"){_mapPane=new MapPane(_api);_body.Controls.Add(_mapPane);return;}
+        if(page=="items"){_journal=new JournalPane(_api,Error,_preview);_body.Controls.Add(_journal);return;}
+        if(page=="project"){_projectPane=new ProjectPane(_api);_body.Controls.Add(_projectPane);return;}
+        var layout=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=3,Margin=Padding.Empty};
+        layout.ColumnStyles.Add(new(SizeType.Percent,100));layout.RowStyles.Add(new(SizeType.Absolute,68));layout.RowStyles.Add(new(SizeType.Percent,100));layout.RowStyles.Add(new(SizeType.Absolute,36));
+        layout.Controls.Add(Label("My characters\nYour characters · Saved values when offline, live when online",13,Gold),0,0);
+        _grid=Grid();layout.Controls.Add(_grid,0,1);_pagination=Label("Loading …",10,Muted);layout.Controls.Add(_pagination,0,2);_body.Controls.Add(layout);
+        Columns("Name","Level","Race","Skillsets","Gold","Bank","Status");
     }
-    private static ComboBox Combo(string[] values)
-    { var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 10), Margin = new Padding(8, 0, 0, 0) };c.Items.AddRange(values);c.SelectedIndex = 0;return c; }
     private static DataGridView Grid()
     {
         var g = new SmoothGrid { Dock = DockStyle.Fill, BackgroundColor = Ink, BorderStyle = BorderStyle.None, ReadOnly = true,
@@ -308,27 +268,21 @@ internal sealed class LauncherForm : Form
         layout.Controls.Add(Label("Saved password", 14, Gold));layout.Controls.Add(Label(_settings.RememberPassword ? "Your password is stored in Windows Credential Manager." : "No password is saved for this account.", 10, Muted));
         var forget = Button("Forget password");forget.Width = 235;forget.Enabled = _settings.RememberPassword;
         forget.Click += async (_, _) => await Run(() => { CredentialVault.Forget(_settings.Username);_settings = _settings with { RememberPassword = false };_settings.Save();forget.Enabled = false;_status.Text = "Saved password removed.";return Task.CompletedTask; });layout.Controls.Add(forget);
-        var details = Label($"Asgard Companion 0.4.0\nServer: {ServerProfile.Current.Endpoint.Host}\nLive data: checked every 5 seconds\nSession expires {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
+        var details = Label($"Asgard Companion 0.5.0\nServer: {ServerProfile.Current.Endpoint.Host}\nLive data: checked every 5 seconds\nSession expires {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
     }
-    private CompanionQuery Query() => new(_search?.Text.Trim() ?? "", _pageIndex, 100,
-        _seller?.SelectedIndex switch { 1 => "players", 2 => "bots", _ => "all" },
-        _sort?.SelectedIndex switch { 1 => "price", 2 => "ending", 3 => "name", _ => "newest" },
-        _category is { SelectedIndex: > 0 } ? _category.SelectedItem?.ToString()??"all" : "all");
     private async Task RefreshPage()
     {
-        if (_refreshing || _preview || _session is null) return;_refreshing = true;var generation = _generation;var page = _page;
+        if (_preview || _session is null) return;
+        if (_page == "auctions" && _auctionPane is not null) { await _auctionPane.RefreshLive();return; }
+        if (_page == "map" && _mapPane is not null) { await _mapPane.RefreshLive();return; }
+        if (_refreshing) return;_refreshing = true;var generation = _generation;var page = _page;
         try
         {
-            if (DateTime.UtcNow - _overviewAt > TimeSpan.FromSeconds(30)) { var overview = await _api.Overview();if (generation != _generation) return;_overview = overview;_overviewAt = DateTime.UtcNow;if (page == "auctions") RefreshTradeCharacters(); }
+            if (DateTime.UtcNow - _overviewAt > TimeSpan.FromSeconds(30)) { var overview = await _api.Overview();if (generation != _generation) return;_overview = overview;_overviewAt = DateTime.UtcNow; }
             if (generation != _generation) return;
             if (page == "overview") UpdateOverview();
             else if (page == "characters")
             { Rows(_overview!.Characters.Select(c => ((object)c.Id, new object[] { c.Name, c.Level, c.Race, c.Abilities, Money(c.Money), Money(c.BankMoney), c.Online ? $"Online · Zone {c.ZoneId}" : "Offline" }, $"Character ID {c.Id}\n{c.Abilities}")));_pagination!.Text = $"{_overview.Characters.Length} owned characters"; }
-            else if (page == "auctions")
-            {
-                var result = await _api.Auctions(Query());if (generation != _generation) return;
-                if (result is not null) ApplyAuctions(result);
-            }
             else if (page == "items" && _journal is not null && !_journalLoaded)
             {var journal=_journal;await journal.LoadItems();if(generation!=_generation)return;_journalLoaded=true;}
             else if (page == "map" && _mapPane is not null) await _mapPane.RefreshLive();
@@ -337,67 +291,6 @@ internal sealed class LauncherForm : Form
         }
         finally { _refreshing = false; }
     }
-    private void ApplyAuctions(CompanionPage<CompanionAuction> page)
-    {
-        _auctionRows.Clear();foreach (var entry in page.Entries) _auctionRows[entry.Id] = entry;
-        Rows(page.Entries.Select(a => ((object)a.Id, new object[] { a.Name, $"Grade {a.Grade}", a.Quantity, Money(a.BuyoutPrice), a.BuyoutPrice > 0 ? Money(a.BuyoutPrice / a.Quantity) : "—", Money(Math.Max(a.BidPrice, a.StartPrice)), a.IsBot ? "AsgardMarket · Bot" : a.Seller, Remaining(a.EndsAt) },
-            $"{a.Name}\nItem ID {a.ItemId} · Listing {a.Id}\n{a.Category} · Level {a.Level}\nSeller: {a.Seller}\nListed: {a.PostedAt.ToLocalTime():g}\nEnds: {a.EndsAt.ToLocalTime():g}")));
-        Pagination(page.Total, page.Page);
-    }
-    private sealed record CharacterChoice(uint Id, string Name) { public override string ToString() => Name; }
-    private void RefreshTradeCharacters()
-    {
-        if (_tradeCharacter is null || _tradeCharacter.IsDisposed) return;
-        var selected = (_tradeCharacter.SelectedItem as CharacterChoice)?.Id;
-        _tradeCharacter.Items.Clear();
-        foreach (var character in _overview?.Characters ?? []) _tradeCharacter.Items.Add(new CharacterChoice(character.Id, character.Name + (character.Online ? " · online" : " · offline")));
-        var index = _tradeCharacter.Items.Cast<CharacterChoice>().ToList().FindIndex(c => c.Id == selected);
-        if (_tradeCharacter.Items.Count > 0) _tradeCharacter.SelectedIndex = Math.Max(0, index);
-        UpdateTradeButtons();
-    }
-    private void UpdateTradeButtons()
-    {
-        var id = (_tradeCharacter?.SelectedItem as CharacterChoice)?.Id;
-        var online = _overview?.Characters.Any(c => c.Id == id && c.Online) == true;
-        if (_bidButton is not null) _bidButton.Enabled = online;
-        if (_buyButton is not null) _buyButton.Enabled = online;
-    }
-    private async Task Trade(bool buy)
-    {
-        if (_preview || _trading) return;
-        if (_tradeCharacter?.SelectedItem is not CharacterChoice character) throw new InvalidOperationException("Select one of your characters.");
-        if (_grid?.CurrentRow?.Tag is not ulong id || !_auctionRows.TryGetValue(id, out var lot)) throw new InvalidOperationException("Select a listing first.");
-        if (buy && lot.BuyoutPrice <= 0) throw new InvalidOperationException("This listing has no buyout price.");
-        var amount = lot.BuyoutPrice;
-        if (!buy)
-        {
-            using var dialog = new Form { Text = "Place bid", ClientSize = new Size(460, 245), FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, MaximizeBox = false, MinimizeBox = false, BackColor = Ink, ForeColor = Paper };
-            var label = Label($"{lot.Quantity} × {lot.Name}\nBid in gold (4 decimal places = copper)", 11, Gold);label.Location = new Point(20, 20);label.MaximumSize = new Size(420, 75);dialog.Controls.Add(label);
-            var minimum = Math.Max(1L, Math.Max(lot.StartPrice, lot.BidPrice + 1));
-            var value = new NumericUpDown { Location = new Point(20, 105), Width = 300, DecimalPlaces = 4, Increment = 0.0001m, Minimum = 0.0001m, Maximum = 100000000m, Value = Math.Min(100000000m, minimum / 10000m), Font = new Font("Segoe UI", 12) };dialog.Controls.Add(value);
-            var ok = Button("Review bid", true);ok.Location = new Point(20, 175);ok.DialogResult = DialogResult.OK;dialog.Controls.Add(ok);dialog.AcceptButton = ok;
-            var cancel = Button("Cancel");cancel.Location = new Point(195, 175);cancel.DialogResult = DialogResult.Cancel;dialog.Controls.Add(cancel);dialog.CancelButton = cancel;
-            UiText.Attach(dialog);if (dialog.ShowDialog(this) != DialogResult.OK) return;amount = decimal.ToInt64(value.Value * 10000m);
-            if (lot.BuyoutPrice > 0 && amount >= lot.BuyoutPrice) throw new InvalidOperationException("This bid reaches the buyout price. Use Buy now explicitly.");
-        }
-        if (MessageBox.Show(this, UiText.T($"{lot.Quantity} × {lot.Name}\nCharacter: {character.Name}\n{(buy ? "Buyout" : "Bid")}: {Money(amount)}\n\nConfirm this transaction?"), UiText.T(buy ? "Buyout confirmation" : "Bid confirmation"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        _trading = true;
-        try
-        {
-            var request = new CompanionTradeRequest(Guid.NewGuid(), character.Id, lot.Id, buy ? "buyout" : "bid", amount,
-                lot.BuyoutPrice, lot.BidPrice, lot.Quantity, lot.ItemInstanceId);
-            var receipt = await _api.Trade(request);_overviewAt = DateTime.MinValue;
-            await RefreshPage();MessageBox.Show(this, UiText.T(receipt.Message) + (receipt.Success ? UiText.F($"\nCharged: {Money(receipt.Charged)}") : ""), UiText.T("Asgard Auction house"), MessageBoxButtons.OK, receipt.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-        { _status.Text = "Response uncertain. Check the listing, gold and game mail before trading again."; }
-        finally { _trading = false; }
-    }
-    private void ApplyItems(CompanionPage<CompanionItem> page)
-    { Rows(page.Entries.Select(i => ((object)i.Id, new object[] { i.Id, i.Name, i.Category, i.Level, i.RequiredLevel, i.StackSize, i.Binding }, $"{i.Name}\nAn Händler verkäuflich: {(i.Sellable ? "Ja" : "Nein")} · Aufwertbar: {(i.Gradable ? "Ja" : "Nein")}")));Pagination(page.Total, page.Page); }
-    private void Pagination(int total, int page)
-    { _total = total;_pageIndex = page;_pagination!.Text = $"{total:N0} Einträge · Seite {page} / {Math.Max(1, (total + 99) / 100)}";_previous!.Enabled = page > 1;_next!.Enabled = page * 100 < total; }
-    private static string Remaining(DateTimeOffset end) { var t = end - DateTimeOffset.UtcNow;return t.TotalSeconds <= 0 ? "Expired" : t.TotalDays >= 1 ? $"{(int)t.TotalDays}d {t.Hours}h" : t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{Math.Max(1, t.Minutes)}m"; }
     internal static string Money(long copper) => copper <= 0 ? "—" : $"{copper / 10000:N0}g {copper / 100 % 100:00}s {copper % 100:00}c";
     private static void ValidateGame(string path)
     { if (!File.Exists(path) || !string.Equals(Path.GetFileName(path), "archeage.exe", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Choose the 10.x archeage.exe client in Settings."); }
@@ -429,12 +322,13 @@ internal sealed class LauncherForm : Form
         try { Sha256Crypt.ComputeRaw(password, challenge.Salt, challenge.Rounds, key);var message = Encoding.UTF8.GetBytes("asgard-launch-v1\n" + username + "\n" + challenge.Nonce);var proof = HMACSHA256.HashData(key, message);return challenge.Nonce + "." + Convert.ToBase64String(proof).TrimEnd('=').Replace('+', '-').Replace('/', '_'); }
         finally { CryptographicOperations.ZeroMemory(key); }
     }
-    internal void RenderPreview(string path, string page, string? dataFile=null, string? mapsDirectory=null,string language="en")
+    internal void RenderPreview(string path, string page, string? dataFile=null, string? mapsDirectory=null,string language="en",int width=1280,int height=800,string mapKey="z9")
     {
         if (!_preview) throw new InvalidOperationException();
+        ClientSize=new Size(width,height);
         _settings=_settings with{Language=language};UiText.SetLanguage(language);
         if(page=="login")ShowLogin();
-        using var previewImage=page=="map" && mapsDirectory is not null ? Image.FromFile(Path.Combine(mapsDirectory,"z9.png")) : null;
+        using var previewImage=page=="map" && mapsDirectory is not null ? Image.FromFile(Path.Combine(mapsDirectory,mapKey+".png")) : null;
         if (page != "login")
         {
             _session = new("preview-only", "AsgardAdmin", DateTimeOffset.Now.AddHours(8));
@@ -444,7 +338,7 @@ internal sealed class LauncherForm : Form
             {
                 using var data=System.Text.Json.JsonDocument.Parse(File.ReadAllText(dataFile));
                 var atlas=System.Text.Json.JsonSerializer.Deserialize<CompanionAtlas>(data.RootElement.GetProperty("Atlas").GetRawText())!;
-                _mapPane!.Preview(atlas,previewImage);
+                _mapPane!.Preview(atlas,previewImage,mapKey);
             }
             if(page=="project" && dataFile is not null)
                 _projectPane!.Display(CompanionProjectPresentation.Display(System.Text.Json.JsonSerializer.Deserialize<CompanionProject>(File.ReadAllText(dataFile))!,language));
@@ -459,7 +353,7 @@ internal sealed class LauncherForm : Form
                 var existing=_body.Controls[0];for(var i=0;i<20;i++)UpdateOverview();
                 if(!ReferenceEquals(existing,_body.Controls[0])||existing.IsDisposed)throw new InvalidOperationException("Overview recreated on refresh");
             }
-            if (page == "auctions") ApplyAuctions(new(Enumerable.Range(1, 15).Select(i => new CompanionAuction((ulong)i, (uint)(1000+i), new[] { "Lumber", "Stone Brick", "Iron Ingot", "Scroll: Farm Freighter", "Stormwraith Kirin" }[(i-1)%5], i%8, 15, "Materials", 100, 15000, 0, 35000, "AsgardMarket", true, DateTimeOffset.Now.AddMinutes(-i), DateTimeOffset.Now.AddHours(20))).ToArray(), 2000, 1, 100, DateTimeOffset.Now));
+            if (page == "auctions") _auctionPane!.SetPreview(new(Enumerable.Range(1, 15).Select(i => new CompanionAuction((ulong)i, (uint)(1000+i), new[] { "Lumber", "Stone Brick", "Iron Ingot", "Scroll: Farm Freighter", "Stormwraith Kirin" }[(i-1)%5], i%8, 15, "Materials", 100, 15000, 0, 35000, "AsgardMarket", true, DateTimeOffset.Now.AddMinutes(-i), DateTimeOffset.Now.AddHours(20))).ToArray(), 2000, 1, 100, DateTimeOffset.Now),_overview);
             if (page == "characters") Rows(_overview.Characters.Select(c => ((object)c.Id, new object[] { c.Name, c.Level, c.Race, c.Abilities, Money(c.Money), Money(c.BankMoney), "Offline" }, "Preview")));
         }
         StartPosition = FormStartPosition.Manual;Location = new Point(-20000, -20000);Show();Application.DoEvents();PerformLayout();
