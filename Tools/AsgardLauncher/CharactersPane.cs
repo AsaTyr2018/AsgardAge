@@ -160,8 +160,10 @@ internal sealed class CharactersPane : UserControl
         base.Dispose(disposing);
     }
 
-    private sealed class CharacterCard(CompanionCharacter character):Control
+    private sealed class CharacterCard:Control
     {
+        private readonly CompanionCharacter character;
+        internal CharacterCard(CompanionCharacter value){character=value;DoubleBuffered=true;ResizeRedraw=true;}
         internal Image? Portrait;
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -186,9 +188,12 @@ internal sealed class CharactersPane : UserControl
         g.DrawImage(image,rect,new RectangleF((image.Width-w)/2,(image.Height-h)/2,w,h),GraphicsUnit.Pixel);
     }
     private static string RaceName(string race)=>race=="Ferre"?"Firran":race;
-    private sealed class CharacterSheet(CompanionCharacterDetail detail,Dictionary<uint,Image> icons):Control
+    private sealed class CharacterSheet:Control
     {
-        internal CompanionCharacterDetail Detail=detail;
+        private readonly Dictionary<uint,Image> icons;
+        internal CharacterSheet(CompanionCharacterDetail detail,Dictionary<uint,Image> images)
+        {Detail=detail;icons=images;DoubleBuffered=true;ResizeRedraw=true;BackColor=Ink;}
+        internal CompanionCharacterDetail Detail;
         internal Image? Portrait;
         internal event Action<uint>? ItemPicked;
         private readonly List<(Rectangle Bounds,uint Id)> _hits=[];
