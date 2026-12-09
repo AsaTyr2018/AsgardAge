@@ -65,6 +65,7 @@ public sealed class CompanionTests
         await Assert.That((await client.GetAsync("/companion/characters/3?lang=cn")).StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
         var resources=await client.GetFromJsonAsync<CompanionResourceCatalog>("/companion/resources");
         await Assert.That(resources!.Nodes.Length).IsEqualTo(1);
+        await Assert.That(resources.Types[0].Kind).IsEqualTo("Standard");
         await Assert.That((await client.GetAsync("/companion/maps")).StatusCode).IsEqualTo(HttpStatusCode.OK);
         await Assert.That((await client.GetAsync("/companion/project")).StatusCode).IsEqualTo(HttpStatusCode.OK);
         await client.GetAsync("/companion/maps/live?accountId=999");

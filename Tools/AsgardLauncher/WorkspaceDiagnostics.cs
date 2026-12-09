@@ -93,11 +93,17 @@ internal static class WorkspaceDiagnostics
                     var workspace=Field<SplitContainer>(pane,"_workspace");
                     Field<ToolStripButton>(pane,"_planner").PerformClick();Require(!workspace.Panel2Collapsed,"Route drawer does not open");
                     Field<ToolStripButton>(pane,"_planner").PerformClick();Require(workspace.Panel2Collapsed,"Route drawer does not close");
-                    pane.PreviewResources(new([new(1,"Oak Tree","Trees"),new(2,"Iron Vein","Mining")],
-                        [new(1,1,"main_world",100,100,10),new(2,2,"main_world",200,200,10)],DateTimeOffset.UtcNow,"diagnostic"));
-                    var resourceCanvas=Field<MapCanvas>(pane,"_map");Require(resourceCanvas.Resources.Length==2,"Resource layer missing");
+                    pane.PreviewResources(new([new(1,"Oak Tree","Trees"),new(2,"Iron Vein","Mining"),new(3,"Haradium","Mining","Special"),new(4,"Quest herb","Plants","Quest")],
+                        [new(1,1,"main_world",100,100,10),new(2,2,"main_world",200,200,10),new(3,3,"main_world",300,300,10),new(4,4,"main_world",400,400,10)],DateTimeOffset.UtcNow,"diagnostic"));
+                    var resourceCanvas=Field<MapCanvas>(pane,"_map");Require(resourceCanvas.Resources.Length==4,"Resource layer missing");
                     Field<ComboBox>(pane,"_resourceCategory").SelectedIndex=2;
-                    Require(resourceCanvas.Resources.Length==1&&resourceCanvas.Resources[0].TemplateId==2,"Resource category filter failed");
+                    Require(resourceCanvas.Resources.Length==2,"Resource category filter failed");
+                    Field<ComboBox>(pane,"_resourceKind").SelectedIndex=2;
+                    Require(resourceCanvas.Resources.Length==1&&resourceCanvas.Resources[0].TemplateId==3,"Special mining filter failed");
+                    Field<ComboBox>(pane,"_resourceKind").SelectedIndex=3;
+                    Require(resourceCanvas.Resources.Length==0,"Quest and mining filters were not intersected");
+                    Field<ComboBox>(pane,"_resourceCategory").SelectedIndex=0;
+                    Require(resourceCanvas.Resources.Length==1&&resourceCanvas.Resources[0].TemplateId==4,"Quest gathering filter failed");
                     resourceCanvas.Resources=[];resourceCanvas.ResetView();
                     var picks=0;resourceCanvas.PointPicked+=_=>picks++;
                     void Mouse(string method,MouseButtons button,int x,int y)=>typeof(MapCanvas).GetMethod(method,BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(resourceCanvas,[new MouseEventArgs(button,1,x,y,0)]);

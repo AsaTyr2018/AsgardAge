@@ -121,10 +121,15 @@ internal sealed class MapCanvas : Control
             .FirstOrDefault(m => { var q = Pixel(new(m.X, m.Y));return Math.Abs(q.X-e.X) < 10 && Math.Abs(q.Y-e.Y) < 10; });
         var resource=_resourceHits.FirstOrDefault(h=>h.Bounds.Contains(e.Location));
         var text = resource.Node is not null ? resource.Count>1 ? UiText.F($"{resource.Count} resource locations · Click to zoom") :
-            $"{ResourceTypes.GetValueOrDefault(resource.Node.TemplateId)?.Name}\n{UiText.T("Potential location · Harvest readiness unknown")}\nX {resource.Node.X:N1} · Y {resource.Node.Y:N1}" :
+            ResourceTip(resource.Node) :
             marker is null ? _hoverArea is null ? "" : $"{_hoverArea.Name}\nClick or zoom in to open the original detail map" : $"{marker.Name} · {UiText.T(marker.Kind)}\nX {marker.X:N1} · Y {marker.Y:N1} · Z {marker.Z:N1}\n{UiText.F($"Instance {marker.Instance}")}";
         if (text != _lastTip) { _tip.SetToolTip(this, UiText.T(text));_lastTip = text; }
         base.OnMouseMove(e);
+    }
+    private string ResourceTip(CompanionResourceNode node)
+    {
+        var type=ResourceTypes.GetValueOrDefault(node.TemplateId);
+        return $"{type?.Name} · {UiText.T(type?.Kind??"Standard")}\n{UiText.T(type?.Note is {Length:>0} ? type.Note : "Potential location · Harvest readiness unknown")}\nX {node.X:N1} · Y {node.Y:N1}";
     }
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -161,7 +166,7 @@ internal sealed class MapCanvas : Control
             var count=cluster.Count();var node=cluster.First().Node;
             var p=new PointF(cluster.Average(n=>n.Pixel.X),cluster.Average(n=>n.Pixel.Y));
             var category=ResourceTypes.GetValueOrDefault(node.TemplateId)?.Category;
-            using var brush=new SolidBrush(category=="Mining"?Color.FromArgb(245,179,211,240):category=="Trees"?Color.FromArgb(245,70,181,99):Color.FromArgb(245,217,177,247));
+            using var brush=new SolidBrush(category=="Mining"?Color.FromArgb(245,179,211,240):category=="Trees"?Color.FromArgb(245,70,181,99):category=="Marine"?Color.FromArgb(245,80,224,205):Color.FromArgb(245,217,177,247));
             var size=count>1?18:12;var bounds=new RectangleF(p.X-size/2f,p.Y-size/2f,size,size);
             g.FillEllipse(Brushes.Black,bounds.X-2,bounds.Y-2,size+4,size+4);
             if(category=="Mining"&&count==1)g.FillPolygon(brush,new PointF[]{new(p.X,p.Y-7),new(p.X+7,p.Y),new(p.X,p.Y+7),new(p.X-7,p.Y)});
