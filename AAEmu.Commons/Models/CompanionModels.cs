@@ -6,6 +6,12 @@ public sealed record CompanionSession(string Token, string Username, DateTimeOff
 public sealed record CompanionLaunch(string Token, string Username, string Host, int Port, int ServerId);
 public sealed record CompanionCharacter(uint Id, string Name, int Level, string Race, string Abilities,
     long Money, long BankMoney, bool Online, uint ZoneId);
+public sealed record CompanionEquipment(int Slot, string SlotName, uint ItemId, string Name, uint IconId,
+    int Grade, int RequiredLevel, int ItemLevel);
+public sealed record CompanionCharacterStat(string Name, long Value, string Source);
+public sealed record CompanionCharacterDetail(CompanionCharacter Character, string Gender, long Experience,
+    int Honor, int Vocation, CompanionCharacterStat[] Stats, CompanionEquipment[] Equipment,
+    DateTimeOffset CheckedAt);
 public sealed record CompanionOverview(string Username, int OnlinePlayers, int LoadedZones, int AvailableZones,
     int AuctionCount, int Labor, int LocalLabor, int Loyalty, int Credits, CompanionCharacter[] Characters);
 public sealed record CompanionAuction(ulong Id, uint ItemId, string Name, int Grade, int Level, string Category,
@@ -43,6 +49,10 @@ public sealed record CompanionMarker(uint Id, string Name, string Kind, string W
 public sealed record CompanionMapLive(DateTimeOffset CheckedAt, CompanionMarker[] Markers);
 public sealed record CompanionStreet(uint Id, string World, CompanionPoint[] Points);
 public sealed record CompanionAtlas(CompanionMap[] Maps, CompanionRoute[] Routes, CompanionStreet[] Streets = null);
+public sealed record CompanionResourceType(uint Id, string Name, string Category);
+public sealed record CompanionResourceNode(uint Id, uint TemplateId, string World, double X, double Y, double Z);
+public sealed record CompanionResourceCatalog(CompanionResourceType[] Types, CompanionResourceNode[] Nodes,
+    DateTimeOffset GeneratedAt, string Source);
 public sealed record CompanionProjectTask(string Id, string Milestone, string Title, string Status,
     string Priority, string[] DependsOn, string Detail, string Validation);
 public sealed record CompanionProject(DateTimeOffset UpdatedAt, string Version, CompanionProjectTask[] Tasks,

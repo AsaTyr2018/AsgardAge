@@ -38,6 +38,7 @@ public sealed class CompanionItemCatalog
         return new(entries.Skip((page-1)*query.PageSize).Take(query.PageSize).ToArray(),entries.Length,page,query.PageSize,DateTimeOffset.UtcNow);
     }
     public string Name(uint id,string language,string fallback)=>_languages.GetValueOrDefault(language)?.Names.GetValueOrDefault(id)??fallback;
+    public CompanionItem Find(uint id,string language="en") => _items.TryGetValue(id,out var item) ? Localize(item,language) : null;
     private CompanionItem Localize(CompanionItem item,string language)=>item with{Name=Name(item.Id,language,item.Name)};
     private CompanionRecipe Localize(CompanionRecipe recipe,string language)
     {
