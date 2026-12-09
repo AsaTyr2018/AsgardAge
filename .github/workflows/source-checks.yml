@@ -11,3 +11,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python Tools/check_source.py
+      - run: python -m unittest discover -s Tools/AsgardCompanionAssets -p test_resource_types.py

@@ -1,5 +1,36 @@
 ## Companion
 
+### Standard, special and quest-tagged gathering (0.6.1)
+
+The resource drawer now intersects two independent filters: resource kind
+(All, Standard, Special, Quest-tagged) and category (Trees, Mining, Plants, Marine).
+The exact-type list follows both filters. Click a marker for its classification,
+coordinates, conditions note and route target. Quest-tagged describes the source
+data group, not proof that an active quest is required; Mysterious Mineral can
+produce ordinary materials as well. Availability and harvest readiness remain unknown.
+
+The matching main-world export contains 18,923 potential locations in 118 types:
+17,432 Standard, 1,391 Special and 100 Quest-tagged. Categories comprise 6,402 Trees,
+9,031 Plants, 2,719 Mining and 771 Marine. All previous 11,704 locations are retained.
+Northern Auroria now includes 33 Amaitan Herbs, 50 Mysterious Mineral and 62 Mysthrane
+Haradium Vein placements. Native ignored/event-only lists still apply.
+
+The exporter retains standard groups 2/3/4 and examines other supported gathering
+groups for a use/fake-use skill with farming/logging/gathering/mining proficiency
+and a loot-item/loot-pack function. Ambiguous professions, non-gathering corpses,
+signs, discarded/test groups and unrelated interactions are not accepted. Two small
+reviewed exceptions cover Amaitan Herbs and Mysthrane Haradium Vein, whose native
+skills omit the gathering proficiency; each is guarded by its expected source group
+and a use interaction. Fake-use gathering skills are followed for Silver Lily.
+Marine agriculture has a separate category. This is an evidence-based expansion,
+not an exhaustive discovery of every possible quest/event gatherable.
+
+Resource type JSON adds optional Kind (default Standard) and Note fields; old
+three-field catalogs remain compatible. Regenerate metadata and install the matching
+server/desktop code and resource file. The world caches its catalog until restart.
+The exporter tests run with `python -m unittest discover -s Tools/AsgardCompanionAssets
+-p test_resource_types.py`; Windows workspace checks cover intersecting filters.
+
 ### Resource atlas and character sheets (0.6.0)
 
 My characters opens a keyboard-accessible card roster. Select a character for its
