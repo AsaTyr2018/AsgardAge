@@ -8,6 +8,25 @@ internal sealed class SmoothTable:TableLayoutPanel
 {public SmoothTable(){DoubleBuffered=true;}}
 internal sealed class SmoothFlow:FlowLayoutPanel
 {public SmoothFlow(){DoubleBuffered=true;}}
+internal sealed class CompanionStripColors:ProfessionalColorTable
+{
+    private static Color Panel=>Color.FromArgb(21,45,52);
+    private static Color Selected=>Color.FromArgb(44,75,79);
+    public override Color ToolStripDropDownBackground=>Panel;
+    public override Color ImageMarginGradientBegin=>Panel;
+    public override Color ImageMarginGradientMiddle=>Panel;
+    public override Color ImageMarginGradientEnd=>Panel;
+    public override Color MenuItemSelected=>Selected;
+    public override Color MenuItemSelectedGradientBegin=>Selected;
+    public override Color MenuItemSelectedGradientEnd=>Selected;
+    public override Color ButtonSelectedGradientBegin=>Selected;
+    public override Color ButtonSelectedGradientMiddle=>Selected;
+    public override Color ButtonSelectedGradientEnd=>Selected;
+    public override Color ButtonCheckedGradientBegin=>Selected;
+    public override Color ButtonCheckedGradientMiddle=>Selected;
+    public override Color ButtonCheckedGradientEnd=>Selected;
+    public override Color ToolStripBorder=>Panel;
+}
 internal sealed class SmoothGrid:DataGridView
 {
     [System.Runtime.InteropServices.DllImport("user32.dll")]private static extern IntPtr SendMessage(IntPtr handle,int message,IntPtr wParam,IntPtr lParam);

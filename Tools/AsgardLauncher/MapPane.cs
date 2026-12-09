@@ -15,45 +15,74 @@ internal sealed class MapPane : UserControl
     private readonly Dictionary<string,Image> _images = new();
     private int _pickMode, _imageGeneration, _planGeneration;
     private bool _loading, _preview;
+    private readonly SplitContainer _workspace=new(){Dock=DockStyle.Fill,FixedPanel=FixedPanel.Panel2,Panel2Collapsed=true,SplitterWidth=5};
+    private readonly ToolStrip _toolbar=new(){Dock=DockStyle.Fill,GripStyle=ToolStripGripStyle.Hidden,BackColor=Color.FromArgb(21,45,52),ForeColor=Color.Wheat,Padding=new Padding(5,2,5,2)};
+    private readonly List<(ToolStripItem Item,string Source)> _captions=[];
+    private readonly List<(Control Control,string Source)> _zoomTips=[];
+    private ToolStripButton _planner=null!;
+    private readonly ToolTip _tips=new();
     private sealed record Choice(CompanionMap Map)
     {
         public override string ToString() => (Map.Key.StartsWith('w')?"World · ":Map.Key.StartsWith('z')?"Region · ":"Detail · ")+Map.Name;
     }
     public MapPane(CompanionClient api)
     {
-        _api=api;Dock=DockStyle.Fill;
-        var layout=new TableLayoutPanel { Dock=DockStyle.Fill,ColumnCount=1,RowCount=6 };
-        layout.RowStyles.Add(new(SizeType.Absolute,42));layout.RowStyles.Add(new(SizeType.Absolute,36));layout.RowStyles.Add(new(SizeType.Absolute,38));
-        layout.RowStyles.Add(new(SizeType.Percent,100));layout.RowStyles.Add(new(SizeType.Absolute,130));layout.RowStyles.Add(new(SizeType.Absolute,26));
-        var toolbar=new FlowLayoutPanel { Dock=DockStyle.Fill,WrapContents=false };toolbar.Controls.Add(_selector);
-        Add(toolbar,"+",()=>_map.Zoom(1.25f));Add(toolbar,"−",()=>_map.Zoom(.8f));Add(toolbar,"Fit map",()=>_map.ResetView());
-        Add(toolbar,"Parent map",ParentMap);Add(toolbar,"My position",MyPosition);
-        layout.Controls.Add(toolbar,0,0);layout.Controls.Add(_breadcrumb,0,1);
-        var options=new FlowLayoutPanel { Dock=DockStyle.Fill,WrapContents=false };
-        var routes=new CheckBox { Text="All routes",Checked=false,AutoSize=true };
-        routes.CheckedChanged+=(_,_)=>{_map.ShowRoutes=routes.Checked;_map.Invalidate();};options.Controls.Add(routes);
-        var players=new CheckBox { Text="Players",Checked=true,AutoSize=true };
-        players.CheckedChanged+=(_,_)=>{_map.ShowPlayers=players.Checked;_map.Invalidate();};options.Controls.Add(players);
-        options.Controls.Add(_transport);_transport.CheckedChanged+=(_,_)=>_ = Recalculate();
-        Add(options,"Set start",()=>{_pickMode=1;_hint.Text="Click the starting point on the map.";});
-        Add(options,"Set destination",()=>{_pickMode=2;_hint.Text="Click the destination on the map.";});
-        Add(options,"Clear route",()=>{_planGeneration++;_map.Start=_map.Finish=null;_map.Plan=null;_directions.Items.Clear();_pickMode=0;_map.Invalidate();});
-        layout.Controls.Add(options,0,2);layout.Controls.Add(_map,0,3);layout.Controls.Add(_directions,0,4);layout.Controls.Add(_hint,0,5);Controls.Add(layout);
-        _selector.SelectedIndexChanged+=async(_,_)=>{if(!_preview && _selector.SelectedItem is Choice c)await LoadMap(c.Map);};
-        _map.PointPicked+=p=>
-        {
-            if(_pickMode==0){Detail(p);return;}
-            if(_pickMode==1)_map.Start=p;else _map.Finish=p;
-            _pickMode=0;_ = Recalculate();
-        };
+        _api=api;Dock=DockStyle.Fill;BackColor=Color.FromArgb(12,27,34);
+        _toolbar.Renderer=new ToolStripProfessionalRenderer(new CompanionStripColors());
+        var layout=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,Margin=Padding.Empty};
+        layout.ColumnStyles.Add(new(SizeType.Percent,100));
+        layout.RowStyles.Add(new(SizeType.Absolute,38));layout.RowStyles.Add(new(SizeType.Absolute,28));
+        layout.RowStyles.Add(new(SizeType.Percent,100));layout.RowStyles.Add(new(SizeType.Absolute,24));
+        _selector.Width=250;_selector.Margin=Padding.Empty;
+        _toolbar.Items.Add(new ToolStripControlHost(_selector){AutoSize=false,Size=new Size(250,28),Margin=new Padding(0,0,10,0)});
+        AddTool("My position",MyPosition);
+        _planner=AddTool("Route planner",()=>ShowPlanner(_workspace.Panel2Collapsed));_planner.CheckOnClick=false;
+        var layers=new ToolStripDropDownButton();Caption(layers,"Layers");
+        var routes=new ToolStripMenuItem{CheckOnClick=true,Checked=false};Caption(routes,"All routes");
+        routes.CheckedChanged+=(_,_)=>{_map.ShowRoutes=routes.Checked;_map.Invalidate();};
+        var players=new ToolStripMenuItem{CheckOnClick=true,Checked=true};Caption(players,"Players");
+        players.CheckedChanged+=(_,_)=>{_map.ShowPlayers=players.Checked;_map.Invalidate();};
+        layers.DropDownItems.AddRange([routes,players]);layers.DropDown.BackColor=Color.FromArgb(21,45,52);_toolbar.Items.Add(layers);
+        layout.Controls.Add(_toolbar,0,0);_breadcrumb.Margin=Padding.Empty;layout.Controls.Add(_breadcrumb,0,1);
+        _workspace.Margin=Padding.Empty;_workspace.Panel2.BackColor=Color.FromArgb(21,45,52);_workspace.Panel1.Controls.Add(_map);
+        layout.Controls.Add(_workspace,0,2);_hint.Margin=new Padding(0,4,0,0);_hint.Font=new Font("Segoe UI",9);layout.Controls.Add(_hint,0,3);
+        var planner=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=1,RowCount=5,Padding=new Padding(12),Margin=Padding.Empty};
+        planner.ColumnStyles.Add(new(SizeType.Percent,100));
+        foreach(var h in new[]{32,34,34,30})planner.RowStyles.Add(new(SizeType.Absolute,h));planner.RowStyles.Add(new(SizeType.Percent,100));
+        var title=new Label{Text="Route planner",ForeColor=Color.Wheat,Font=new Font("Segoe UI",12,FontStyle.Bold),Dock=DockStyle.Fill};planner.Controls.Add(title,0,0);
+        var pickers=new SmoothTable{Dock=DockStyle.Fill,ColumnCount=2,Margin=Padding.Empty};pickers.ColumnStyles.Add(new(SizeType.Percent,50));pickers.ColumnStyles.Add(new(SizeType.Percent,50));
+        var start=Add(pickers,"Set start",()=>{_pickMode=1;_hint.Text="Click the starting point on the map.";});
+        var destination=Add(pickers,"Set destination",()=>{_pickMode=2;_hint.Text="Click the destination on the map.";});
+        start.Dock=destination.Dock=DockStyle.Fill;planner.Controls.Add(pickers,0,1);
+        var clear=Add(planner,"Clear route",ClearRoute);clear.Dock=DockStyle.Fill;planner.SetCellPosition(clear,new TableLayoutPanelCellPosition(0,2));
+        planner.Controls.Add(_transport,0,3);_transport.CheckedChanged+=(_,_)=>_ = Recalculate();planner.Controls.Add(_directions,0,4);_workspace.Panel2.Controls.Add(planner);
+        var zoom=new SmoothFlow{FlowDirection=FlowDirection.TopDown,WrapContents=false,Size=new Size(38,116),BackColor=Color.FromArgb(21,45,52),Padding=new Padding(3),Margin=Padding.Empty};
+        foreach(var (glyph,tip,action) in new (string,string,Action)[]{("+","Zoom in",()=>_map.Zoom(1.25f)),("−","Zoom out",()=>_map.Zoom(.8f)),("□","Fit map",()=>_map.ResetView())})
+        {var button=Add(zoom,glyph,action);button.AutoSize=false;button.Size=new Size(32,32);button.Margin=new Padding(0,0,0,4);_zoomTips.Add((button,tip));_tips.SetToolTip(button,UiText.T(tip));}
+        _map.Controls.Add(zoom);_map.Resize+=(_,_)=>zoom.Location=new Point(Math.Max(0,_map.Width-zoom.Width-12),12);
+        Controls.Add(layout);
+        _selector.SelectedIndexChanged+=async(_,_)=>{if(!_preview&&_selector.SelectedItem is Choice c)await LoadMap(c.Map);};
+        _map.PointPicked+=point=>{if(_pickMode==0){Detail(point);return;}if(_pickMode==1)_map.Start=point;else _map.Finish=point;_pickMode=0;_ = Recalculate();};
         _map.DetailRequested+=Detail;_map.ZoomDetailRequested+=Detail;_map.ZoomParentRequested+=_=>ParentMap();
-        _map.HoverPoint+=p=>_hint.Text=$"X {p.X:N1} · Y {p.Y:N1} | Click/wheel: detail levels · Right-drag: pan";
+        _map.HoverPoint+=point=>{if(_pickMode==0)_hint.Text=$"X {point.X:N1} · Y {point.Y:N1} | Click/wheel: detail levels · Right-drag: pan";};
+        ReloadLanguage();
     }
-    private static void Add(Control parent,string text,Action action)
+    private void Caption(ToolStripItem item,string text){_captions.Add((item,text));item.ForeColor=Color.Wheat;item.Text=UiText.T(text);}
+    private ToolStripButton AddTool(string text,Action action)
+    {var b=new ToolStripButton{DisplayStyle=ToolStripItemDisplayStyle.Text,Margin=new Padding(4,0,4,0),Padding=new Padding(6,0,6,0)};Caption(b,text);b.Click+=(_,_)=>action();_toolbar.Items.Add(b);return b;}
+    private static Button Add(Control parent,string text,Action action)
     {
-        var b=new Button {Text=text,AutoSize=true,FlatStyle=FlatStyle.Flat,ForeColor=Color.Wheat,UseMnemonic=false};
-        b.Click+=(_,_)=>action();parent.Controls.Add(b);
+        var b=new Button{Text=text,AutoSize=true,FlatStyle=FlatStyle.Flat,ForeColor=Color.Wheat,BackColor=Color.FromArgb(21,45,52),UseMnemonic=false,Margin=new Padding(0,0,5,0),Padding=new Padding(4,0,4,0),MinimumSize=new Size(0,25),Cursor=Cursors.Hand};
+        b.Click+=(_,_)=>action();parent.Controls.Add(b);return b;
     }
+    private void ShowPlanner(bool visible)
+    {
+        _workspace.Panel2Collapsed=!visible;_planner.Checked=visible;
+        if(visible&&_workspace.Width>540)_workspace.SplitterDistance=Math.Max(260,_workspace.Width-285);
+    }
+    private void ClearRoute()
+    {_planGeneration++;_map.Start=_map.Finish=null;_map.Plan=null;_directions.Items.Clear();_pickMode=0;_map.Invalidate();}
+    internal void ReloadLanguage(){foreach(var (item,source) in _captions)item.Text=UiText.T(source);foreach(var (control,source) in _zoomTips)_tips.SetToolTip(control,UiText.T(source));}
     private void ParentMap()
     {
         if(_map.Map is null)return;
@@ -85,7 +114,7 @@ internal sealed class MapPane : UserControl
         if(me is null){_hint.Text="No owned character is online in a public world.";return;}
         var point=new CompanionPoint(me.X,me.Y);
         var map=_atlas?.Maps.Where(m=>m.World==me.World&&CompanionMapNavigation.Contains(m,point)).OrderBy(m=>m.Width*m.Height).FirstOrDefault();
-        if(map is not null)Select(map);_map.Start=point;_pickMode=2;_ = Recalculate();
+        if(map is not null)Select(map);ShowPlanner(true);_map.Start=point;_pickMode=2;_ = Recalculate();
     }
     private async Task LoadMap(CompanionMap map)
     {
@@ -141,10 +170,11 @@ internal sealed class MapPane : UserControl
         }
         finally{_loading=false;}
     }
-    internal void Preview(CompanionAtlas atlas,Image image)
+    internal void Preview(CompanionAtlas atlas,Image image,string mapKey="z9")
     {
-        _preview=true;_atlas=atlas;_map.Map=atlas.Maps.Single(m=>m.Key=="z9");_map.Texture=image;_map.Routes=atlas.Routes;_map.AtlasMaps=atlas.Maps;
-        foreach(var m in atlas.Maps)_selector.Items.Add(new Choice(m));_selector.SelectedItem=_selector.Items.Cast<Choice>().Single(c=>c.Map.Key=="z9");
+        _preview=true;_atlas=atlas;_map.Map=atlas.Maps.Single(m=>m.Key==mapKey);_map.Texture=image;_map.Routes=atlas.Routes;_map.AtlasMaps=atlas.Maps;
+        foreach(var m in atlas.Maps)_selector.Items.Add(new Choice(m));_selector.SelectedItem=_selector.Items.Cast<Choice>().Single(c=>c.Map.Key==mapKey);
+        if(mapKey!="z9"){Breadcrumb();return;}
         Breadcrumb();var candidates=(atlas.Streets??[]).Where(s=>s.World==_map.Map.World).SelectMany(s=>s.Points).Where(p=>CompanionMapNavigation.Contains(_map.Map,p)).ToArray();
         CompanionPoint Nearby(double x,double y){var p=new CompanionPoint(_map.Map.X+_map.Map.Width*x,_map.Map.Y+_map.Map.Height*y);return candidates.OrderBy(q=>CompanionRoutePlanner.Distance(p,q)).FirstOrDefault()??p;}
         _map.Start=Nearby(.3,.4);_map.Finish=Nearby(.7,.6);
@@ -152,5 +182,5 @@ internal sealed class MapPane : UserControl
         foreach(var leg in _map.Plan.Legs)_directions.Items.Add($"{leg.Mode} · {leg.Meters:N0} m");
         _directions.Items.Add(_map.Plan.Message);
     }
-    protected override void Dispose(bool disposing){if(disposing)foreach(var image in _images.Values)image.Dispose();base.Dispose(disposing);}
+    protected override void Dispose(bool disposing){if(disposing){_tips.Dispose();foreach(var image in _images.Values)image.Dispose();}base.Dispose(disposing);}
 }

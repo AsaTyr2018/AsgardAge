@@ -7,7 +7,7 @@ using Asgard.Companion;
 
 namespace AsgardLauncher;
 
-internal sealed class CompanionClient : IDisposable
+internal sealed class CompanionClient : IDisposable, ICompanionAuctionClient
 {
     private readonly HttpClient _http;
     private string? _token;
@@ -33,17 +33,17 @@ internal sealed class CompanionClient : IDisposable
     }
     private HttpRequestMessage Request(HttpMethod method, string url)
     { var r = new HttpRequestMessage(method, url);if (_token is not null) r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);return r; }
-    private static async Task<T> Read<T>(HttpResponseMessage r)
+    private static async Task<T> Read<T>(HttpResponseMessage r, CancellationToken ct = default)
     {
         if (r.StatusCode == HttpStatusCode.Unauthorized) throw new UnauthorizedAccessException("Your session is invalid or expired. Please sign in again.");
         if ((int)r.StatusCode == 429) throw new InvalidOperationException("Too many sign-in attempts. Please wait one minute.");
         if (!r.IsSuccessStatusCode) throw new HttpRequestException($"Server temporarily unavailable ({(int)r.StatusCode}).");
-        return (await r.Content.ReadFromJsonAsync<T>()) ?? throw new InvalidOperationException("Empty server response.");
+        return (await r.Content.ReadFromJsonAsync<T>(cancellationToken: ct)) ?? throw new InvalidOperationException("Empty server response.");
     }
     private async Task<T> Post<T>(string url, object body)
     { using var r = Request(HttpMethod.Post, url);r.Content = JsonContent.Create(body);using var response = await _http.SendAsync(r);return await Read<T>(response); }
-    private async Task<T> Get<T>(string url)
-    { using var r = Request(HttpMethod.Get, url);using var response = await _http.SendAsync(r);return await Read<T>(response); }
+    private async Task<T> Get<T>(string url, CancellationToken ct = default)
+    { using var r = Request(HttpMethod.Get, url);using var response = await _http.SendAsync(r, ct);return await Read<T>(response, ct); }
     public async Task<CompanionSession> Login(string username, string password)
     {
         var challenge = await Post<CompanionChallenge>("challenge", new { username });
@@ -58,7 +58,7 @@ internal sealed class CompanionClient : IDisposable
         try { using var request = Request(HttpMethod.Post, "logout");using var result = await _http.SendAsync(request); }
         finally { _token = null;_auctionEtag = _auctionUrl = null; }
     }
-    public Task<CompanionOverview> Overview() => Get<CompanionOverview>("me");
+    public Task<CompanionOverview> Overview(CancellationToken ct = default) => Get<CompanionOverview>("me", ct);
     public Task<CompanionAtlas> Atlas() => Get<CompanionAtlas>("maps");
     public Task<CompanionMapLive> MapLive() => Get<CompanionMapLive>("maps/live");
     public Task<CompanionProject> Project() => Get<CompanionProject>("project?lang="+UiText.Language);
@@ -79,12 +79,12 @@ internal sealed class CompanionClient : IDisposable
         using var response = await _http.SendAsync(request);return response.StatusCode == HttpStatusCode.Unauthorized;
     }
     private static string Query(CompanionQuery q) => $"?q={Uri.EscapeDataString(q.Search)}&page={q.Page}&size={q.PageSize}&seller={q.Seller}&sort={q.Sort}&category={Uri.EscapeDataString(q.Category)}&craftable={q.Craftable.ToString().ToLowerInvariant()}&internal={q.IncludeInternal.ToString().ToLowerInvariant()}&lang={UiText.Language}";
-    public async Task<CompanionPage<CompanionAuction>?> Auctions(CompanionQuery query)
+    public async Task<CompanionPage<CompanionAuction>?> Auctions(CompanionQuery query, bool force = false, CancellationToken ct = default)
     {
         var url = "auctions" + Query(query);using var request = Request(HttpMethod.Get, url);
-        if (url == _auctionUrl && _auctionEtag is not null) request.Headers.TryAddWithoutValidation("If-None-Match", _auctionEtag);
-        using var r = await _http.SendAsync(request);if (r.StatusCode == HttpStatusCode.NotModified) return null;
-        var result = await Read<CompanionPage<CompanionAuction>>(r);_auctionEtag = r.Headers.ETag?.ToString();_auctionUrl = url;return result;
+        if (!force && url == _auctionUrl && _auctionEtag is not null) request.Headers.TryAddWithoutValidation("If-None-Match", _auctionEtag);
+        using var r = await _http.SendAsync(request, ct);if (r.StatusCode == HttpStatusCode.NotModified) return null;
+        var result = await Read<CompanionPage<CompanionAuction>>(r, ct);_auctionEtag = r.Headers.ETag?.ToString();_auctionUrl = url;return result;
     }
     public Task<CompanionPage<CompanionItem>> Items(CompanionQuery query) => Get<CompanionPage<CompanionItem>>("items" + Query(query));
     public Task<CompanionItemDetail> Item(uint id) => Get<CompanionItemDetail>("items/"+id+"?lang="+UiText.Language);
