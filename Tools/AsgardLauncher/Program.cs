@@ -6,6 +6,8 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if(args.Length==2&&args[0] is "--intro-test" or "--intro-playback-test")
+        {try{if(args[0]=="--intro-test")IntroDiagnostics.Smoke(args[1]);else IntroDiagnostics.Playback(args[1]);}catch(Exception ex){File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{passed=false,error=ex.GetType().Name,message=ex.Message}));Environment.ExitCode=1;}return;}
         if(args.Length==2&&args[0]=="--client-source-test")
         {try{Task.Run(()=>GoogleDriveDiagnostics.Check(args[1])).GetAwaiter().GetResult();}catch(Exception ex){File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{passed=false,error=ex.GetType().Name,message=ex.Message}));Environment.ExitCode=1;}return;}
         if(args.Length==3&&args[0]=="--client-install-preview"){using var preview=new ClientInstallDialog(true);preview.RenderPreview(args[1],args[2]);return;}

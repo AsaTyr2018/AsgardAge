@@ -292,6 +292,8 @@ internal sealed class LauncherForm : Form
     {
         var layout = new SmoothFlow { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
         layout.Controls.Add(Label("Launcher language",14,Gold));layout.Controls.Add(LanguagePicker());
+        var intro=new CheckBox{Text="Play the startup trailer",Checked=_settings.ShowStartupTrailer,AutoSize=true,ForeColor=Paper};
+        intro.CheckedChanged+=(_,_)=>{_settings=_settings with{ShowStartupTrailer=intro.Checked};_settings.Save();};layout.Controls.Add(intro);
         layout.Controls.Add(Label("Game language",14,Gold));
         var gameLanguage=new ComboBox {Width=220,DropDownStyle=ComboBoxStyle.DropDownList};gameLanguage.Items.AddRange(new[]{"English","Deutsch"});gameLanguage.SelectedIndex=_settings.GameLanguage=="de"?1:0;
         gameLanguage.SelectedIndexChanged+=async(_,_)=>await Run(()=>{_settings=_settings with{GameLanguage=gameLanguage.SelectedIndex==1?"de":"en"};_settings.Save();_status.Text="Game language saved. It will apply at the next game start.";return Task.CompletedTask;});layout.Controls.Add(gameLanguage);
@@ -361,6 +363,9 @@ internal sealed class LauncherForm : Form
         _start.Enabled = false;
         try
         {
+            if(_settings.ShowStartupTrailer)IntroPlayer.Play(this);
+            if(IsDisposed)return;
+            if(Process.GetProcessesByName("archeage").Any())throw new InvalidOperationException("ArcheAge is already running. The companion stays open.");
             var launch = await _api.Launch();var start = new ProcessStartInfo(_settings.GamePath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(_settings.GamePath)! };
             foreach (var argument in new[] { "-t", "-strUserToken=" + launch.Token, "-StrUserName=" + launch.Username, "-PASSPORTSVRIP=" + launch.Host, "-sIp=" + launch.Host, "-sPort=" + launch.Port, "-serverId=" + launch.ServerId, "-selectedServerId=" + launch.ServerId }) start.ArgumentList.Add(argument);
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start the game.");
