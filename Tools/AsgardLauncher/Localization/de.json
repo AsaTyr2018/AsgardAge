@@ -437,10 +437,5 @@
   "Install game client": "Spielclient installieren",
   "Client ready. You can sign in and start the game.": "Client bereit. Du kannst dich anmelden und das Spiel starten.",
   "Download access PIN": "Download-Zugangs-PIN",
-  "Google Drive is unavailable. Continuing from AsgardAge.": "Google Drive ist derzeit nicht erreichbar. Download wird von AsgardAge fortgesetzt.",
-  "Play the startup trailer": "Starttrailer abspielen",
-  "Skip intro": "Intro überspringen",
-  "Mute": "Stumm",
-  "Sound on": "Ton an",
-  "Preparing your adventure…": "Dein Abenteuer wird vorbereitet…"
+  "Google Drive is unavailable. Continuing from AsgardAge.": "Google Drive ist derzeit nicht erreichbar. Download wird von AsgardAge fortgesetzt."
 }
