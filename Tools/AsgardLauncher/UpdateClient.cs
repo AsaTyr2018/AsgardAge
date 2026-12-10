@@ -9,6 +9,9 @@ namespace AsgardLauncher;
 internal sealed class UpdateClient : IDisposable
 {
     private readonly HttpClient _http;
+    private string? _downloadPin;
+    internal UpdateClient(HttpClient client)=>_http=client;
+    internal void AuthorizeDownloads(string pin)=>_downloadPin=pin;
     internal UpdateClient()
     {
         var url=ServerProfile.Current.Updates;
@@ -29,12 +32,17 @@ internal sealed class UpdateClient : IDisposable
     }
     internal async Task<UpdateCatalog> Check(CancellationToken ct)
     {
+        return UpdateProtocol.Verify(await Document("channels/test/manifest.json",ct),DateTimeOffset.UtcNow);
+    }
+    internal async Task<byte[]> Document(string path,CancellationToken ct)
+    {
+        if(!UpdateProtocol.SafePath(path))throw new InvalidDataException("Unsafe manifest path.");
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(TimeSpan.FromSeconds(15));
-        using var response=await _http.GetAsync("channels/test/manifest.json",HttpCompletionOption.ResponseHeadersRead,timeout.Token);response.EnsureSuccessStatusCode();
+        using var response=await _http.GetAsync(path,HttpCompletionOption.ResponseHeadersRead,timeout.Token);response.EnsureSuccessStatusCode();
         if(response.Content.Headers.ContentLength>1024*1024)throw new InvalidDataException("Update manifest too large.");
         await using var stream=await response.Content.ReadAsStreamAsync(timeout.Token);using var body=new MemoryStream();var buffer=new byte[16384];int read;
         while((read=await stream.ReadAsync(buffer,timeout.Token))>0){if(body.Length+read>1024*1024)throw new InvalidDataException("Update manifest too large.");body.Write(buffer,0,read);}
-        return UpdateProtocol.Verify(body.ToArray(),DateTimeOffset.UtcNow);
+        return body.ToArray();
     }
     internal static string? InstalledClient(string gamePath)
     {
@@ -50,6 +58,12 @@ internal sealed class UpdateClient : IDisposable
         var package=component.Package??throw new InvalidOperationException("No downloadable package is published.");
         if(!UpdateProtocol.SafePath(package.Path))throw new InvalidDataException("Unsafe package path.");
         var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Asgard","Companion","Updates",component.Id+"-"+UpdateProtocol.Version(component.Version));Directory.CreateDirectory(folder);
+        return await DownloadPackage(package,folder,progress,ct);
+    }
+    internal async Task<string> DownloadPackage(UpdatePackage package,string folder,IProgress<(long Current,long Total)> progress,CancellationToken ct)
+    {
+        if(!UpdateProtocol.SafePath(package.Path))throw new InvalidDataException("Unsafe package path.");
+        Directory.CreateDirectory(folder);
         var target=Path.Combine(folder,Path.GetFileName(package.Path));var partial=target+".partial";
         static async Task<string> Hash(string path,CancellationToken token){await using var s=File.OpenRead(path);return Convert.ToHexString(await SHA256.HashDataAsync(s,token));}
         if(File.Exists(target)&&new FileInfo(target).Length==package.Size&&string.Equals(await Hash(target,ct),package.Sha256,StringComparison.OrdinalIgnoreCase))return target;
@@ -62,6 +76,7 @@ internal sealed class UpdateClient : IDisposable
         }
         var drive=new DriveInfo(Path.GetPathRoot(folder)!);if(drive.AvailableFreeSpace<package.Size-offset+1024*1024)throw new IOException("Not enough disk space for the update.");
         using var request=new HttpRequestMessage(HttpMethod.Get,package.Path);if(offset>0)request.Headers.Range=new(offset,null);
+        if(_downloadPin is not null)request.Headers.TryAddWithoutValidation("X-Asgard-Download-Pin",_downloadPin);
         using var headersTimeout=CancellationTokenSource.CreateLinkedTokenSource(ct);headersTimeout.CancelAfter(TimeSpan.FromSeconds(20));
         using var response=await _http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,headersTimeout.Token);headersTimeout.CancelAfter(Timeout.InfiniteTimeSpan);
         response.EnsureSuccessStatusCode();
@@ -72,9 +87,9 @@ internal sealed class UpdateClient : IDisposable
         await using(var stream=await response.Content.ReadAsStreamAsync(ct))
         await using(var file=new FileStream(partial,offset==0?FileMode.Create:FileMode.Append,FileAccess.Write,FileShare.None,65536,true))
         {
-            var total=offset;var buffer=new byte[65536];int read;progress.Report((total,package.Size));
+            var total=offset;var buffer=new byte[65536];int read;progress.Report((total,package.Size));var lastReport=Environment.TickCount64;
             while((read=await stream.ReadAsync(buffer,ct))>0)
-            {if(total+read>package.Size)throw new InvalidDataException("Download exceeds signed package size.");await file.WriteAsync(buffer.AsMemory(0,read),ct);total+=read;progress.Report((total,package.Size));}
+            {if(total+read>package.Size)throw new InvalidDataException("Download exceeds signed package size.");await file.WriteAsync(buffer.AsMemory(0,read),ct);total+=read;if(Environment.TickCount64-lastReport>=150||total==package.Size){lastReport=Environment.TickCount64;progress.Report((total,package.Size));}}
             if(total!=package.Size)throw new IOException("Download incomplete; try again to resume.");
         }
         if(!string.Equals(await Hash(partial,ct),package.Sha256,StringComparison.OrdinalIgnoreCase)){File.Delete(partial);throw new InvalidDataException("Downloaded package hash is invalid.");}

@@ -82,3 +82,59 @@ The host can start with two vCPUs, 2 GiB RAM, an 8 GiB OS disk and a thin 64 GiB
 disk. These are deployment choices, not guaranteed capacity: monitor actual host/data
 free space, rotate logs, and retain only useful releases. Per-connection rate limiting
 on the origin is separate from total uplink limits on the gateway/reverse proxy.
+## First installation and private launcher downloads
+
+Launcher 0.9.0 provides **Install game client** on the sign-in screen and in
+Settings. Missing clients open the installation assistant automatically. A player
+chooses a new/empty destination and either downloads the pinned base archive or
+imports an existing, exactly matching `.7z`. The launcher verifies SHA-256, obtains
+the signed extraction/overlay packages, extracts into an owned staging directory,
+applies and reads back the archive/binary customizations, publishes the completed
+directory by a same-volume rename, and saves the executable path. The default is
+`%LOCALAPPDATA%/AsgardAge/Game`; another local drive can be selected without admin
+rights. Allow roughly 100 GiB for download plus extraction, or 75 GiB when importing
+the supported archive from another drive.
+
+`channels/test/client-install.json` is a separately signed `ClientInstallCatalog`.
+It pins the base archive, extractor ZIP, overlay ZIP, installed executable, unpacked
+size, release version and expiration. All package paths stay below the configured
+HTTPS update root. The current base is the original CN 10.0.2.13/r575 archive;
+its display language and community corrections come from the overlay. No account,
+credential, saved launcher profile, personal Documents folder or generated server
+database belongs in any distribution package. User Documents locale is changed
+only when starting the game using the existing EN/DE preference.
+
+The installer never overlays an existing game directory. Interrupted downloads
+remain in `<destination>.asgard-install/downloads` and resume by HTTP Range.
+Extraction/patch interruption is recovered by reopening the same destination;
+the verified base is extracted again before patching. A private `install.json`
+ownership/fingerprint and exclusive lock prevent reuse of unrelated staging
+directories. Imported archives are retained. On success only the owned staging
+files/downloads are removed. A failed install does not publish a client marker.
+Automatic replacement of an already installed launcher is a separate, still-open
+feature.
+
+`Tools/ClientDistribution` creates the overlay from the pinned original archive
+index, the reviewed working client and the original binaries. It packages only
+changed game entries and the two changed native DLLs. Original PAK entry MD5s are
+legacy format consistency checks; trust comes from signed SHA-256 package hashes
+and the SHA-256 base index, not from MD5. Do not commit proprietary asset packages
+or local release-signing credentials to Git.
+
+The optional `/downloads/launcher/` portal uses a PIN form, secure HttpOnly
+SameSite cookies (30 minutes), failed-attempt rate limiting and `no-store`.
+Configure `UpdateHosting.DownloadPinHash` with
+`pbkdf2-sha256$300000$<base64-16-byte-salt>$<base64-32-byte-hash>`, a separate random
+32-byte base64 `DownloadTicketKey`, `DownloadPublicOrigin` and the current
+`LauncherPackagePath`. These values belong only in the protected runtime config.
+Never put the plaintext PIN in a URL, repository, public page or manifest.
+When enabled, **all** `releases/launcher-*.zip` gateway requests, including old
+versions and HEAD/Range requests, require the PIN header or a valid portal cookie.
+The companion update dialog offers a masked download-PIN field; it is not saved.
+Signed catalogs and client/helper packages remain accessible for installation.
+The origin firewall must continue to admit only the game gateway.
+
+External storage may be added as a release source after exact archive identity and
+unattended/resumable access are verified. A provider storage subscription does not
+guarantee unrestricted public download bandwidth. Do not silently substitute a
+different upstream archive just because its version label matches.
