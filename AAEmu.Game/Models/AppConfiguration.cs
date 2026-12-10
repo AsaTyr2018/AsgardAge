@@ -96,6 +96,10 @@ public partial class AppConfiguration
     {
         public bool Enabled { get; set; }
         public string Origin { get; set; } = "";
+        public string DownloadPinHash { get; set; } = "";
+        public string DownloadTicketKey { get; set; } = "";
+        public string DownloadPublicOrigin { get; set; } = "";
+        public string LauncherPackagePath { get; set; } = "";
     }
 
     public class CompanionConfig
