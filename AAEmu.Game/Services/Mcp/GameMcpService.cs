@@ -89,6 +89,13 @@ public sealed class GameMcpService(
                 return;
             }
 
+            // Reverse-proxy reachability probes need a public response without exposing tools or account data.
+            if (context.Request.Path == "/" && (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)))
+            {
+                await next();
+                return;
+            }
+
             if (context.Request.Path.StartsWithSegments("/companion"))
             {
                 if (companion is null) { context.Response.StatusCode = 404;return; }
@@ -112,6 +119,11 @@ public sealed class GameMcpService(
                 return;
             }
             await next();
+        });
+        _app.MapMethods("/", [HttpMethods.Get, HttpMethods.Head], (HttpContext context) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return Results.Text("AsgardAge", "text/plain", Encoding.UTF8);
         });
         _app.MapMcp("/mcp");
         companion?.Map(_app);
