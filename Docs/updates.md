@@ -157,3 +157,18 @@ archives; players obtain it through the separate download portal.
 The PIN portal uses the shared AsgardAge coast artwork at `assets/asgard-coast.png`, responsive desktop/mobile layouts, and EN/DE query selection (`?lang=de`). Its decorative background video at `assets/asgard-coast-loop-v1.mp4` plays automatically, muted and looping inline, with cover sizing and the original image as its poster/fallback. A reduced-motion preference selects the static image without loading the video source. The artwork and dark overlay remain visible if playback is blocked or the video cannot load. The original loop is preserved without re-encoding or an artificial transition.
 
 Its CSP permits only same-origin images/media and the inline stylesheet; no script, external font or analytics request is needed. The protected POST and download-cookie behavior are unchanged. Publish the artwork and the reviewed video asset from `Assets/DownloadPortal/` before rolling out the page renderer. Verify video MIME type, byte ranges, muted autoplay, a completed loop, reduced-motion behavior, failed-media fallback and desktop/mobile readability through the actual public endpoint. The portal update does not require replacing the player's launcher or game client.
+
+The form uses `Referrer-Policy: same-origin`. With `no-referrer`, browsers can send
+`Origin: null` for ordinary form posts, causing a legitimate PIN submission to fail
+the portal's origin check. Same-origin preserves the expected origin for this form
+while withholding referrers from other origins. Explicit null and foreign origins
+remain rejected; the origin guard, PIN verification and download gate are retained.
+See [MDN's policy behavior](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy).
+
+The browser necessarily has the entered PIN and developer tools can show its form
+value before TLS encryption. The form submits only over HTTPS, never in the URL;
+the server stores a salted PBKDF2 verifier and does not render the PIN back into
+HTML. A fixed client-side hash would itself become a reusable credential. Verify
+real browser form submission, redirect, Secure/HttpOnly/SameSite cookie and the
+protected package request; a manufactured download ticket alone does not test the
+PIN form's browser-origin behavior.

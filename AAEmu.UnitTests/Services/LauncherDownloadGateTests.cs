@@ -38,6 +38,37 @@ public class LauncherDownloadGateTests
         await gate.Portal(cross);await Assert.That(cross.Response.StatusCode).IsEqualTo(403);
     }
     [Test]
+    public async Task BrowserFormUsesSameOriginPolicyAndUnlocksOnlyWithCorrectPin()
+    {
+        var gate=Create("test-access-code");var page=Context();page.Request.Method="GET";
+        await gate.Portal(page);
+        await Assert.That(page.Response.Headers["Referrer-Policy"].ToString()).IsEqualTo("same-origin");
+        var form=Context();form.Request.Method="POST";form.Request.Headers.Origin="https://game.example.test";
+        form.Request.ContentType="application/x-www-form-urlencoded";
+        var bytes=Encoding.UTF8.GetBytes("pin=test-access-code");form.Request.ContentLength=bytes.Length;form.Request.Body=new MemoryStream(bytes);
+        await gate.Portal(form);
+        await Assert.That(form.Response.StatusCode).IsEqualTo(303);
+        await Assert.That(form.Response.Headers.Location.ToString()).IsEqualTo("/downloads/launcher/");
+        var cookie=form.Response.Headers.SetCookie.ToString();
+        await Assert.That(cookie.Contains("httponly",StringComparison.OrdinalIgnoreCase)).IsTrue();
+        await Assert.That(cookie.Contains("secure",StringComparison.OrdinalIgnoreCase)).IsTrue();
+        await Assert.That(cookie.Contains("samesite=strict",StringComparison.OrdinalIgnoreCase)).IsTrue();
+        var download=Context();download.Request.Headers.Cookie=cookie.Split(';')[0];
+        await Assert.That(await gate.Authorize(download,"releases/launcher-0.9.0-win-x64.zip")).IsTrue();
+    }
+    [Test]
+    public async Task NullAndForeignOriginsRemainRejectedEvenWithSameOriginFetchMetadata()
+    {
+        var gate=Create("test-access-code");
+        foreach(var origin in new[]{"null","https://other.example.test"})
+        {
+            var form=Context();form.Request.Method="POST";form.Request.Headers.Origin=origin;
+            form.Request.Headers["Sec-Fetch-Site"]="same-origin";
+            await gate.Portal(form);await Assert.That(form.Response.StatusCode).IsEqualTo(403);
+            await Assert.That(form.Response.Headers.SetCookie.ToString()).IsEqualTo("");
+        }
+    }
+    [Test]
     public async Task DownloadPageSupportsBothLanguagesAndNeverRendersEnteredPins()
     {
         var gate=Create("test-access-code");
