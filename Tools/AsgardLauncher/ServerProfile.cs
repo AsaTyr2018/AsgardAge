@@ -2,10 +2,11 @@ using System.Text.Json;
 
 namespace AsgardLauncher;
 
-internal sealed record ServerProfile(string CompanionUrl, string? RootCertificate = null, string? CredentialScope = null)
+internal sealed record ServerProfile(string CompanionUrl, string? RootCertificate = null, string? CredentialScope = null, string? UpdateUrl = null)
 {
     public static ServerProfile Current { get; } = Load();
     public Uri Endpoint => new(CompanionUrl,UriKind.Absolute);
+    public Uri Updates => new(UpdateUrl ?? new Uri(Endpoint,"/updates/").AbsoluteUri,UriKind.Absolute);
     private static ServerProfile Load()
     {
         var path=Environment.GetEnvironmentVariable("ASGARD_SERVER_PROFILE") ?? Path.Combine(AppContext.BaseDirectory,"server.local.json");

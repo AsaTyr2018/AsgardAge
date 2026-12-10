@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <Compile Include="../Tools/AsgardLauncher/ClientLocale.cs" Link="ClientLocale.cs" />
+    <Compile Include="../Tools/AsgardLauncher/UpdateProtocol.cs" Link="UpdateProtocol.cs" />
   </ItemGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>
