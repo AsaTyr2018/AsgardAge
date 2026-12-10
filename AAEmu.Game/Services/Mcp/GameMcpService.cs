@@ -27,6 +27,7 @@ public sealed class GameMcpService(
     private WebApplication _app;
     private X509Certificate2 _certificate;
     private CompanionLoginGateway _companionLogin;
+    private UpdateFileProxy _updates;
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -77,6 +78,8 @@ public sealed class GameMcpService(
                 trading: new CompanionTrading(worldManager, auctionManager), atlas: new CompanionWorldData(worldManager),
                 catalog:itemCatalog);
         }
+        if (options.Value.UpdateHosting.Enabled)
+            _updates = new UpdateFileProxy(options.Value.UpdateHosting.Origin);
         _app.UseRouting();
         _app.UseRateLimiter();
         var expectedHash = SHA256.HashData(Encoding.UTF8.GetBytes(config.Token));
@@ -91,6 +94,13 @@ public sealed class GameMcpService(
 
             // Reverse-proxy reachability probes need a public response without exposing tools or account data.
             if (context.Request.Path == "/" && (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)))
+            {
+                await next();
+                return;
+            }
+
+            if (_updates is not null && context.Request.Path.StartsWithSegments("/updates") &&
+                (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)))
             {
                 await next();
                 return;
@@ -125,6 +135,8 @@ public sealed class GameMcpService(
             context.Response.Headers.CacheControl = "no-store";
             return Results.Text("AsgardAge", "text/plain", Encoding.UTF8);
         });
+        if (_updates is not null)
+            _app.MapMethods("/updates/{**path}", [HttpMethods.Get, HttpMethods.Head], (HttpContext context, string path = "") => _updates.Serve(context, path));
         _app.MapMcp("/mcp");
         companion?.Map(_app);
         await _app.StartAsync(cancellationToken);
@@ -139,5 +151,6 @@ public sealed class GameMcpService(
         }
         _certificate?.Dispose();
         _companionLogin?.Dispose();
+        _updates?.Dispose();
     }
 }

@@ -326,3 +326,7 @@ Use the deployment's internal FQDN and configured HTTPS port as the proxy upstre
 with normal certificate/name validation and the matching CA trust. No extra HTTP
 listener is required. Public routing and trusted client-IP forwarding are separate
 deployment steps; a successful root probe does not make the game internet-ready.
+
+Optional `/updates/` file streaming from a private static-file VM is described in
+[Update-file hosting](updates.md). This adds file delivery only; automatic patch
+installation and signed-manifest verification remain separate launcher features.
