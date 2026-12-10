@@ -391,5 +391,20 @@
   "MFA is not enabled.": "MFA ist nicht aktiv.",
   "New recovery codes created. Previous recovery codes are invalid.": "Neue Wiederherstellungscodes erstellt. Die bisherigen Codes sind ungültig.",
   "MFA disabled for this account.": "MFA für dieses Konto deaktiviert.",
-  "Account security is currently unavailable.": "Die Kontosicherheit ist momentan nicht verfügbar."
+  "Account security is currently unavailable.": "Die Kontosicherheit ist momentan nicht verfügbar.",
+  "Check for updates": "Nach Updates suchen",
+  "AsgardAge updates": "AsgardAge-Updates",
+  "Verified update releases": "Gepruefte Update-Versionen",
+  "Installed launcher: {0}": "Installierter Launcher: {0}",
+  "Installed client release: {0}": "Installierter Clientstand: {0}",
+  "Client release is not recorded. No client update is assumed.": "Der Clientstand ist nicht erfasst. Es wird kein Updatezustand angenommen.",
+  "A newer release is available.": "Eine neuere Version ist verfuegbar.",
+  "This component is up to date.": "Diese Komponente ist aktuell.",
+  "DOWNLOAD UPDATE": "UPDATE HERUNTERLADEN",
+  "Download this verified update package?": "Dieses gepruefte Updatepaket herunterladen?",
+  "Downloaded {0:N0} / {1:N0} bytes": "Heruntergeladen: {0:N0} / {1:N0} Bytes",
+  "Package downloaded and verified. Automatic installation is not enabled yet.": "Paket heruntergeladen und geprueft. Die automatische Installation ist noch nicht aktiviert.",
+  "No client patch release has been published yet.": "Es wurde noch kein Client-Patchpaket veroeffentlicht.",
+  "A verified update is available. Open update details?": "Ein geprueftes Update ist verfuegbar. Updatedetails oeffnen?",
+  "Updates could not be checked. Your current installation is unchanged.": "Updates konnten nicht geprueft werden. Deine bestehende Installation bleibt unveraendert."
 }

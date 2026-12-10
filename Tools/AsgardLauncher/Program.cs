@@ -6,6 +6,9 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if(args.Length==2&&args[0]=="--update-ui-test"){UpdateDiagnostics.Ui(args[1]);return;}
+        if(args.Length==2&&args[0] is "--update-live-test" or "--update-download-test")
+        {try{Task.Run(()=>UpdateDiagnostics.Live(args[1],args[0]=="--update-download-test")).GetAwaiter().GetResult();}catch(Exception ex){File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{passed=false,error=ex.GetType().Name,message=ex.Message}));Environment.ExitCode=1;}return;}
         if(args.Length==2&&args[0]=="--workspace-test"){WorkspaceDiagnostics.Run(args[1]);return;}
         if(args.Length==2&&args[0]=="--registration-test"){RegistrationDiagnostics.Run(args[1]);return;}
         if(args.Length==2&&args[0]=="--security-test"){SecurityDiagnostics.Run(args[1]);return;}
