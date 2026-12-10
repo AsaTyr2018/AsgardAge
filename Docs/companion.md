@@ -312,3 +312,17 @@ background zone starts at a time; direct player demand retains the normal host-b
 Configured startup seeds share this background queue after a player's primary entry,
 instead of launching in a burst while the server is empty.
 Already occupied zones are never evicted by this policy.
+
+## HTTPS upstream probes
+
+The existing HTTPS service answers anonymous GET and HEAD requests to `/` with
+HTTP 200 and a plain `AsgardAge` response (`Cache-Control: no-store`). This is a
+reachability probe for reverse-proxy admission; it does not report world readiness,
+player information or administrative status. POST and other paths retain their
+existing authentication requirements. MCP remains protected at `/mcp`, and the
+Companion keeps its session authentication at `/companion/`.
+
+Use the deployment's internal FQDN and configured HTTPS port as the proxy upstream,
+with normal certificate/name validation and the matching CA trust. No extra HTTP
+listener is required. Public routing and trusted client-IP forwarding are separate
+deployment steps; a successful root probe does not make the game internet-ready.
