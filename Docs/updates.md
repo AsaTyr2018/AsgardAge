@@ -32,6 +32,23 @@ Stop downloads before replacing the gateway DLL; save/check an empty game before
 maintenance. Rollback restores only the previous gateway DLL/configuration, retaining
 release files and account/game databases. Keep a single bounded runtime rollback.
 
+## Sign-in layout and remembered account (0.10.2)
+
+The sign-in panel sizes its rows from the controls' preferred heights. Translated
+captions and larger fonts no longer lose their lower half to fixed row heights;
+the panel scrolls when the window is too short. Language and update actions wrap
+when they need more space.
+
+The account field is editable. Its initial value is the last locally saved account
+name from the user's Companion settings; distribution packages contain no such
+settings. Optional saved passwords use Windows Credential Manager. Changing the
+interface language does not replace account input.
+
+Run `AsgardLauncher.exe --login-layout-test report.json` to check EN/DE captions,
+non-overlapping controls, reachable actions and editable account input at normal
+and enlarged font sizes. It uses preview data without reading saved credentials
+or signing in to a server, and creates EN/DE screenshots beside the report.
+
 ## Launcher update checks (0.8.0)
 
 The launcher checks the test-channel catalog once on startup, asynchronously. A new
