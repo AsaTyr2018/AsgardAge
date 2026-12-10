@@ -73,7 +73,7 @@ public sealed class LauncherDownloadGate
     public async Task Portal(HttpContext c)
     {
         c.Response.Headers.CacheControl="private, no-store";c.Response.Headers.XContentTypeOptions="nosniff";
-        c.Response.Headers["Content-Security-Policy"]="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+        c.Response.Headers["Content-Security-Policy"]="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
         c.Response.Headers["Referrer-Policy"]="no-referrer";c.Response.ContentType="text/html; charset=utf-8";
         var suppliedOrigin=c.Request.Headers.Origin.ToString();
         if(suppliedOrigin.Length>0&&!string.Equals(suppliedOrigin,_origin,StringComparison.OrdinalIgnoreCase)){c.Response.StatusCode=403;return;}
