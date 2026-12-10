@@ -1,37 +1,18 @@
 ## Companion
 
-### Startup trailer (0.10.0)
+### Native startup presentation (0.10.1)
 
-Start game plays the reviewed local AsgardAge trailer with its original music in
-an aspect-preserving full-screen window. Skip with Escape, Enter, Space or the
-Skip intro button; Mute controls the soundtrack. Settings contains Play the startup
-trailer, enabled by default for existing and new profiles. The companion requests
-the short-lived game launch ticket only after playback finishes or is skipped.
-It then follows the existing game launch flow and checks for an already running game.
+Start game requests a fresh game ticket and starts the client directly. The
+Companion-hosted WPF trailer from 0.10.0 was withdrawn after the owner reported
+stuttering and clarified that the film must replace the splash inside the game.
+That pre-roll and its media dependency are removed; the launcher has no video gate.
 
-Playback belongs to the Windows companion, before the game process. It does not
-replace the native game's login background or patch its media archive. Missing,
-modified, unsupported or stalled media falls back to launching the game. The
-player's Windows media support is used through WPF MediaElement; no new codec
-installer or network media source is involved. The packaged clip is verified by
-SHA-256 before playback and held read-only throughout.
-
-The trailer is a release input, outside source control:
-`Tools/AsgardLauncher/Assets/asgardage-intro-v1.mp4` (22,443,545 bytes,
-SHA-256 `6da082b5e947cb3f3a37ba6a0dc3061a979730fe2c24114fb805b5cb629bc4e7`).
-It is the approved 1280x720, 24 fps trailer, approximately 60 seconds long, with
-stereo music. Supply that exact file and publish on Windows with
-`dotnet publish Tools/AsgardLauncher/AsgardLauncher.csproj -c Release -r win-x64 --self-contained true -p:RequireIntro=true`.
-The release guard rejects a missing clip; release packaging also verifies its hash.
-Ordinary source builds work without the clip and exercise the missing-media fallback.
-
-`--intro-test <report.json>` checks legacy settings, local media rejection and EN/DE
-controls without starting a game. `--intro-playback-test <report.json>` checks full
-Windows playback, video progression, audio-track detection, button skipping and
-Escape skipping, using a muted offscreen window. This diagnostic requests no game
-ticket and makes no game connection; it does not establish subjective audio quality
-or the owner's interactive acceptance. To roll back, disable the setting or restore
-the previous launcher package while retaining local profiles and credential storage.
+The separate `client-adjustments` branch contains a native splash candidate for
+the matching client. It replaces only CreateGameRatingWnd in the active 64-bit UI
+chunk and uses the existing avi widget with reviewed VP8/MP2 media. Native decoder,
+Lua timing/cleanup and archive invariants are checked separately from the owner's
+in-game rendering, audible soundtrack and login acceptance. Do not equate playback
+in a Windows media control with compatibility in the game's decoder.
 
 ### Verified accounts and optional MFA (0.7.0)
 
