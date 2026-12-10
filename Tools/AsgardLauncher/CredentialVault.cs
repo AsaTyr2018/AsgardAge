@@ -50,7 +50,7 @@ internal static class CredentialVault
 }
 
 internal sealed record CompanionSettings(string Username, bool RememberPassword, string GamePath,
-    string Language="en",string GameLanguage="en",bool ShowStartupTrailer=true)
+    string Language="en",string GameLanguage="en")
 {
     private static string PathName => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Asgard", "Companion", "settings.json");
     public static string DefaultGame => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Bin64", "archeage.exe"));
