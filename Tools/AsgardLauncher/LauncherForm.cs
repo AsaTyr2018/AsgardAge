@@ -21,7 +21,7 @@ internal sealed class LauncherForm : Form
     private readonly Image _art;
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 5000 };
     private readonly NotifyIcon _tray = new() { Icon = SystemIcons.Application, Text = "Asgard Companion" };
-    private readonly TextBox _user = new(), _password = new() { UseSystemPasswordChar = true };
+    private readonly TextBox _user = new(), _password = new() { UseSystemPasswordChar = true },_factor=new(){UseSystemPasswordChar=true,MaxLength=40};
     private readonly CheckBox _remember = new() { Text = "Remember password on this PC", AutoSize = true };
     private Label _status = new();
     private Panel _body = new();
@@ -36,6 +36,7 @@ internal sealed class LauncherForm : Form
     private ProjectPane? _projectPane;
     private JournalPane? _journal;
     private CharactersPane? _charactersPane;
+    private SecurityPane? _securityPane;
     private bool _journalLoaded;
     private Label[] _overviewValues=[];
     private Label? _wallet;
@@ -98,21 +99,31 @@ internal sealed class LauncherForm : Form
     {
         _timer.Stop();_generation++;_session = null;_overview = null;_overviewAt = DateTime.MinValue;
         // Login controls are retained between sessions, so detach them before disposing the previous view.
-        _user.Parent?.Controls.Remove(_user);_password.Parent?.Controls.Remove(_password);_remember.Parent?.Controls.Remove(_remember);
+        _user.Parent?.Controls.Remove(_user);_password.Parent?.Controls.Remove(_password);_factor.Parent?.Controls.Remove(_factor);_remember.Parent?.Controls.Remove(_remember);
         Clear(this);BackgroundImage = _art;BackgroundImageLayout = ImageLayout.Zoom;
         var panel = new SmoothPanel { Dock = DockStyle.Right, Width = 440, BackColor = Ink, Padding = new Padding(38, 50, 38, 25) };
-        var layout = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 12 };
+        var layout = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 14 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var height in new float[] { 70, 65, 35, 38, 30, 38, 46, 60, 110, 30 }) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        foreach (var height in new float[] {60,50,24,34,24,34,24,34,34,48,70,20,40,34}) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         var heading = Label("A S G A R D", 28, Gold);heading.Font = new Font("Georgia", 28, FontStyle.Bold);
         layout.Controls.Add(heading, 0, 0);layout.Controls.Add(Label("Your world, within reach.\nCOMPANION · ARCHEAGE 10.x", 11, Muted), 0, 1);
         layout.Controls.Add(Label("GAME ACCOUNT", 10, Gold), 0, 2);Style(_user);_user.Text = _settings.Username;layout.Controls.Add(_user, 0, 3);
         layout.Controls.Add(Label("PASSWORD", 10, Gold), 0, 4);Style(_password);layout.Controls.Add(_password, 0, 5);
-        _remember.ForeColor = Muted;_remember.Checked = _settings.RememberPassword;layout.Controls.Add(_remember, 0, 6);
-        var signIn = Button("SIGN IN", true);signIn.Dock = DockStyle.Fill;signIn.Margin = new Padding(0, 0, 0, 10);layout.Controls.Add(signIn, 0, 7);
-        _status = Label("Sign in to browse your characters and current auctions.", 10, Muted);_status.AutoSize = false;_status.Dock = DockStyle.Fill;layout.Controls.Add(_status, 0, 8);
-        layout.Controls.Add(Label("PRIVATE PVE COMMUNITY", 9, Gold), 0, 9);
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute,40));layout.Controls.Add(LanguagePicker(),0,10);
+        layout.Controls.Add(Label("AUTHENTICATOR / RECOVERY CODE (OPTIONAL)",9,Gold),0,6);Style(_factor);_factor.Clear();layout.Controls.Add(_factor,0,7);
+        _remember.ForeColor = Muted;_remember.Checked = _settings.RememberPassword;layout.Controls.Add(_remember, 0, 8);
+        var signIn = Button("SIGN IN", true);signIn.Dock = DockStyle.Fill;signIn.Margin = new Padding(0, 0, 0, 10);layout.Controls.Add(signIn, 0, 9);
+        _status = Label("Sign in to browse your characters and current auctions.", 10, Muted);_status.AutoSize = false;_status.Dock = DockStyle.Fill;layout.Controls.Add(_status, 0, 10);
+        layout.Controls.Add(Label("PRIVATE PVE COMMUNITY", 9, Gold), 0, 11);
+        var register=Button("CREATE ACCOUNT");register.Dock=DockStyle.Fill;
+        register.Click+=(_,_)=>
+        {
+            if(_signingIn||_preview)return;
+            using var registration=new RegistrationForm(_api,_art);
+            if(registration.ShowDialog(this)!=DialogResult.OK)return;
+            _user.Text=registration.RegisteredUsername;_password.Clear();
+            _status.Text=UiText.T("Email verified. Your account is ready. Sign in to play.");
+        };
+        layout.Controls.Add(register,0,12);layout.Controls.Add(LanguagePicker(),0,13);
         panel.Controls.Add(layout);Controls.Add(panel);AcceptButton = signIn;
         _password.Clear();
         if (!_preview && _settings.RememberPassword && _settings.Username.Length > 0)
@@ -126,7 +137,7 @@ internal sealed class LauncherForm : Form
                 if (user.Length is < 1 or > 32 || user.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '_') || password.Length is < 1 or > 256)
                     throw new InvalidOperationException("Enter a valid game account and password.");
                 _status.Text = "Signing in …";
-                var session = await _api.Login(user, password);
+                var session = await _api.Login(user, password,_factor.Text.Trim());
                 try
                 {
                     if (_settings.Username.Length > 0 && !string.Equals(_settings.Username, user, StringComparison.OrdinalIgnoreCase)) CredentialVault.Forget(_settings.Username);
@@ -135,14 +146,14 @@ internal sealed class LauncherForm : Form
                 }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
                 { MessageBox.Show(this, UiText.F($"Signed in. Could not save settings: {ex.Message}"), "Asgard Companion"); }
-                _password.Clear();_session = session;ShowCompanion();await RefreshPage();
+                _password.Clear();_factor.Clear();_session = session;ShowCompanion();await RefreshPage();
             });
             _signingIn = false;if (!signIn.IsDisposed) signIn.Enabled = true;
         };
     }
     private void ShowCompanion()
     {
-        _user.Parent?.Controls.Remove(_user);_password.Parent?.Controls.Remove(_password);_remember.Parent?.Controls.Remove(_remember);
+        _user.Parent?.Controls.Remove(_user);_password.Parent?.Controls.Remove(_password);_factor.Parent?.Controls.Remove(_factor);_remember.Parent?.Controls.Remove(_remember);
         Clear(this);BackgroundImage = null;AcceptButton = null;
         var root = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 3, Margin = Padding.Empty, Padding = Padding.Empty };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 212));root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -152,7 +163,7 @@ internal sealed class LauncherForm : Form
         var navLayout = new SmoothFlow { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         navLayout.Controls.Add(Label("A S G A R D", 18, Gold));navLayout.Controls.Add(Label("COMPANION", 9, Muted));
         _navigation.Clear();
-        foreach (var (key, text) in new[] { ("overview", "Overview"), ("characters", "My characters"), ("auctions", "Auction house"), ("items", "Items & recipes"), ("map", "Map & travel"), ("project", "Project monitor"), ("settings", "Settings") })
+        foreach (var (key, text) in new[] { ("overview", "Overview"), ("characters", "My characters"), ("auctions", "Auction house"), ("items", "Items & recipes"), ("map", "Map & travel"), ("project", "Project monitor"), ("security","Account security"), ("settings", "Settings") })
         { var b = Button(text);b.Width = 172;b.Height = 45;b.Margin = new Padding(0, 12, 0, 0);b.TextAlign = ContentAlignment.MiddleLeft;b.FlatAppearance.BorderSize = 0;b.Click += async (_, _) => await Run(async () => { Navigate(key);await RefreshPage(); });navLayout.Controls.Add(b);_navigation[key] = b; }
         var tray = Button("Minimize to tray");tray.Width = 172;tray.Margin = new Padding(0, 55, 0, 0);tray.Click += (_, _) => { _tray.Visible = true;Hide(); };navLayout.Controls.Add(tray);nav.Controls.Add(navLayout);
         var header = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 4, Padding = new Padding(24, 20, 18, 12), Margin = Padding.Empty };
@@ -171,12 +182,18 @@ internal sealed class LauncherForm : Form
     {
         _generation++;_page=page;_grid=null;_pagination=null;
         _status.Text="Connected · Live updates every 5 seconds";
-        Clear(_body);_mapPane=null;_auctionPane=null;_projectPane=null;_journal=null;_charactersPane=null;_journalLoaded=false;
+        Clear(_body);_mapPane=null;_auctionPane=null;_projectPane=null;_journal=null;_charactersPane=null;_securityPane=null;_journalLoaded=false;
         _body.Padding=page=="map"?new Padding(12,0,12,4):new Padding(24,0,24,12);
         foreach(var (key,button) in _navigation){button.BackColor=key==page?Gold:PanelColor;button.ForeColor=key==page?Ink:Paper;}
         if(page=="overview"){ShowOverview();return;}
         if(page=="settings"){ShowSettings();return;}
         void Error(Exception ex){if(ex is UnauthorizedAccessException)ShowLogin();if(!IsDisposed)_status.Text=ex.Message;}
+        if(page=="security")
+        {
+            _securityPane=new SecurityPane(_api,Error,password=>
+            {if(_settings.RememberPassword)CredentialVault.Save(_settings.Username,password);});
+            _body.Controls.Add(_securityPane);_ = Run(()=>_securityPane.LoadOnce());return;
+        }
         if(page=="auctions"){_auctionPane=new AuctionPane(_api,Error,_preview);_body.Controls.Add(_auctionPane);return;}
         if(page=="map"){_mapPane=new MapPane(_api,Error);_body.Controls.Add(_mapPane);return;}
         if(page=="items"){_journal=new JournalPane(_api,Error,_preview);_body.Controls.Add(_journal);return;}

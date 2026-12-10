@@ -21,7 +21,7 @@ public partial class LoginController(
     IMySqlConnectionFactory connectionFactory,
     ILogger<LoginController> logger) : ILoginController
 {
-    private readonly bool _autoAccount = appConfig.Value.AutoAccount;
+    private readonly bool _autoAccount = appConfig.Value.AutoAccount && !appConfig.Value.Registration.Enabled;
     private readonly KoreaAuthOptions _koreaOptions = koreaOptions.Value;
 
     private readonly ConcurrentDictionary<GameServerId, ConcurrentDictionary<uint, AccountId>>
@@ -141,7 +141,7 @@ public partial class LoginController(
 
     /// <summary>
     /// Token-trusted login for web/launcher auth: authenticates by username without a password check,
-    /// creating the account when missing. The launcher session token is trusted upstream.
+    /// creating missing accounts only when legacy automatic registration is explicitly enabled.
     /// </summary>
     public async Task<LoginResult> LoginTrusted(string username, IPAddress ip,
         CancellationToken cancellationToken)
@@ -173,7 +173,10 @@ public partial class LoginController(
             }
         }
 
-        // No account yet — create one (trusted; password is a throwaway, never used for web-auth).
+        if (!_autoAccount)
+            return new LoginResult(false, default, LoginDeniedReason.BadAccount);
+
+        // Legacy opt-in only; verified registration never reaches this path.
         var placeholderPassword = passwordService.HashForStorage(
             Password.FromPlaintext(Guid.NewGuid().ToString("N")));
         var nowUnix = ((DateTimeOffset)DateTime.UtcNow).ToUnixTimeSeconds();

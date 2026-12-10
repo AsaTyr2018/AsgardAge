@@ -1,0 +1,11 @@
+{
+  "Registration": {
+    "Enabled": false,
+    "SmtpHost": "smtp.example.invalid",
+    "SmtpPort": 587,
+    "SmtpUsername": "no-reply@example.invalid",
+    "SmtpPassword": "",
+    "FromAddress": "no-reply@example.invalid",
+    "FromName": "AsgardAge"
+  }
+}

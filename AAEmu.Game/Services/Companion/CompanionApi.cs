@@ -22,6 +22,9 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
         o.AddPolicy("companion-auth", ctx => RateLimitPartition.GetFixedWindowLimiter(
             ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ =>
                 new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+        o.AddPolicy("companion-registration",ctx=>RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString()??"unknown",_=>
+                new FixedWindowRateLimiterOptions{PermitLimit=6,Window=TimeSpan.FromMinutes(1),QueueLimit=0}));
     });
     public async Task<bool> Authorize(HttpContext ctx)
     {
@@ -29,16 +32,39 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
         ctx.Response.Headers.CacheControl = "no-store";
         ctx.Response.Headers.XContentTypeOptions = "nosniff";
         var path = ctx.Request.Path.Value;
-        if (ctx.Request.Method == "POST" && path is "/companion/challenge" or "/companion/login") return true;
+        if (ctx.Request.Method == "POST" && path is "/companion/challenge" or "/companion/login" or
+            "/companion/register" or "/companion/register/verify") return true;
         var auth = ctx.Request.Headers.Authorization.ToString();
         var token = auth.StartsWith("Bearer ", StringComparison.Ordinal) ? auth[7..] : "";
         var identity = _sessions.Find(token, ctx.Connection.RemoteIpAddress);
         if (identity is null) { ctx.Response.StatusCode = 401;return true; }
+        try
+        {
+            if(!await login.ValidateSession(identity.AccountId,identity.Stamp,ctx.Connection.RemoteIpAddress,ctx.RequestAborted))
+            {_sessions.Revoke(token);ctx.Response.StatusCode=401;return true;}
+        }
+        catch(Exception ex) when(ex is HttpRequestException or OperationCanceledException)
+        {ctx.Response.StatusCode=401;return true;}
         ctx.Items[typeof(CompanionSessions.Identity)] = identity;
         return true;
     }
     public void Map(WebApplication app)
     {
+        app.MapPost("/companion/register",async(CompanionRegistration request,HttpContext ctx)=>
+        {
+            if(request.Username?.Length is not (>=3 and <=32)||request.Email?.Length>128||request.Password?.Length>128)
+                return Results.BadRequest();
+            try{return Results.Ok(await login.Register(request,ctx.Connection.RemoteIpAddress,ctx.RequestAborted));}
+            catch(Exception ex) when(ex is HttpRequestException or OperationCanceledException)
+            {return Results.Ok(new CompanionRegistrationResult(false,"Registration is currently unavailable."));}
+        }).RequireRateLimiting("companion-registration");
+        app.MapPost("/companion/register/verify",async(CompanionRegistrationConfirmation request,HttpContext ctx)=>
+        {
+            if(request.RegistrationId?.Length!=64||request.Code?.Length!=8)return Results.BadRequest();
+            try{return Results.Ok(await login.VerifyRegistration(request,ctx.Connection.RemoteIpAddress,ctx.RequestAborted));}
+            catch(Exception ex) when(ex is HttpRequestException or OperationCanceledException)
+            {return Results.Ok(new CompanionRegistrationResult(false,"Registration is currently unavailable."));}
+        }).RequireRateLimiting("companion-registration");
         app.MapPost("/companion/challenge", async (ChallengeRequest request, HttpContext ctx) =>
         {
             if (!ValidUser(request.Username)) return Results.BadRequest();
@@ -47,18 +73,29 @@ public sealed class CompanionApi(ICompanionLoginGateway login, ICompanionData da
         }).RequireRateLimiting("companion-auth");
         app.MapPost("/companion/login", async (CompanionLogin request, HttpContext ctx) =>
         {
-            if (!ValidUser(request.Username) || request.Proof?.Length != 87) return Results.Unauthorized();
-            var id = await login.Authenticate(request, ctx.Connection.RemoteIpAddress, ctx.RequestAborted);
-            return id is null or 0 ? Results.Unauthorized() : Results.Ok(_sessions.Create(id.Value, request.Username, ctx.Connection.RemoteIpAddress));
+            if (!ValidUser(request.Username) || request.Proof?.Length != 87 || request.SecondFactor?.Length>40) return Results.Unauthorized();
+            var identity = await login.AuthenticateSession(request, ctx.Connection.RemoteIpAddress, ctx.RequestAborted);
+            return identity is null||identity.AccountId==0 ? Results.Unauthorized() : Results.Ok(_sessions.Create(identity.AccountId, request.Username, ctx.Connection.RemoteIpAddress,identity.Stamp));
         }).RequireRateLimiting("companion-auth");
         app.MapPost("/companion/logout", (HttpContext ctx) =>
         { _sessions.Revoke(ctx.Request.Headers.Authorization.ToString()[7..]);return Results.NoContent(); });
         app.MapPost("/companion/launch", async (HttpContext ctx) =>
         {
             var identity = Identity(ctx);
-            var token = await login.Launch(identity.AccountId, identity.Username, ctx.Connection.RemoteIpAddress, ctx.RequestAborted);
+            var token = await login.LaunchAuthorized(identity.AccountId, identity.Username,identity.Stamp, ctx.Connection.RemoteIpAddress, ctx.RequestAborted);
             return token is null ? Results.Unauthorized() : Results.Ok(new CompanionLaunch(token, identity.Username,
                 config.Companion.LoginHost, config.Companion.LoginPort, config.Id));
+        }).RequireRateLimiting("companion-auth");
+        app.MapGet("/companion/security",async(HttpContext ctx)=>
+        {var i=Identity(ctx);return Results.Ok(await login.SecurityStatus(i.AccountId,i.Stamp,ctx.Connection.RemoteIpAddress,ctx.RequestAborted));});
+        app.MapPost("/companion/security/{operation}",async(string operation,CompanionSecurityRequest request,HttpContext ctx)=>
+        {
+            if(operation is not ("password" or "mfa-start" or "mfa-enable" or "mfa-disable" or "mfa-recovery")||
+               request.CurrentPassword?.Length is not (>=1 and <=256)||request.NewPassword?.Length>128||request.Code?.Length>40)return Results.BadRequest();
+            var i=Identity(ctx);var result=await login.SecurityChange(i.AccountId,i.Stamp,operation,request,ctx.Connection.RemoteIpAddress,ctx.RequestAborted);
+            if(result is null)return Results.Unauthorized();
+            if(result.Result.Success)_sessions.RefreshStamp(ctx.Request.Headers.Authorization.ToString()[7..],i,result.Stamp);
+            return Results.Ok(result.Result);
         }).RequireRateLimiting("companion-auth");
         app.MapGet("/companion/me", (HttpContext ctx) => Results.Ok(data.Overview(Identity(ctx).AccountId, Identity(ctx).Username)));
         app.MapGet("/companion/characters/{id}", (uint id,HttpContext ctx) => Language(ctx) is not { } language ? Results.BadRequest() :
