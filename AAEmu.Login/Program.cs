@@ -81,6 +81,7 @@ public static class Program
         builder.Configuration
             .AddJsonFile(Path.Combine(FileManager.AppPath, "Config.json"), optional: true, reloadOnChange: true)
             .AddJsonFile(Path.Combine(FileManager.AppPath, "Config.Local.json"), optional: true, reloadOnChange: true)
+            .AddJsonFile(Path.Combine(FileManager.AppPath, "Registration.Local.json"), optional: true, reloadOnChange: true)
             .AddUserSecrets<LoginService>()
             .AddEnvironmentVariables()
             .AddCommandLine(args);
@@ -142,6 +143,11 @@ public static class Program
         builder.Services.AddPasswordAuth();
         builder.Services.AddKoreaAuth();
         builder.Services.AddSingleton<AsgardLauncherChallenges>();
+        builder.Services.AddSingleton<MySqlRegistrationStore>();
+        builder.Services.AddSingleton<IRegistrationStore>(sp=>sp.GetRequiredService<MySqlRegistrationStore>());
+        builder.Services.AddSingleton<IRegistrationMailer,SmtpRegistrationMailer>();
+        builder.Services.AddSingleton<AccountRegistration>();
+        builder.Services.AddSingleton<AccountSecurity>();
         builder.Services.AddRateLimiter(options => options.AddPolicy("asgard-launcher", ctx =>
             RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.MapToIPv6().ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })));

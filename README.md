@@ -9,7 +9,7 @@ group of players. The focus is exploring, building and trading together, backed
 by practical server administration. Loyalty and marketplace content are intended
 to be earned without real-money purchases. Player access remains internal.
 
-**Status: December 10, 2026 · Companion 0.6.2 · active playtesting.**
+**Status: December 10, 2026 · Companion 0.7.0 · active playtesting.**
 The project was previously called Asgard. Its name is now **AsgardAge**; visible
 in-game and companion branding will follow the current player test. Technical
 AAEmu names remain in place for compatibility.
@@ -29,6 +29,7 @@ explicitly; this repository does not claim every game string has been translated
 | Auction house | A bot target of 2,000 listings, replenishment and limited buying of suitable player offers |
 | Marketplace | Curated useful and decorative products, Loyalty variants and free timed rewards |
 | Companion | English/German interface, login, Windows password storage, character cards and equipment sheets, game launch and project monitor |
+| Accounts | Email-verified signup, automatic signup disabled, password changes and optional authenticator MFA with recovery codes |
 | Item journal | Native icons, localized names/descriptions, linked crafting recipes, reverse uses and batch quantities |
 | Companion trading | Live listings without a search requirement, filters, bids and buyout using an owned online character |
 | Maps | 99 original maps with actual detail levels, public live positions and separate worlds |
@@ -108,6 +109,7 @@ current operating documentation and the relevant topic files before deployment.
 | --- | --- |
 | Source migration, language policy and planned branding | [Project overview](Docs/asgardage-project.md) |
 | Companion, authentication, deployment profiles and maps | [Companion](Docs/companion.md) |
+| Verified registration, password changes and optional MFA | [Account security](Docs/accounts.md) |
 | Client modifications | [Patch tools](Tools/AsgardClientPatches/README.md) |
 | Catalogue generation | [Auction catalogue](Tools/AsgardAuctionCatalog/README.md) |
 

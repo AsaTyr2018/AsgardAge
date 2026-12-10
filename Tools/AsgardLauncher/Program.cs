@@ -7,6 +7,9 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
         if(args.Length==2&&args[0]=="--workspace-test"){WorkspaceDiagnostics.Run(args[1]);return;}
+        if(args.Length==2&&args[0]=="--registration-test"){RegistrationDiagnostics.Run(args[1]);return;}
+        if(args.Length==2&&args[0]=="--security-test"){SecurityDiagnostics.Run(args[1]);return;}
+        if(args.Length==4&&args[0]=="--security-preview"){SecurityDiagnostics.Run(args[1],args[2],args[3]);return;}
         if(args.Length==2&&args[0]=="--browse-live-test")
         {try{WorkspaceDiagnostics.BrowseLive(args[1]).GetAwaiter().GetResult();}catch(Exception ex){File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{passed=false,error=ex.GetType().Name,message=ex.Message}));Environment.ExitCode=1;}return;}
         if(args.Length==2&&args[0]=="--language-test"){CompanionDiagnostics.LanguageTest(args[1]);return;}

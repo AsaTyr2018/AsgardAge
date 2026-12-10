@@ -1,7 +1,13 @@
 namespace Asgard.Companion;
 
 public sealed record CompanionChallenge(string Nonce, string Salt, int Rounds);
-public sealed record CompanionLogin(string Username, string Proof);
+public sealed record CompanionLogin(string Username, string Proof, string SecondFactor = "");
+public sealed record CompanionSecurityStatus(bool MfaEnabled,int RecoveryCodesRemaining);
+public sealed record CompanionSecurityRequest(string CurrentPassword,string NewPassword = "",string Code = "");
+public sealed record CompanionSecurityResult(bool Success,string Message,string SetupSecret = "",string SetupUri = "",string[] RecoveryCodes = null);
+public sealed record CompanionRegistration(string Username, string Email, string Password, string Language = "en");
+public sealed record CompanionRegistrationConfirmation(string RegistrationId, string Code);
+public sealed record CompanionRegistrationResult(bool Success, string Message, string RegistrationId = "", DateTimeOffset? ExpiresAt = null);
 public sealed record CompanionSession(string Token, string Username, DateTimeOffset ExpiresAt);
 public sealed record CompanionLaunch(string Token, string Username, string Host, int Port, int ServerId);
 public sealed record CompanionCharacter(uint Id, string Name, int Level, string Race, string Abilities,

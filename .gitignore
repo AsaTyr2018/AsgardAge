@@ -6,6 +6,7 @@ obj/
 publish/
 **/hmap.dat
 **/Config.Local.json
+**/Registration.Local.json
 *.old
 *.bak
 *.packet
