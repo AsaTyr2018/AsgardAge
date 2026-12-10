@@ -138,3 +138,20 @@ External storage may be added as a release source after exact archive identity a
 unattended/resumable access are verified. A provider storage subscription does not
 guarantee unrestricted public download bandwidth. Do not silently substitute a
 different upstream archive just because its version label matches.
+
+Launcher 0.9.1 accepts an optional `GoogleDriveFileId` in the signed installation
+catalog. It resolves anonymous Google download confirmations with normal HTTPS
+verification, follows only Google download-host redirects, and never forwards the
+launcher PIN, game session or credentials. Provider errors/quota pages fall back
+to the configured AsgardAge file service. Both sources use the same pinned bytes,
+cache path, size and SHA-256, so a valid partial transfer can continue across
+providers. An imported archive bypasses provider access entirely. Set the field
+only after the actual public Drive file and byte-range response have been checked;
+a shared folder URL is not a downloadable file ID.
+
+An optional full prepared client archive can also be supplied for manual extraction.
+It includes reviewed game files and a client release marker, with no saved settings
+or local profiles. Keep the PIN-protected launcher out of publicly shared client
+archives; players obtain it through the separate download portal.
+
+The PIN portal uses the shared AsgardAge coast artwork at `assets/asgard-coast.png`, responsive desktop/mobile layouts, and EN/DE query selection (`?lang=de`). Its CSP permits only same-origin artwork and the inline stylesheet; no script, external font or analytics request is needed. The protected POST and download-cookie behavior are unchanged. Publish the artwork before rolling out the page renderer.

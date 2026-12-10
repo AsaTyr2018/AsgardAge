@@ -60,7 +60,7 @@ internal sealed class UpdateClient : IDisposable
         var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Asgard","Companion","Updates",component.Id+"-"+UpdateProtocol.Version(component.Version));Directory.CreateDirectory(folder);
         return await DownloadPackage(package,folder,progress,ct);
     }
-    internal async Task<string> DownloadPackage(UpdatePackage package,string folder,IProgress<(long Current,long Total)> progress,CancellationToken ct)
+    internal async Task<string> DownloadPackage(UpdatePackage package,string folder,IProgress<(long Current,long Total)> progress,CancellationToken ct,HttpClient? transport=null,Uri? source=null)
     {
         if(!UpdateProtocol.SafePath(package.Path))throw new InvalidDataException("Unsafe package path.");
         Directory.CreateDirectory(folder);
@@ -75,11 +75,12 @@ internal sealed class UpdateClient : IDisposable
             File.Delete(partial);offset=0;
         }
         var drive=new DriveInfo(Path.GetPathRoot(folder)!);if(drive.AvailableFreeSpace<package.Size-offset+1024*1024)throw new IOException("Not enough disk space for the update.");
-        using var request=new HttpRequestMessage(HttpMethod.Get,package.Path);if(offset>0)request.Headers.Range=new(offset,null);
-        if(_downloadPin is not null)request.Headers.TryAddWithoutValidation("X-Asgard-Download-Pin",_downloadPin);
+        using var request=new HttpRequestMessage(HttpMethod.Get,source is null?new Uri(package.Path,UriKind.Relative):source);if(offset>0)request.Headers.Range=new(offset,null);
+        if(_downloadPin is not null&&transport is null)request.Headers.TryAddWithoutValidation("X-Asgard-Download-Pin",_downloadPin);
         using var headersTimeout=CancellationTokenSource.CreateLinkedTokenSource(ct);headersTimeout.CancelAfter(TimeSpan.FromSeconds(20));
-        using var response=await _http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,headersTimeout.Token);headersTimeout.CancelAfter(Timeout.InfiniteTimeSpan);
+        using var response=await (transport??_http).SendAsync(request,HttpCompletionOption.ResponseHeadersRead,headersTimeout.Token);headersTimeout.CancelAfter(Timeout.InfiniteTimeSpan);
         response.EnsureSuccessStatusCode();
+        if(response.Content.Headers.ContentType?.MediaType is "text/html" or "application/xhtml+xml")throw new IOException("The download provider returned a web page instead of the client archive.");
         if(offset>0&&response.StatusCode==HttpStatusCode.OK)offset=0;
         if(response.StatusCode==HttpStatusCode.PartialContent)
         {var range=response.Content.Headers.ContentRange;if(range?.From!=offset||range.Length!=package.Size)throw new InvalidDataException("Invalid resumed download range.");}

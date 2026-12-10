@@ -436,5 +436,6 @@
   "Installation paused. Reopen this folder to resume; existing game files are unchanged.": "Installation pausiert. Öffne diesen Zielordner erneut, um fortzufahren. Bestehende Spieldateien bleiben unverändert.",
   "Install game client": "Spielclient installieren",
   "Client ready. You can sign in and start the game.": "Client bereit. Du kannst dich anmelden und das Spiel starten.",
-  "Download access PIN": "Download-Zugangs-PIN"
+  "Download access PIN": "Download-Zugangs-PIN",
+  "Google Drive is unavailable. Continuing from AsgardAge.": "Google Drive ist derzeit nicht erreichbar. Download wird von AsgardAge fortgesetzt."
 }

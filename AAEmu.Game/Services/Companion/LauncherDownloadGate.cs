@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Globalization;
-using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using AAEmu.Game.Models;
@@ -74,22 +73,20 @@ public sealed class LauncherDownloadGate
     public async Task Portal(HttpContext c)
     {
         c.Response.Headers.CacheControl="private, no-store";c.Response.Headers.XContentTypeOptions="nosniff";
-        c.Response.Headers["Content-Security-Policy"]="default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+        c.Response.Headers["Content-Security-Policy"]="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
         c.Response.Headers["Referrer-Policy"]="no-referrer";c.Response.ContentType="text/html; charset=utf-8";
         var suppliedOrigin=c.Request.Headers.Origin.ToString();
         if(suppliedOrigin.Length>0&&!string.Equals(suppliedOrigin,_origin,StringComparison.OrdinalIgnoreCase)){c.Response.StatusCode=403;return;}
-        var allowed=Ticket(c);var error="";
+        var german=c.Request.Query["lang"]=="de";var allowed=Ticket(c);var error="";
         if(HttpMethods.IsPost(c.Request.Method)&&!allowed)
         {
             if(!c.Request.HasFormContentType){c.Response.StatusCode=415;return;}
             var form=await c.Request.ReadFormAsync(c.RequestAborted);
             allowed=await VerifyPin(c,form["pin"].ToString());
-            if(allowed){c.Response.StatusCode=303;c.Response.Headers.Location="/downloads/launcher/";return;}
-            if(c.Response.StatusCode==429)error="Too many attempts. Please wait ten minutes.";
-            else{c.Response.StatusCode=401;error="Incorrect PIN. Please try again.";}
+            if(allowed){c.Response.StatusCode=303;c.Response.Headers.Location="/downloads/launcher/"+(german?"?lang=de":"");return;}
+            if(c.Response.StatusCode==429)error=german?"Zu viele Versuche. Bitte warte zehn Minuten.":"Too many attempts. Please wait ten minutes.";
+            else{c.Response.StatusCode=401;error=german?"Die PIN ist nicht korrekt. Bitte versuche es erneut.":"Incorrect PIN. Please try again.";}
         }
-        var content=allowed?$"<p>Your download is ready.</p><a class=button href=\"/updates/{WebUtility.HtmlEncode(_package)}\">Download launcher · Windows x64</a><p class=small>Extract the ZIP and open AsgardLauncher.exe. The launcher can install the game for you.</p>":
-            "<p>Enter your access PIN to download the AsgardAge launcher.</p><form method=post action=\"/downloads/launcher/\"><label for=pin>Access PIN</label><input id=pin name=pin type=password inputmode=numeric autocomplete=off minlength=4 maxlength=32 required autofocus><button class=button type=submit>Unlock download</button></form><p role=alert>"+WebUtility.HtmlEncode(error)+"</p>";
-        await c.Response.WriteAsync("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>AsgardAge · Launcher</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#234850,#0c1b22 70%);color:#e9efe6;font:17px/1.6 system-ui}main{max-width:560px;margin:24px;padding:40px;border:1px solid #6c654a;background:#152d34;border-radius:12px;box-shadow:0 20px 70px #0006}h1{font:40px Georgia;color:#debf83;letter-spacing:2px}.small{color:#97b2b5;font-size:14px}label,input{display:block}input{box-sizing:border-box;width:100%;margin:12px 0 20px;padding:14px;font-size:20px;letter-spacing:5px;border:1px solid #97b2b5;background:#0c1b22;color:white}.button{display:inline-block;background:#debf83;color:#0c1b22;text-decoration:none;padding:13px 20px;border:0;border-radius:4px;font:700 16px system-ui;cursor:pointer}</style><main><p class=small>PRIVATE PVE COMMUNITY</p><h1>AsgardAge</h1>"+content+"</main></html>",c.RequestAborted);
+        await c.Response.WriteAsync(LauncherDownloadPage.Render(allowed,_package,german,error),c.RequestAborted);
     }
 }

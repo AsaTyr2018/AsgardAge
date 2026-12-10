@@ -3,6 +3,7 @@
     <Compile Include="../Tools/AsgardLauncher/ClientLocale.cs" Link="ClientLocale.cs" />
     <Compile Include="../Tools/AsgardLauncher/UpdateProtocol.cs" Link="UpdateProtocol.cs" />
     <Compile Include="../Tools/AsgardLauncher/ClientInstallProtocol.cs" Link="ClientInstallProtocol.cs" />
+    <Compile Include="../Tools/AsgardLauncher/GoogleDriveSource.cs" Link="GoogleDriveSource.cs" />
   </ItemGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>
