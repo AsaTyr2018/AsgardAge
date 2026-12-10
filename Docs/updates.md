@@ -48,6 +48,11 @@ JSON (Schema, Channel, PublishedAt, ExpiresAt, Components); signatures use ECDSA
 SHA-256 and DER sequence encoding. A public SPKI verification key is pinned in the
 launcher; its private signing key must stay outside the file host and repository.
 
+A new installation can receive a public-only `server.default.json` with the release.
+An existing `server.local.json` or explicitly selected profile always takes priority;
+release downloads must not overwrite those local settings or include private CA/key
+paths. A self-contained Windows release can include its desktop runtime prerequisites.
+
 Components are `launcher` and/or `client`, with numeric Version/MinimumVersion, En/De
 release notes and an optional ZIP package (relative Path, Size, Sha256, Kind). Only
 validated paths below the update root are accepted. Expired, altered, oversized or
