@@ -91,6 +91,11 @@ public class AsgardLauncherChallengesTests
         var result = await store.ConsumeAsync(User, Token(challenge), Ip, CancellationToken.None);
         await Assert.That(result is null).IsTrue();
     }
+    [Test]
+    public async Task GameTicketCannotBeIssuedFromAnUnvalidatedSecurityStamp()
+    {
+        await Assert.That(await Create(requireTwoFactor:true).IssueAsync(User,Ip,CancellationToken.None,new string('A',64))).IsNull();
+    }
 
     private sealed class TestClock : TimeProvider
     {

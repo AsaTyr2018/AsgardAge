@@ -1,5 +1,15 @@
 ## Companion
 
+### Verified accounts and optional MFA (0.7.0)
+
+Create account sends an email code and creates the game account only after successful
+confirmation. Automatic signup is disabled. Account security provides password changes,
+optional authenticator enrollment with a locally generated QR, and single-use recovery
+codes. Existing accounts remain usable without MFA unless their owner enables it.
+The login screen accepts an optional authenticator/recovery code; passwords, MFA codes
+and enrollment keys have separate handling. See [account setup and security](accounts.md)
+for mail configuration, limits, session/ticket revocation, tests and rollback.
+
 ### Native map ownership and transport strokes (0.6.2)
 
 Resource nodes keep their physical World and coordinates. MapWorld identifies

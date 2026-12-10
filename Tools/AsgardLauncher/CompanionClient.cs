@@ -7,7 +7,7 @@ using Asgard.Companion;
 
 namespace AsgardLauncher;
 
-internal sealed class CompanionClient : IDisposable, ICompanionAuctionClient
+internal sealed class CompanionClient : IDisposable, ICompanionAuctionClient, ICompanionRegistrationClient,ICompanionSecurityClient
 {
     private readonly HttpClient _http;
     private string? _token;
@@ -29,7 +29,7 @@ internal sealed class CompanionClient : IDisposable, ICompanionAuctionClient
             if (chain is not null) foreach (var element in chain.ChainElements.Cast<X509ChainElement>().Skip(1)) validation.ChainPolicy.ExtraStore.Add(element.Certificate);
             return validation.Build(certificate);
         };
-        _http = new HttpClient(handler) { BaseAddress = ServerProfile.Current.Endpoint, Timeout = TimeSpan.FromSeconds(20) };
+        _http = new HttpClient(handler) { BaseAddress = ServerProfile.Current.Endpoint, Timeout = TimeSpan.FromSeconds(30) };
     }
     private HttpRequestMessage Request(HttpMethod method, string url)
     { var r = new HttpRequestMessage(method, url);if (_token is not null) r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);return r; }
@@ -44,15 +44,30 @@ internal sealed class CompanionClient : IDisposable, ICompanionAuctionClient
     { using var r = Request(HttpMethod.Post, url);r.Content = JsonContent.Create(body);using var response = await _http.SendAsync(r);return await Read<T>(response); }
     private async Task<T> Get<T>(string url, CancellationToken ct = default)
     { using var r = Request(HttpMethod.Get, url);using var response = await _http.SendAsync(r, ct);return await Read<T>(response, ct); }
-    public async Task<CompanionSession> Login(string username, string password)
+    public async Task<CompanionSession> Login(string username, string password,string secondFactor="")
     {
         var challenge = await Post<CompanionChallenge>("challenge", new { username });
         if (challenge.Nonce.Length != 43 || challenge.Salt.Length is < 1 or > 16 || challenge.Rounds is < 1000 or > 1_000_000)
             throw new InvalidOperationException("Invalid server challenge.");
         var proof = await Task.Run(() => LauncherForm.CreateToken(username, password, new Challenge(challenge.Nonce, challenge.Salt, challenge.Rounds)));
-        var session = await Post<CompanionSession>("login", new CompanionLogin(username, proof));
+        var session = await Post<CompanionSession>("login", new CompanionLogin(username, proof,secondFactor));
         _token = session.Token;_auctionEtag = _auctionUrl = null;return session;
     }
+    private async Task<CompanionRegistrationResult> Registration(string url,object body,CancellationToken ct)
+    {
+        using var request=Request(HttpMethod.Post,url);request.Content=JsonContent.Create(body);
+        using var response=await _http.SendAsync(request,ct);
+        if(response.StatusCode==HttpStatusCode.TooManyRequests)
+            return new(false,"Too many registration requests. Please try again later.");
+        if(response.StatusCode==HttpStatusCode.BadRequest)
+            return new(false,"Check the registration details and try again.");
+        return await Read<CompanionRegistrationResult>(response,ct);
+    }
+    public Task<CompanionRegistrationResult> Register(CompanionRegistration request,CancellationToken ct)=>Registration("register",request,ct);
+    public Task<CompanionRegistrationResult> VerifyRegistration(CompanionRegistrationConfirmation request,CancellationToken ct)=>Registration("register/verify",request,ct);
+    public Task<CompanionSecurityStatus> SecurityStatus(CancellationToken ct)=>Get<CompanionSecurityStatus>("security",ct);
+    public async Task<CompanionSecurityResult> SecurityChange(string operation,CompanionSecurityRequest body,CancellationToken ct)
+    {using var request=Request(HttpMethod.Post,"security/"+operation);request.Content=JsonContent.Create(body);using var response=await _http.SendAsync(request,ct);return await Read<CompanionSecurityResult>(response,ct);}
     public async Task Logout()
     {
         try { using var request = Request(HttpMethod.Post, "logout");using var result = await _http.SendAsync(request); }

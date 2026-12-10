@@ -17,6 +17,34 @@ namespace AAEmu.UnitTests.Services;
 
 public sealed class CompanionTests
 {
+    private sealed class SecurityLogin : ICompanionLoginGateway
+    {
+        public string Stamp=new('A',64);public uint ChangedAccount;
+        public Task<CompanionChallenge> Challenge(string user,IPAddress address,CancellationToken ct)=>throw new NotSupportedException();
+        public Task<uint?> Authenticate(CompanionLogin request,IPAddress address,CancellationToken ct)=>Task.FromResult<uint?>(42);
+        public Task<CompanionAuthenticated> AuthenticateSession(CompanionLogin request,IPAddress address,CancellationToken ct)=>Task.FromResult(new CompanionAuthenticated(42,Stamp));
+        public Task<bool> ValidateSession(uint id,string stamp,IPAddress address,CancellationToken ct)=>Task.FromResult(id==42&&stamp==Stamp);
+        public Task<string> Launch(uint id,string user,IPAddress address,CancellationToken ct)=>throw new NotSupportedException();
+        public Task<CompanionSecurityReply> SecurityChange(uint id,string stamp,string operation,CompanionSecurityRequest request,IPAddress address,CancellationToken ct)
+        {ChangedAccount=id;Stamp=new('B',64);return Task.FromResult(new CompanionSecurityReply(new(true,"Changed"),Stamp));}
+    }
+    [Test]
+    public async Task SecurityChangesAreOwnedRefreshTheCurrentSessionAndRevokeOtherSessions()
+    {
+        var builder=WebApplication.CreateSlimBuilder();builder.Logging.ClearProviders();builder.WebHost.UseUrls("http://127.0.0.1:0");CompanionApi.ConfigureServices(builder.Services);
+        await using var app=builder.Build();var gateway=new SecurityLogin();var api=new CompanionApi(gateway,new Data(),new AppConfiguration());
+        app.UseRouting();app.UseRateLimiter();app.Use(async(ctx,next)=>{await api.Authorize(ctx);if(ctx.Response.StatusCode!=401)await next();});api.Map(app);await app.StartAsync();
+        using var first=new HttpClient{BaseAddress=new(app.Urls.Single())};using var other=new HttpClient{BaseAddress=first.BaseAddress};
+        async Task<CompanionSession> SignIn(HttpClient c)
+        {using var r=await c.PostAsJsonAsync("/companion/login",new CompanionLogin("Player",new string('a',87)));return (await r.Content.ReadFromJsonAsync<CompanionSession>())!;}
+        var a=await SignIn(first);var b=await SignIn(other);
+        first.DefaultRequestHeaders.Authorization=new("Bearer",a.Token);other.DefaultRequestHeaders.Authorization=new("Bearer",b.Token);
+        using var change=await first.PostAsJsonAsync("/companion/security/password",new{currentPassword="test-password",newPassword="different-password",code="",accountId=999});
+        await Assert.That(change.StatusCode).IsEqualTo(HttpStatusCode.OK);await Assert.That(gateway.ChangedAccount).IsEqualTo(42u);
+        await Assert.That((await first.GetAsync("/companion/me")).StatusCode).IsEqualTo(HttpStatusCode.OK);
+        await Assert.That((await other.GetAsync("/companion/me")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await app.StopAsync();
+    }
     [Test]
     public async Task Sessions_AreIpBoundExpiringAndRevocable()
     {

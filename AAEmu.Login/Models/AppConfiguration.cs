@@ -17,6 +17,7 @@ public class AppConfiguration
     /// Gets or sets a value indicating whether accounts should be created automatically if they do not exist.
     /// </summary>
     public bool AutoAccount { get; set; }
+    public RegistrationOptions Registration { get; set; } = new();
 
     /// <summary>
     /// Gets or sets a value indicating whether to skip host resolution of game server hostnames.
