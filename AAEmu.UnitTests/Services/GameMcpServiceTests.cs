@@ -152,6 +152,16 @@ public class GameMcpServiceTests
         try
         {
             using var client = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+            using var root = await client.GetAsync("");
+            await Assert.That(root.StatusCode).IsEqualTo(HttpStatusCode.OK);
+            await Assert.That(await root.Content.ReadAsStringAsync()).IsEqualTo("AsgardAge");
+            await Assert.That(root.Headers.CacheControl?.NoStore).IsTrue();
+            using var head = new HttpRequestMessage(HttpMethod.Head, "");
+            using var headResponse = await client.SendAsync(head);
+            await Assert.That(headResponse.StatusCode).IsEqualTo(HttpStatusCode.OK);
+            await Assert.That(await headResponse.Content.ReadAsStringAsync()).IsEqualTo("");
+            using var postRoot = await client.PostAsync("", null);
+            await Assert.That(postRoot.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
             var denied = await client.GetAsync("mcp");
             await Assert.That(denied.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
 
