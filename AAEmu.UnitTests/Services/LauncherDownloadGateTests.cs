@@ -37,4 +37,19 @@ public class LauncherDownloadGateTests
         var cross=Context();cross.Request.Method="POST";cross.Request.Headers.Origin="https://other.example.test";
         await gate.Portal(cross);await Assert.That(cross.Response.StatusCode).IsEqualTo(403);
     }
+    [Test]
+    public async Task DownloadPageSupportsBothLanguagesAndNeverRendersEnteredPins()
+    {
+        var gate=Create("test-access-code");
+        var english=Context();english.Request.Method="GET";await gate.Portal(english);english.Response.Body.Position=0;
+        var en=await new StreamReader(english.Response.Body).ReadToEndAsync();
+        await Assert.That(en.Contains("/updates/assets/asgard-coast.png",StringComparison.Ordinal)).IsTrue();
+        await Assert.That(en.Contains("name=pin type=password",StringComparison.Ordinal)).IsTrue();
+        await Assert.That(en.Contains("test-access-code",StringComparison.Ordinal)).IsFalse();
+        var german=Context();german.Request.Method="GET";german.Request.QueryString=new("?lang=de");await gate.Portal(german);german.Response.Body.Position=0;
+        var de=await new StreamReader(german.Response.Body).ReadToEndAsync();
+        await Assert.That(de.Contains("<html lang=\"de\">",StringComparison.Ordinal)).IsTrue();
+        await Assert.That(de.Contains("Abenteuer freischalten",StringComparison.Ordinal)).IsTrue();
+        await Assert.That(german.Response.Headers["Content-Security-Policy"].ToString().Contains("img-src 'self'",StringComparison.Ordinal)).IsTrue();
+    }
 }
