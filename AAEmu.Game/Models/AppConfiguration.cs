@@ -48,6 +48,7 @@ public partial class AppConfiguration
     public NetworkConfig WebApiNetwork { get; set; }
     public McpConfig Mcp { get; set; } = new();
     public CompanionConfig Companion { get; set; } = new();
+    public UpdateHostingConfig UpdateHosting { get; set; } = new();
     public string CharacterNameRegex { get; set; } = DefaultCharacterNameRegexPattern;
     public int MaxConcurencyThreadPool { get; set; }
     public bool HeightMapsEnable { get; set; }
@@ -89,6 +90,12 @@ public partial class AppConfiguration
         public ushort Port { get; set; } = 1281;
         public string Token { get; set; } = "";
         public string CertificateThumbprint { get; set; } = "";
+    }
+
+    public class UpdateHostingConfig
+    {
+        public bool Enabled { get; set; }
+        public string Origin { get; set; } = "";
     }
 
     public class CompanionConfig

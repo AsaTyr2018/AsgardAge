@@ -145,7 +145,8 @@ public class GameMcpServiceTests
         var token = new string('a', 32);
         var options = Options.Create(new AppConfiguration
         {
-            Mcp = new AppConfiguration.McpConfig { Enabled = true, Host = "127.0.0.1", Port = port, Token = token }
+            Mcp = new AppConfiguration.McpConfig { Enabled = true, Host = "127.0.0.1", Port = port, Token = token },
+            UpdateHosting = new AppConfiguration.UpdateHostingConfig { Enabled = true, Origin = "http://127.0.0.1:1/updates/" }
         });
         var service = new GameMcpService(options, world.Object, auctions.Object, saves.Object);
         await service.StartAsync(CancellationToken.None);
@@ -164,6 +165,10 @@ public class GameMcpServiceTests
             await Assert.That(postRoot.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
             var denied = await client.GetAsync("mcp");
             await Assert.That(denied.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+            using var unavailableUpdates = await client.GetAsync("updates/");
+            await Assert.That(unavailableUpdates.StatusCode).IsEqualTo(HttpStatusCode.BadGateway);
+            using var writeUpdates = await client.PostAsync("updates/file.zip", null);
+            await Assert.That(writeUpdates.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
 
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new string('b', 32));
             var wrongToken = await client.GetAsync("mcp");
