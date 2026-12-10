@@ -100,6 +100,49 @@ establish that every region's gameplay works. Mirage logout restrictions are unc
 
 ### AsgardAge welcome splash
 
+#### Native startup video candidate
+
+The welcome image can be replaced inside the client. `native_intro.lua` replaces
+only `CreateGameRatingWnd` in the active 64-bit connect/component.alb; other login,
+registration and security functions remain byte-identical. The native `avi` child
+uses `SetAviName`, preserves 16:9 aspect ratio, offers an EN/DE skip button and a
+bounded 60,209 ms login-stage transition. A thrown setup error retains the four-second
+image fallback. Hide/skip swaps to the shipped silent black clip to release the
+previous native audio/video stream; an empty filename is ignored by this binding.
+
+The supplied final master is converted to **VP8 + MP2 stereo, AVI**. The bundled
+Bandi decoder accepts this combination and reads all 1,444 source frames. Its
+MP3-in-AVI variant was rejected. The ordinary Windows player is not a compatibility
+test for the native decoder. Candidate media SHA-256:
+`0e5e6081c877df713a5834d984958063a6dfd37af943ea0e488e1aaa85412095`;
+26,039,904 bytes, 1280x720, 24 fps, 44.1 kHz stereo. Source master SHA-256:
+`6da082b5e947cb3f3a37ba6a0dc3061a979730fe2c24114fb805b5cb629bc4e7`.
+Media, exported client chunks, generated payloads and private rollback stay outside Git.
+
+Prepare with `prepare_native_intro.py <original-component.alb> <new-output>` using
+Lupa 2.6 / Lua 5.1. Unknown original hashes, prototype signatures and compiler layouts
+are rejected. `test_native_intro.py` executes the compiled function in Lua 5.1,
+covering timing, skip, hide, resize, fallback, repeated show and EN/DE captions.
+
+With the game closed, install media first using
+`AsgardClientPatches --intro-media <game_pak> <approved.avi> <sha256> <new-media-journal.json>`.
+This adds only `game/objects/machinima/avi/asgardage_intro_v1.avi`, rejects an existing
+entry, verifies readback and all unrelated offsets/sizes, and does not copy the full
+archive. Apply the prepared UI manifest with the normal writer and a separate bounded
+UI backup. The welcome image stays in the archive as fallback.
+
+Rollback restores the UI with its restore.json first, then removes only the owned
+media using `AsgardClientPatches --remove-intro-media <game_pak> <media-journal.json>`.
+Removal requires the recorded media hash and retains unrelated entries. Test these
+guards, install and rollback on a synthetic archive with
+`python test_native_intro_archive.py <built-AsgardClientPatches.dll>`.
+
+The failed Companion pre-roll is a separate implementation and must be disabled or
+removed. Native decoder and Lua tests establish compatibility and control flow;
+actual startup rendering, keyboard focus, audible music and login transition still
+require acceptance in the game. Do not publish a signed client release as accepted
+before that test.
+
 The approved original artwork is `Assets/asgardage-splash-v1.png`; its generation
 prompt/provenance is stored alongside it. The built-in image generator produced the
 artwork; the owner approved the fantasy title, adult elf adventurer and harbor scene.
