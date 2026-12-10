@@ -3,12 +3,15 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Product>Asgard Companion</Product>
-    <Version>0.9.1</Version>
+    <Version>0.10.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
     <PackageReference Include="QRCoder" />
     <Compile Include="../../AAEmu.Login/Core/Services/Sha256Crypt.cs" Link="Sha256Crypt.cs" />
     <Compile Include="../../AAEmu.Commons/Utils/AAPak/*.cs" Link="AAPak/%(Filename)%(Extension)" />
@@ -20,5 +23,9 @@
     <Compile Include="../../AAEmu.Commons/Models/CompanionMapNavigation.cs" Link="CompanionMapNavigation.cs" />
     <EmbeddedResource Include="Assets/asgard-coast.png" />
     <EmbeddedResource Include="Localization/de.json" />
+    <Content Include="Assets/asgardage-intro-v1.mp4" Condition="Exists('Assets/asgardage-intro-v1.mp4')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="RequireReleaseIntro" BeforeTargets="Publish" Condition="'RequireIntro' == 'true'">
+    <Error Condition="!Exists('Assets/asgardage-intro-v1.mp4')" Text="The reviewed startup trailer is required for this release." />
+  </Target>
 </Project>
