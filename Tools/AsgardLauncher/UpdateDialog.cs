@@ -22,6 +22,12 @@ internal sealed class UpdateDialog : Form
             box.Controls.Add(new Label{Text=UiText.Language=="de"?component.Notes.De:component.Notes.En,AutoSize=true,MaximumSize=new(690,0)});
             var status=new Label{Text=newer?UiText.T("A newer release is available."):UiText.T("This component is up to date."),AutoSize=true,MaximumSize=new(690,0)};box.Controls.Add(status);
             var bar=new ProgressBar{Width=690,Height=18,Maximum=1000};box.Controls.Add(bar);
+            TextBox? downloadPin=null;
+            if(component.Id=="launcher")
+            {
+                box.Controls.Add(new Label{Text="Download access PIN",AutoSize=true});
+                downloadPin=new TextBox{Width=240,UseSystemPasswordChar=true,MaxLength=32};box.Controls.Add(downloadPin);
+            }
             var button=new Button{Text=UiText.T("DOWNLOAD UPDATE"),Width=240,Height=38,Enabled=newer&&component.Package is not null};box.Controls.Add(button);
             button.Click+=async(_,_)=>
             {
@@ -29,6 +35,7 @@ internal sealed class UpdateDialog : Form
                 button.Enabled=false;
                 try
                 {
+                    if(!string.IsNullOrEmpty(downloadPin?.Text))_client.AuthorizeDownloads(downloadPin.Text);
                     var progress=new Progress<(long Current,long Total)>(p=>{if(IsDisposed)return;bar.Value=(int)Math.Clamp(p.Current*1000/p.Total,0,1000);status.Text=UiText.F($"Downloaded {p.Current:N0} / {p.Total:N0} bytes");});
                     var path=await _client.Download(component,progress,_lifetime.Token);
                     if(!IsDisposed){status.Text=UiText.T("Package downloaded and verified. Automatic installation is not enabled yet.");MessageBox.Show(this,status.Text+"\n\n"+path,Text,MessageBoxButtons.OK,MessageBoxIcon.Information);}

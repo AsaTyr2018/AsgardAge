@@ -21,12 +21,21 @@ internal static class UpdateProtocol
         path.Split('/').All(p=>p.Length is >0 and <=128&&p is not "." and not ".."&&p.All(c=>char.IsAsciiLetterOrDigit(c)||c is '.' or '-' or '_'));
     internal static UpdateCatalog Verify(byte[] document,DateTimeOffset now,string key=PublicKey)
     {
+        var catalog=VerifyPayload<UpdateCatalog>(document,key);
+        Validate(catalog,now);
+        return catalog;
+    }
+    internal static T VerifyPayload<T>(byte[] document,string key=PublicKey)
+    {
         if(document.Length>1024*1024)throw new InvalidDataException("Update manifest too large.");
         var envelope=JsonSerializer.Deserialize<UpdateEnvelope>(document)??throw new InvalidDataException("Empty update manifest.");
         var payload=Convert.FromBase64String(envelope.Payload);var signature=Convert.FromBase64String(envelope.Signature);
         using var verifier=ECDsa.Create();verifier.ImportSubjectPublicKeyInfo(Convert.FromBase64String(key),out _);
         if(!verifier.VerifyData(payload,signature,HashAlgorithmName.SHA256,DSASignatureFormat.Rfc3279DerSequence))throw new InvalidDataException("Update signature is invalid.");
-        var catalog=JsonSerializer.Deserialize<UpdateCatalog>(payload)??throw new InvalidDataException("Empty release catalog.");
+        return JsonSerializer.Deserialize<T>(payload)??throw new InvalidDataException("Empty release catalog.");
+    }
+    private static void Validate(UpdateCatalog catalog,DateTimeOffset now)
+    {
         if(catalog.Schema!=1||catalog.Channel is not "test" and not "stable"||catalog.PublishedAt>now.AddMinutes(10)||catalog.ExpiresAt<=now||catalog.ExpiresAt>catalog.PublishedAt.AddDays(366)||catalog.Components is null||catalog.Components.Length>2)
             throw new InvalidDataException("Update manifest is expired or unsupported.");
         if(catalog.Components.Select(c=>c.Id).Distinct().Count()!=catalog.Components.Length)throw new InvalidDataException("Duplicate update component.");
@@ -37,6 +46,5 @@ internal static class UpdateProtocol
             if(c.Package is {} p&&(!SafePath(p.Path)||p.Size is <=0 or >137438953472||p.Sha256.Length!=64||p.Sha256.Any(x=>!char.IsAsciiHexDigit(x))||p.Kind!="zip"))
                 throw new InvalidDataException("Invalid update package.");
         }
-        return catalog;
     }
 }

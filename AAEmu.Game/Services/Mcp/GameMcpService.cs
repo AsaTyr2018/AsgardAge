@@ -28,6 +28,7 @@ public sealed class GameMcpService(
     private X509Certificate2 _certificate;
     private CompanionLoginGateway _companionLogin;
     private UpdateFileProxy _updates;
+    private LauncherDownloadGate _downloads;
 
     public async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -79,12 +80,18 @@ public sealed class GameMcpService(
                 catalog:itemCatalog);
         }
         if (options.Value.UpdateHosting.Enabled)
-            _updates = new UpdateFileProxy(options.Value.UpdateHosting.Origin);
+        {
+            if(!string.IsNullOrEmpty(options.Value.UpdateHosting.DownloadPinHash))_downloads=new LauncherDownloadGate(options.Value.UpdateHosting);
+            _updates = new UpdateFileProxy(options.Value.UpdateHosting.Origin,downloads:_downloads);
+        }
         _app.UseRouting();
         _app.UseRateLimiter();
         var expectedHash = SHA256.HashData(Encoding.UTF8.GetBytes(config.Token));
         _app.Use(async (context, next) =>
         {
+            if(_downloads is not null&&context.Request.Path=="/downloads/launcher/"&&
+               (HttpMethods.IsGet(context.Request.Method)||HttpMethods.IsHead(context.Request.Method)||HttpMethods.IsPost(context.Request.Method)))
+            {await next();return;}
             // Browser-origin requests are unnecessary for MCP clients and are rejected.
             if (context.Request.Headers.ContainsKey("Origin"))
             {
@@ -137,6 +144,8 @@ public sealed class GameMcpService(
         });
         if (_updates is not null)
             _app.MapMethods("/updates/{**path}", [HttpMethods.Get, HttpMethods.Head], (HttpContext context, string path = "") => _updates.Serve(context, path));
+        if(_downloads is not null)
+            _app.MapMethods("/downloads/launcher/",[HttpMethods.Get,HttpMethods.Head,HttpMethods.Post],_downloads.Portal);
         _app.MapMcp("/mcp");
         companion?.Map(_app);
         await _app.StartAsync(cancellationToken);

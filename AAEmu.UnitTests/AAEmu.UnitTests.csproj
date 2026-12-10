@@ -2,6 +2,7 @@
   <ItemGroup>
     <Compile Include="../Tools/AsgardLauncher/ClientLocale.cs" Link="ClientLocale.cs" />
     <Compile Include="../Tools/AsgardLauncher/UpdateProtocol.cs" Link="UpdateProtocol.cs" />
+    <Compile Include="../Tools/AsgardLauncher/ClientInstallProtocol.cs" Link="ClientInstallProtocol.cs" />
   </ItemGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>

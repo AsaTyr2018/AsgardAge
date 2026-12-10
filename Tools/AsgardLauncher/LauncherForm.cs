@@ -60,7 +60,7 @@ internal sealed class LauncherForm : Form
         _tray.DoubleClick += (_, _) => { Show();WindowState = FormWindowState.Normal;Activate();_tray.Visible = false; };
         _timer.Tick += async (_, _) => { if (_session is not null && Visible && !_preview) await Run(() => RefreshPage()); };
         FormClosed += (_, _) => { _updateLifetime.Cancel();_updates?.Dispose();_updateLifetime.Dispose();_timer.Dispose();_tray.Dispose();_api.Dispose();_art.Dispose(); };
-        Shown+=async(_,_)=>{if(!_preview)await CheckForUpdates(false);};
+        Shown+=async(_,_)=>{if(!_preview){if(!File.Exists(_settings.GamePath))InstallClient();await CheckForUpdates(false);}};
         ShowLogin();
     }
     private static Label Label(string text, float size = 10, Color? color = null) => new()
@@ -105,10 +105,10 @@ internal sealed class LauncherForm : Form
         // Login controls are retained between sessions, so detach them before disposing the previous view.
         _user.Parent?.Controls.Remove(_user);_password.Parent?.Controls.Remove(_password);_factor.Parent?.Controls.Remove(_factor);_remember.Parent?.Controls.Remove(_remember);
         Clear(this);BackgroundImage = _art;BackgroundImageLayout = ImageLayout.Zoom;
-        var panel = new SmoothPanel { Dock = DockStyle.Right, Width = 440, BackColor = Ink, Padding = new Padding(38, 50, 38, 25) };
-        var layout = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 14 };
+        var panel = new SmoothPanel { Dock = DockStyle.Right, Width = 440, BackColor = Ink, Padding = new Padding(38, 50, 38, 25),AutoScroll=true };
+        var layout = new SmoothTable { Dock = DockStyle.Top, AutoSize=true, ColumnCount = 1, RowCount = 15 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var height in new float[] {60,50,24,34,24,34,24,34,34,48,70,20,40,44}) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        foreach (var height in new float[] {60,50,24,34,24,34,24,34,34,48,70,20,40,44,40}) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         var heading = Label("A S G A R D", 28, Gold);heading.Font = new Font("Georgia", 28, FontStyle.Bold);
         layout.Controls.Add(heading, 0, 0);layout.Controls.Add(Label("Your world, within reach.\nCOMPANION · ARCHEAGE 10.x", 11, Muted), 0, 1);
         layout.Controls.Add(Label("GAME ACCOUNT", 10, Gold), 0, 2);Style(_user);_user.Text = _settings.Username;layout.Controls.Add(_user, 0, 3);
@@ -130,6 +130,7 @@ internal sealed class LauncherForm : Form
         layout.Controls.Add(register,0,12);
         var options=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};options.Controls.Add(LanguagePicker());
         var checkUpdates=Button("Check for updates");checkUpdates.Width=190;checkUpdates.Height=32;checkUpdates.Click+=async(_,_)=>await CheckForUpdates(true);options.Controls.Add(checkUpdates);layout.Controls.Add(options,0,13);
+        var install=Button("Install game client");install.Dock=DockStyle.Fill;install.Click+=(_,_)=>InstallClient();layout.Controls.Add(install,0,14);
         panel.Controls.Add(layout);Controls.Add(panel);AcceptButton = signIn;
         _password.Clear();
         if (!_preview && _settings.RememberPassword && _settings.Username.Length > 0)
@@ -302,7 +303,15 @@ internal sealed class LauncherForm : Form
         var forget = Button("Forget password");forget.Width = 235;forget.Enabled = _settings.RememberPassword;
         forget.Click += async (_, _) => await Run(() => { CredentialVault.Forget(_settings.Username);_settings = _settings with { RememberPassword = false };_settings.Save();forget.Enabled = false;_status.Text = "Saved password removed.";return Task.CompletedTask; });layout.Controls.Add(forget);
         var checkUpdates=Button("Check for updates");checkUpdates.Width=235;checkUpdates.Click+=async(_,_)=>await CheckForUpdates(true);layout.Controls.Add(checkUpdates);
+        var install=Button("Install game client");install.Width=235;install.Click+=(_,_)=>InstallClient();layout.Controls.Add(install);
         var details = Label($"Asgard Companion {typeof(Program).Assembly.GetName().Version!.ToString(3)}\nServer: {ServerProfile.Current.Endpoint.Host}\nLive data: checked every 5 seconds\nSession expires {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
+    }
+    private void InstallClient()
+    {
+        if(_preview)return;
+        using var dialog=new ClientInstallDialog();
+        if(dialog.ShowDialog(this)!=DialogResult.OK||dialog.GamePath is null)return;
+        _settings=_settings with{GamePath=dialog.GamePath};_settings.Save();_status.Text=UiText.T("Client ready. You can sign in and start the game.");
     }
     private async Task CheckForUpdates(bool manual)
     {
@@ -346,7 +355,7 @@ internal sealed class LauncherForm : Form
     { if (!File.Exists(path) || !string.Equals(Path.GetFileName(path), "archeage.exe", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Choose the 10.x archeage.exe client in Settings."); }
     private async Task StartGame()
     {
-        if (_preview) return;ValidateGame(_settings.GamePath);
+        if (_preview) return;if(!File.Exists(_settings.GamePath))InstallClient();ValidateGame(_settings.GamePath);
         if (Process.GetProcessesByName("archeage").Any()) throw new InvalidOperationException("ArcheAge is already running. The companion stays open.");
         ClientLocale.Apply(_settings.GameLanguage=="de"?"de":"en");
         _start.Enabled = false;
