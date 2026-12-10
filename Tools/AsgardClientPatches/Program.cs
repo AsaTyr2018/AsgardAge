@@ -3,6 +3,11 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using AAEmu.Commons.Utils.AAPak;
 
+if(args.Length>0&&args[0] is "--intro-media" or "--remove-intro-media")
+{
+    NativeIntroMedia.Run(args);return;
+}
+
 if(args.Length==4&&args[0]=="--export")
 {
     var requests=JsonSerializer.Deserialize<string[]>(File.ReadAllText(args[2]))??throw new IOException("Empty export manifest");
