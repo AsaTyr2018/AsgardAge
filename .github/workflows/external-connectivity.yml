@@ -1,0 +1,25 @@
+name: External connectivity
+on:
+  workflow_dispatch:
+    inputs:
+      hostname:
+        description: Public game hostname explicitly authorized for this check
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  ports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check HTTPS and the three game TCP ports
+        env:
+          TARGET_HOST: ${{ inputs.hostname }}
+        run: python3 Tools/Networking/check_public_ports.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: external-connectivity
+          path: external-connectivity.json

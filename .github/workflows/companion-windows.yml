@@ -28,7 +28,7 @@ jobs:
         shell: pwsh
         run: |
           $app = Resolve-Path 'Tools/AsgardLauncher/bin/Release/net10.0-windows/AsgardLauncher.exe'
-          foreach ($check in @('workspace', 'language', 'registration', 'security')) {
+          foreach ($check in @('workspace', 'language', 'registration', 'security', 'update-ui')) {
             $report = Join-Path $env:RUNNER_TEMP "$check.json"
             $process = Start-Process -FilePath $app -ArgumentList "--$check-test", $report -Wait -PassThru -WindowStyle Hidden
             if ($process.ExitCode -ne 0) { throw "$check failed" }

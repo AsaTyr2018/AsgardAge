@@ -42,6 +42,9 @@ internal sealed class LauncherForm : Form
     private Label? _wallet;
     private readonly List<ComboBox> _languagePickers=[];
     private bool _changingLanguage;
+    private readonly CancellationTokenSource _updateLifetime=new();
+    private UpdateClient? _updates;
+    private bool _checkingUpdates;
     private readonly Dictionary<string, Button> _navigation = new();
 
     public LauncherForm(bool preview = false)
@@ -56,7 +59,8 @@ internal sealed class LauncherForm : Form
         StartPosition = FormStartPosition.CenterScreen;BackColor = Ink;ForeColor = Paper;Font = new Font("Segoe UI", 10);
         _tray.DoubleClick += (_, _) => { Show();WindowState = FormWindowState.Normal;Activate();_tray.Visible = false; };
         _timer.Tick += async (_, _) => { if (_session is not null && Visible && !_preview) await Run(() => RefreshPage()); };
-        FormClosed += (_, _) => { _timer.Dispose();_tray.Dispose();_api.Dispose();_art.Dispose(); };
+        FormClosed += (_, _) => { _updateLifetime.Cancel();_updates?.Dispose();_updateLifetime.Dispose();_timer.Dispose();_tray.Dispose();_api.Dispose();_art.Dispose(); };
+        Shown+=async(_,_)=>{if(!_preview)await CheckForUpdates(false);};
         ShowLogin();
     }
     private static Label Label(string text, float size = 10, Color? color = null) => new()
@@ -104,7 +108,7 @@ internal sealed class LauncherForm : Form
         var panel = new SmoothPanel { Dock = DockStyle.Right, Width = 440, BackColor = Ink, Padding = new Padding(38, 50, 38, 25) };
         var layout = new SmoothTable { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 14 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var height in new float[] {60,50,24,34,24,34,24,34,34,48,70,20,40,34}) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        foreach (var height in new float[] {60,50,24,34,24,34,24,34,34,48,70,20,40,44}) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         var heading = Label("A S G A R D", 28, Gold);heading.Font = new Font("Georgia", 28, FontStyle.Bold);
         layout.Controls.Add(heading, 0, 0);layout.Controls.Add(Label("Your world, within reach.\nCOMPANION · ARCHEAGE 10.x", 11, Muted), 0, 1);
         layout.Controls.Add(Label("GAME ACCOUNT", 10, Gold), 0, 2);Style(_user);_user.Text = _settings.Username;layout.Controls.Add(_user, 0, 3);
@@ -123,7 +127,9 @@ internal sealed class LauncherForm : Form
             _user.Text=registration.RegisteredUsername;_password.Clear();
             _status.Text=UiText.T("Email verified. Your account is ready. Sign in to play.");
         };
-        layout.Controls.Add(register,0,12);layout.Controls.Add(LanguagePicker(),0,13);
+        layout.Controls.Add(register,0,12);
+        var options=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};options.Controls.Add(LanguagePicker());
+        var checkUpdates=Button("Check for updates");checkUpdates.Width=190;checkUpdates.Height=32;checkUpdates.Click+=async(_,_)=>await CheckForUpdates(true);options.Controls.Add(checkUpdates);layout.Controls.Add(options,0,13);
         panel.Controls.Add(layout);Controls.Add(panel);AcceptButton = signIn;
         _password.Clear();
         if (!_preview && _settings.RememberPassword && _settings.Username.Length > 0)
@@ -295,7 +301,24 @@ internal sealed class LauncherForm : Form
         layout.Controls.Add(Label("Saved password", 14, Gold));layout.Controls.Add(Label(_settings.RememberPassword ? "Your password is stored in Windows Credential Manager." : "No password is saved for this account.", 10, Muted));
         var forget = Button("Forget password");forget.Width = 235;forget.Enabled = _settings.RememberPassword;
         forget.Click += async (_, _) => await Run(() => { CredentialVault.Forget(_settings.Username);_settings = _settings with { RememberPassword = false };_settings.Save();forget.Enabled = false;_status.Text = "Saved password removed.";return Task.CompletedTask; });layout.Controls.Add(forget);
-        var details = Label($"Asgard Companion 0.5.0\nServer: {ServerProfile.Current.Endpoint.Host}\nLive data: checked every 5 seconds\nSession expires {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
+        var checkUpdates=Button("Check for updates");checkUpdates.Width=235;checkUpdates.Click+=async(_,_)=>await CheckForUpdates(true);layout.Controls.Add(checkUpdates);
+        var details = Label($"Asgard Companion {typeof(Program).Assembly.GetName().Version!.ToString(3)}\nServer: {ServerProfile.Current.Endpoint.Host}\nLive data: checked every 5 seconds\nSession expires {_session!.ExpiresAt.ToLocalTime():dd.MM.yyyy HH:mm}", 10, Muted);details.Margin = new Padding(0, 35, 0, 0);layout.Controls.Add(details);_body.Controls.Add(layout);
+    }
+    private async Task CheckForUpdates(bool manual)
+    {
+        if(_checkingUpdates||_preview)return;_checkingUpdates=true;
+        try
+        {
+            _updates??=new UpdateClient();var catalog=await _updates.Check(_updateLifetime.Token);if(IsDisposed)return;
+            var launcher=typeof(Program).Assembly.GetName().Version!;var client=UpdateClient.InstalledClient(_settings.GamePath);
+            var available=catalog.Components.Any(c=>c.Id=="launcher"?UpdateProtocol.Version(c.Version)>launcher:
+                client is not null&&UpdateProtocol.Version(c.Version)>UpdateProtocol.Version(client));
+            if(!manual&&(!available||MessageBox.Show(this,UiText.T("A verified update is available. Open update details?"),UiText.T("AsgardAge updates"),MessageBoxButtons.YesNo,MessageBoxIcon.Information)!=DialogResult.Yes))return;
+            using var dialog=new UpdateDialog(_updates,catalog,_settings.GamePath);dialog.ShowDialog(this);
+        }
+        catch(OperationCanceledException) when(_updateLifetime.IsCancellationRequested){}
+        catch(Exception ex){if(manual&&!IsDisposed)MessageBox.Show(this,UiText.T("Updates could not be checked. Your current installation is unchanged.")+"\n\n"+ex.Message,UiText.T("AsgardAge updates"),MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+        finally{_checkingUpdates=false;}
     }
     private async Task RefreshPage()
     {
