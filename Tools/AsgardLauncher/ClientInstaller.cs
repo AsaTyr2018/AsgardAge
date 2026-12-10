@@ -41,7 +41,18 @@ internal sealed class ClientInstaller(UpdateClient updates)
         async Task<string> Download(UpdatePackage p,string phase)
         {
             progress.Report(new(phase));
-            return await updates.DownloadPackage(p,cache,new DownloadProgress(x=>progress.Report(new(phase,x.Current,x.Total))),ct);
+            var transfer=new DownloadProgress(x=>progress.Report(new(phase,x.Current,x.Total)));
+            if(p==catalog.Archive&&catalog.GoogleDriveFileId is {} driveId)
+            {
+                try
+                {
+                    using var google=GoogleDriveSource.Transport();var url=await GoogleDriveSource.Resolve(google,driveId,ct);
+                    return await updates.DownloadPackage(p,cache,transfer,ct,google,url);
+                }
+                catch(Exception ex) when((ex is IOException or HttpRequestException or OperationCanceledException)&&!ct.IsCancellationRequested)
+                {progress.Report(new("Google Drive is unavailable. Continuing from AsgardAge."));}
+            }
+            return await updates.DownloadPackage(p,cache,transfer,ct);
         }
         string archive;
         if(importedArchive is null)archive=await Download(catalog.Archive,"Downloading the game client");

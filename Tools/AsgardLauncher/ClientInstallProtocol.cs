@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace AsgardLauncher;
 
 internal sealed record ClientInstallCatalog(int Schema,string Version,DateTimeOffset PublishedAt,DateTimeOffset ExpiresAt,
-    UpdatePackage Archive,long UnpackedBytes,UpdatePackage Overlay,UpdatePackage Extractor,string ExecutableSha256);
+    UpdatePackage Archive,long UnpackedBytes,UpdatePackage Overlay,UpdatePackage Extractor,string ExecutableSha256,string? GoogleDriveFileId=null);
 internal sealed record ClientOverlayEntry(string Target,string OriginalHash,string Sha256,string File);
 internal sealed record ClientOverlay(int Schema,long PakSize,string PakIndexSha256,ClientOverlayEntry[] PakEntries,ClientOverlayEntry[] Files);
 
@@ -19,6 +19,7 @@ internal static class ClientInstallProtocol
         foreach(var p in new[]{c.Archive,c.Overlay,c.Extractor})
             if(p is null||!UpdateProtocol.SafePath(p.Path)||!Hash(p.Sha256)||p.Size is <=0 or >137438953472)throw new InvalidDataException("Invalid client installation package.");
         if(c.Archive.Kind!="7z"||c.Overlay.Kind!="zip"||c.Extractor.Kind!="zip")throw new InvalidDataException("Unsupported client installation package.");
+        if(c.GoogleDriveFileId is not null&&(c.GoogleDriveFileId.Length is <10 or >128||c.GoogleDriveFileId.Any(x=>!char.IsAsciiLetterOrDigit(x)&&x is not '-' and not '_')))throw new InvalidDataException("Invalid Google Drive source identifier.");
         return c;
     }
     // Windows paths must also reject device names, ADS, trailing dots/spaces and reparse traversal.

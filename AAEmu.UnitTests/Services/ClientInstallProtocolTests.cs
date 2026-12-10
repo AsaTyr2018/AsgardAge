@@ -28,5 +28,6 @@ public class ClientInstallProtocolTests
         Assert.Throws<InvalidDataException>(()=>ClientInstallProtocol.Verify(Sign(catalog with{Archive=catalog.Archive with{Path="../escape.7z"}}),now,spki));
         Assert.Throws<InvalidDataException>(()=>ClientInstallProtocol.Verify(Sign(catalog with{ExpiresAt=now.AddSeconds(-1)}),now,spki));
         Assert.Throws<InvalidDataException>(()=>ClientInstallProtocol.Verify(Sign(catalog with{Archive=catalog.Archive with{Kind="exe"}}),now,spki));
+        Assert.Throws<InvalidDataException>(()=>ClientInstallProtocol.Verify(Sign(catalog with{GoogleDriveFileId="https://other.invalid/file"}),now,spki));
     }
 }
