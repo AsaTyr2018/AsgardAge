@@ -108,7 +108,9 @@ internal sealed class LauncherForm : Form
         var panel = new SmoothPanel { Dock = DockStyle.Right, Width = 440, BackColor = Ink, Padding = new Padding(38, 50, 38, 25),AutoScroll=true };
         var layout = new SmoothTable { Dock = DockStyle.Top, AutoSize=true, ColumnCount = 1, RowCount = 15 };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var height in new float[] {60,50,24,34,24,34,24,34,34,48,70,20,40,44,40}) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        // Captions must retain their preferred text height after translation and DPI/font scaling.
+        // Fixed rows previously subtracted the shared label margin from the available text area.
+        for(var row=0;row<layout.RowCount;row++)layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         var heading = Label("A S G A R D", 28, Gold);heading.Font = new Font("Georgia", 28, FontStyle.Bold);
         layout.Controls.Add(heading, 0, 0);layout.Controls.Add(Label("Your world, within reach.\nCOMPANION · ARCHEAGE 10.x", 11, Muted), 0, 1);
         layout.Controls.Add(Label("GAME ACCOUNT", 10, Gold), 0, 2);Style(_user);_user.Text = _settings.Username;layout.Controls.Add(_user, 0, 3);
@@ -116,7 +118,7 @@ internal sealed class LauncherForm : Form
         layout.Controls.Add(Label("AUTHENTICATOR / RECOVERY CODE (OPTIONAL)",9,Gold),0,6);Style(_factor);_factor.Clear();layout.Controls.Add(_factor,0,7);
         _remember.ForeColor = Muted;_remember.Checked = _settings.RememberPassword;layout.Controls.Add(_remember, 0, 8);
         var signIn = Button("SIGN IN", true);signIn.Dock = DockStyle.Fill;signIn.Margin = new Padding(0, 0, 0, 10);layout.Controls.Add(signIn, 0, 9);
-        _status = Label("Sign in to browse your characters and current auctions.", 10, Muted);_status.AutoSize = false;_status.Dock = DockStyle.Fill;layout.Controls.Add(_status, 0, 10);
+        _status = Label("Sign in to browse your characters and current auctions.", 10, Muted);_status.Anchor=AnchorStyles.Left|AnchorStyles.Right;layout.Controls.Add(_status, 0, 10);
         layout.Controls.Add(Label("PRIVATE PVE COMMUNITY", 9, Gold), 0, 11);
         var register=Button("CREATE ACCOUNT");register.Dock=DockStyle.Fill;
         register.Click+=(_,_)=>
@@ -128,9 +130,19 @@ internal sealed class LauncherForm : Form
             _status.Text=UiText.T("Email verified. Your account is ready. Sign in to play.");
         };
         layout.Controls.Add(register,0,12);
-        var options=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false};options.Controls.Add(LanguagePicker());
+        var options=new FlowLayoutPanel{Dock=DockStyle.Fill,AutoSize=true,WrapContents=true,Margin=new Padding(0,4,0,10)};options.Controls.Add(LanguagePicker());
         var checkUpdates=Button("Check for updates");checkUpdates.Width=190;checkUpdates.Height=32;checkUpdates.Click+=async(_,_)=>await CheckForUpdates(true);options.Controls.Add(checkUpdates);layout.Controls.Add(options,0,13);
         var install=Button("Install game client");install.Dock=DockStyle.Fill;install.Click+=(_,_)=>InstallClient();layout.Controls.Add(install,0,14);
+        for(var row=0;row<layout.RowCount;row++)
+        {
+            var control=layout.GetControlFromPosition(0,row)!;
+            if(control is Label caption)
+            {
+                caption.Anchor=AnchorStyles.Left|AnchorStyles.Right;
+                caption.Margin=new Padding(0,row is 2 or 4 or 6 or 11?8:0,0,row is 2 or 4 or 6?6:12);
+            }
+            else if(control is TextBox)control.Margin=new Padding(0,0,0,6);
+        }
         panel.Controls.Add(layout);Controls.Add(panel);AcceptButton = signIn;
         _password.Clear();
         if (!_preview && _settings.RememberPassword && _settings.Username.Length > 0)
